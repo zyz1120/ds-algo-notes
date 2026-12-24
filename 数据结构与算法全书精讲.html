@@ -1,0 +1,4826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据结构与算法 · 全书精讲（周建涛 主编）</title>
+<style>
+:root{
+  --bg:#f4f5f7; --paper:#ffffff; --ink:#1f2328; --ink2:#3d4450; --muted:#6b7280;
+  --line:#e3e6ea; --line2:#eef0f3;
+  --brand:#1d4ed8; --brand-soft:#eef3ff;
+  --accent:#b45309; --accent-soft:#fdf4e7;
+  --green:#0f7b52; --green-soft:#eaf7f1;
+  --red:#b42318; --red-soft:#fdeeed;
+  --code-bg:#f8f9fb; --code-line:#e6e9ee;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  font-size:16.5px; line-height:1.9; -webkit-font-smoothing:antialiased;
+}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#1d4ed8,#7c3aed);z-index:99;transition:width .1s}
+
+/* 侧栏 */
+#sidebar{
+  position:fixed;top:0;left:0;width:282px;height:100vh;overflow-y:auto;
+  background:var(--paper);border-right:1px solid var(--line);padding:22px 14px 60px;z-index:50;
+}
+#sidebar::-webkit-scrollbar{width:6px}
+#sidebar::-webkit-scrollbar-thumb{background:#d6dae0;border-radius:3px}
+.side-title{font-size:15px;font-weight:700;letter-spacing:.5px;padding:0 10px 4px;color:var(--ink)}
+.side-sub{font-size:12px;color:var(--muted);padding:0 10px 14px;line-height:1.6}
+#search{
+  width:100%;padding:8px 10px;margin:0 0 12px;border:1px solid var(--line);border-radius:8px;
+  font-size:13px;font-family:inherit;background:#fafbfc;color:var(--ink);outline:none;
+}
+#search:focus{border-color:#b9c8ee;background:#fff;box-shadow:0 0 0 3px #eef3ff}
+.nav-item{
+  display:block;padding:7px 10px;margin:1px 0;border-radius:7px;text-decoration:none;
+  color:var(--ink2);font-size:13.5px;line-height:1.5;border-left:2px solid transparent;
+}
+.nav-item:hover{background:#f3f5f9;color:var(--brand)}
+.nav-item.active{background:var(--brand-soft);color:var(--brand);font-weight:600;border-left-color:var(--brand)}
+.nav-item .n{display:inline-block;min-width:22px;color:#9aa3af;font-variant-numeric:tabular-nums}
+
+/* 主体 */
+main{margin-left:282px;padding:46px 40px 120px;}
+.wrap{max-width:860px;margin:0 auto;background:var(--paper);border:1px solid var(--line);
+  border-radius:16px;padding:52px 58px 70px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 12px 32px -18px rgba(16,24,40,.12)}
+
+h1{font-size:31px;line-height:1.35;margin:0 0 6px;letter-spacing:-.3px}
+h2{
+  font-size:24px;margin:64px 0 18px;padding:12px 0 12px 16px;border-left:5px solid var(--brand);
+  background:linear-gradient(90deg,#f7f9ff,#fff);border-radius:0 8px 8px 0;scroll-margin-top:20px;
+}
+h2:first-of-type{margin-top:8px}
+h3{font-size:19px;margin:38px 0 10px;color:#111827;scroll-margin-top:20px}
+h3::before{content:"▍";color:var(--brand);margin-right:6px;font-size:15px;vertical-align:2px}
+h4{font-size:16.5px;margin:26px 0 8px;color:#111827}
+p{margin:12px 0}
+ul,ol{margin:12px 0;padding-left:26px}
+li{margin:6px 0}
+strong{color:#0b1220;font-weight:700}
+a{color:var(--brand)}
+code{font-family:"Cascadia Code",Consolas,"Courier New",monospace;font-size:.9em;
+  background:#f1f3f6;padding:1px 5px;border-radius:4px;color:#b42318}
+pre{
+  background:var(--code-bg);border:1px solid var(--code-line);border-left:4px solid #94a3c8;
+  border-radius:8px;padding:14px 16px;overflow-x:auto;margin:16px 0;line-height:1.7;
+}
+pre code{background:none;padding:0;color:#24292f;font-size:13.2px}
+.k{color:#8b1a8b} /* keyword */
+.ty{color:#0550ae} /* type */
+.cm{color:#6a737d;font-style:italic} /* comment */
+.st{color:#0a7d3e} /* string */
+.fn{color:#8250df}
+
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#f6f8fb;font-weight:700;color:#111827}
+tr:nth-child(even) td{background:#fcfcfd}
+
+.box{border-radius:10px;padding:14px 18px;margin:18px 0;border:1px solid;font-size:15.5px}
+.box .bt{font-weight:700;display:block;margin-bottom:4px;font-size:14px;letter-spacing:.3px}
+.analogy{background:var(--green-soft);border-color:#c9e9da}
+.analogy .bt{color:var(--green)}
+.tip{background:var(--brand-soft);border-color:#d3e0ff}
+.tip .bt{color:var(--brand)}
+.warn{background:var(--accent-soft);border-color:#f2ddb9}
+.warn .bt{color:var(--accent)}
+.exam{background:var(--red-soft);border-color:#f6cfcb}
+.exam .bt{color:var(--red)}
+
+.formula{background:#fbfbfd;border:1px dashed #cfd6e0;border-radius:8px;padding:12px 16px;margin:14px 0;
+  font-family:"Cambria Math",Georgia,serif;font-size:16px;text-align:center}
+
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+@media(max-width:760px){.card-grid{grid-template-columns:1fr}}
+.mini{border:1px solid var(--line);border-radius:10px;padding:12px 15px;background:#fcfdff}
+.mini b{display:block;font-size:14.5px;margin-bottom:2px;color:var(--brand)}
+.mini span{font-size:14px;color:var(--ink2);line-height:1.7}
+
+.kv{display:flex;gap:10px;font-size:15px;margin:8px 0}
+.kv .kk{flex:0 0 96px;color:var(--muted)}
+
+.hr{height:1px;background:var(--line);margin:52px 0}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;
+  background:var(--brand-soft);color:var(--brand);margin-right:6px;vertical-align:2px;font-weight:600}
+.tag.hot{background:var(--red-soft);color:var(--red)}
+.tag.easy{background:var(--green-soft);color:var(--green)}
+
+.check{background:#fbfbfc;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:26px 0}
+.check .ch{font-weight:700;font-size:14px;color:var(--accent);letter-spacing:.5px;margin-bottom:8px}
+.check ol{margin:0;padding-left:22px}
+.check li{font-size:15px;margin:5px 0}
+details{background:#fbfbfc;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--brand)}
+details p{margin:8px 0 0;font-size:15px}
+
+.cover{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:6px}
+.cover .meta{color:var(--muted);font-size:14px;margin-top:10px;line-height:1.9}
+.cover .badge{display:inline-block;background:#111827;color:#fff;font-size:12px;padding:3px 10px;border-radius:6px;letter-spacing:.5px;margin-bottom:14px}
+
+#top{position:fixed;right:26px;bottom:26px;width:42px;height:42px;border-radius:50%;
+  background:#111827;color:#fff;border:none;cursor:pointer;font-size:18px;display:none;z-index:60;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+#top:hover{background:var(--brand)}
+
+@media(max-width:1100px){
+  #sidebar{transform:translateX(-100%);transition:transform .25s}
+  #sidebar.open{transform:none}
+  main{margin-left:0;padding:24px 16px 100px}
+  .wrap{padding:32px 22px 50px;border-radius:12px}
+  h1{font-size:25px}
+  h2{font-size:20px;margin-top:44px}
+}
+#menu{display:none;position:fixed;left:14px;top:14px;z-index:70;width:40px;height:40px;border-radius:10px;
+  border:1px solid var(--line);background:#fff;font-size:17px;cursor:pointer}
+@media(max-width:1100px){#menu{display:block}}
+@media print{
+  #sidebar,#top,#progress,#menu{display:none!important}
+  main{margin:0;padding:0}
+  .wrap{border:none;box-shadow:none;padding:0;max-width:none}
+  body{background:#fff;font-size:11.5pt}
+  h2{page-break-before:auto}
+  pre,table,.box{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<button id="menu">☰</button>
+<aside id="sidebar">
+  <div class="side-title">数据结构与算法</div>
+  <div class="side-sub">周建涛 等 主编 · 清华大学出版社<br>全书 11 章 · 大白话精讲版</div>
+  <input id="search" placeholder="搜章节标题…">
+  <a class="nav-item" href="#howto"><span>开始之前：这门课到底在学什么</span></a>
+<a class="nav-item" href="#ch1"><span>第 1 章 基础知识</span></a>
+<a class="nav-item" href="#ch2"><span>第 2 章 线性表</span></a>
+<a class="nav-item" href="#ch3"><span>第 3 章 受限线性表——栈、队列及串</span></a>
+<a class="nav-item" href="#ch4"><span>第 4 章 扩展线性表——数组与广义表</span></a>
+<a class="nav-item" href="#ch5"><span>第 5 章 树和二叉树</span></a>
+<a class="nav-item" href="#ch6"><span>第 6 章 树的应用——索引结构与并查集</span></a>
+<a class="nav-item" href="#ch7"><span>第 7 章 图</span></a>
+<a class="nav-item" href="#ch8"><span>第 8 章 图的应用——四大经典算法</span></a>
+<a class="nav-item" href="#ch9"><span>第 9 章 查找</span></a>
+<a class="nav-item" href="#ch10"><span>第 10 章 排序</span></a>
+<a class="nav-item" href="#ch11"><span>第 11 章 经典算法设计方法</span></a>
+<a class="nav-item" href="#appendix"><span>附录 A · 全书复杂度总表</span></a>
+<a class="nav-item" href="#appendix-b"><span>附录 B · 30 条必背结论</span></a>
+<a class="nav-item" href="#appendix-c"><span>附录 C · 20 个高频易错点</span></a>
+<a class="nav-item" href="#appendix-d"><span>附录 D · 期末冲刺：三天怎么过</span></a>
+<a class="nav-item" href="#appendix-e"><span>附录 E · 术语中英对照</span></a>
+<a class="nav-item" href="#appendix-f"><span>最后说两句</span></a>
+</aside>
+<main>
+<div class="wrap">
+<div class="cover">
+  <span class="badge">内蒙古大学 · 计算机学院</span>
+  <h1>数据结构与算法 · 全书精讲</h1>
+  <p style="font-size:17px;color:#4b5563;margin-top:10px;line-height:1.9">
+    对应教材：周建涛、安春燕、魏宏喜、吴伟、王燕 主编<br>
+    《数据结构与算法（C++微课版）》· 清华大学出版社 · ISBN 9787302712879
+  </p>
+  <div class="meta">
+    <b>这份讲义怎么用：</b>全书 11 章，一章不落。每一节都按「这玩意儿是啥 → 打个比方 → 代码怎么写 → 复杂度多少 → 考试怎么考」来讲，
+    不留术语坑。看不懂的地方直接往下一节翻，别硬啃；看不懂不是你的问题，是书里那句话写得太绕。
+  </div>
+</div>
+
+<h2 id="howto">开始之前：这门课到底在学什么</h2>
+
+<p>先给你一句话版本：</p>
+
+<div class="box tip">
+  <span class="bt">一句话</span>
+  <b>数据结构与算法 = 教你怎么把数据“摆整齐”，再教你怎么“快速找到/排好”它们。</b>
+</div>
+
+<p>再展开一点。你写程序，本质就干两件事：</p>
+
+<ol>
+  <li><b>存</b>：一堆数据放在哪儿？怎么放？（这就是「数据结构」）</li>
+  <li><b>取</b>：要用的时候怎么找、怎么改、怎么排？（这就是「算法」）</li>
+</ol>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  你宿舍 4 个人，<b>存</b>衣服有两种办法：全塞床底一个大箱子，或者买 4 个抽屉按人分。<br>
+  “全塞一个箱子” = 存的时候爽，找的时候翻半天；<br>
+  “4 个抽屉” = 存的时候要分，找的时候一秒定位。<br>
+  数据结构研究的就是：<b>哪种摆法，在什么情况下更好用</b>。没有“最好”，只有“看场合”。
+</div>
+
+<p>所以这门课从来不问你“哪个数据结构最强”，它问的是：<b>这个场景，你用哪个，为什么</b>。考试的大题基本都在考这件事。</p>
+
+<h3>全书的三块拼图</h3>
+
+<p>这本教材把 11 章分成三部分，你先把这张地图记住，后面就不会迷路：</p>
+
+<table>
+  <tr><th style="width:100px">部分</th><th style="width:110px">章节</th><th>讲什么</th><th style="width:150px">难度</th></tr>
+  <tr>
+    <td><b>第一部分</b><br>地基</td>
+    <td>第 1 章</td>
+    <td>什么是数据结构、什么是算法、怎么算“快不快”（复杂度分析）</td>
+    <td>概念多，计算不难</td>
+  </tr>
+  <tr>
+    <td><b>第二部分</b><br>三大结构</td>
+    <td>第 2～8 章</td>
+    <td>线性表 → 栈/队列/串 → 数组/广义表 → 树 → 树的应用 → 图 → 图的应用</td>
+    <td>全书主体，代码最多</td>
+  </tr>
+  <tr>
+    <td><b>第三部分</b><br>算法</td>
+    <td>第 9～11 章</td>
+    <td>查找、排序、四大经典算法（分治/贪心/动态规划/搜索）</td>
+    <td>套路强，背下来就能用</td>
+  </tr>
+</table>
+
+<div class="box warn">
+  <span class="bt">先说清楚一件事</span>
+  第 1 章的「复杂度」不是摆设。后面每一章都在算复杂度：插入一个元素 O(1) 还是 O(n)，排序 O(n²) 还是 O(nlogn)。
+  <b>这一章没弄懂，后面全是天书。</b>所以哪怕你只想临时抱佛脚，也务必先把第 1 章啃下来。
+</div>
+
+<h3>三条主线，串起整本书</h3>
+
+<div class="card-grid">
+  <div class="mini"><b>主线 1：线性结构</b><span>数据排成一条线，一个接一个。线性表、栈、队列、串、数组 —— 全是“一排”。区别只在于“能不能随便插队”。</span></div>
+  <div class="mini"><b>主线 2：树结构</b><span>一对多，像家谱、像文件夹。二叉树、二叉排序树、堆、哈夫曼树、B 树 —— 都是“一层一层往下分”。</span></div>
+  <div class="mini"><b>主线 3：图结构</b><span>多对多，像地铁线路图。最短路、最小生成树、拓扑排序 —— 都是“点和线怎么连最划算”。</span></div>
+  <div class="mini"><b>暗线：复杂度</b><span>每学一个结构就多问一句“这操作要几步”。全书最后那张复杂度总表，就是这门课的成绩单。</span></div>
+</div>
+
+<h3>学习顺序建议（别按书的顺序硬啃）</h3>
+
+<ol>
+  <li><b>先啃第 1 章</b>，重点是 O、Ω、Θ 三个符号和常见复杂度排序。一天够了。</li>
+  <li><b>第 2、3 章连着看</b>。线性表是“能随便插队的一排”，栈和队列是“只能从两头动的一排”，本质一个东西，别当新课学。</li>
+  <li><b>第 5、6 章连着看</b>。第 5 章讲二叉树怎么存怎么遍历，第 6 章讲拿它干啥（查找、排序、压缩）。</li>
+  <li><b>第 7、8 章连着看</b>。同上，先会画图存图，再学四个经典算法。</li>
+  <li><b>第 9、10 章一起背</b>。查找和排序是全书最容易拿分的地方，全是套路。</li>
+  <li><b>第 11 章最后看</b>。四种算法思想，理解了就忘不掉，死背反而记不住。</li>
+</ol>
+
+<div class="box tip">
+  <span class="bt">给你一个判断标准</span>
+  学完一节，你能不能在<b>不看书画出一张图</b>、并且<b>用一句大白话说清它解决什么问题</b>？<br>
+  能 → 过关。<br>
+  不能 → 说明你只是“看过”，不是“会了”。这门课考试考的是后者。
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch1">第 1 章 基础知识</h2>
+
+<p>这一章是“名词课 + 数学课”。名词部分靠记，数学部分靠练。别怕，全书最难的数学就到这儿为止了——后面所有的复杂度，都是套这一章的公式。</p>
+
+<h3>1.1 数据结构的基本概念</h3>
+
+<h4>先把四个“数据”分清楚</h4>
+
+<p>书上会连着给你四个词，长得都差不多，很多人第一遍就混了。用一层层缩小的办法记：</p>
+
+<table>
+  <tr><th style="width:130px">名词</th><th style="width:170px">大白话</th><th>书上的例子</th></tr>
+  <tr><td><b>数据</b></td><td>一切能塞进电脑的东西</td><td>数字、文字、图像、声音，全算</td></tr>
+  <tr><td><b>数据元素</b></td><td>数据里<b>一个一个的个体</b>，是整体处理的最小单位</td><td>一个学生记录、一个结点</td></tr>
+  <tr><td><b>数据项</b></td><td>元素里<b>再拆开的一小格</b>，不可再分</td><td>学生记录里的“姓名”“学号”</td></tr>
+  <tr><td><b>数据对象</b></td><td>一堆<b>同类</b>数据元素的集合</td><td>全校所有学生</td></tr>
+</table>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  <b>数据</b> = 整个班级的档案柜；<br>
+  <b>数据对象</b> = 柜子里所有学生的档案袋（都是同一类）；<br>
+  <b>数据元素</b> = 一个学生的档案袋；<br>
+  <b>数据项</b> = 档案袋里的“姓名”那一栏。<br>
+  一层套一层，越往后越碎。
+</div>
+
+<h4>那“数据结构”是什么</h4>
+
+<div class="box tip">
+  <span class="bt">定义（背这句就够）</span>
+  <b>数据结构 = 相互之间存在一种或多种特定关系的数据元素的集合。</b><br>
+  说人话：<b>一堆数据 + 它们之间的摆放关系</b>。光有一堆数不叫结构，得说清楚“谁挨着谁、谁是谁的上级”。
+</div>
+
+<p>所以讨论任何一个数据结构，都要从三个层面看（这是本章最重要的一个框架，后面每章都在用）：</p>
+
+<div class="card-grid">
+  <div class="mini"><b>① 逻辑结构</b><span>数据之间“看起来”是什么关系。跟电脑无关，画在纸上就能看。分四类：集合、线性、树、图。</span></div>
+  <div class="mini"><b>② 存储结构</b><span>这个关系“在内存里”怎么落地。分四类：顺序、链式、索引、散列。</span></div>
+  <div class="mini"><b>③ 数据的运算</b><span>能对它干啥：插入、删除、查找、排序、遍历……定义在逻辑结构上，实现在存储结构上。</span></div>
+</div>
+
+<h4>逻辑结构：只有四种，别想多</h4>
+
+<table>
+  <tr><th style="width:110px">类型</th><th style="width:150px">关系长啥样</th><th>生活例子</th><th style="width:120px">本书在哪</th></tr>
+  <tr><td><b>集合</b></td><td>谁也不挨着谁，只是“同属一堆”</td><td>抽屉里的一把钥匙</td><td>不单独讲</td></tr>
+  <tr><td><b>线性结构</b></td><td>一对一，排成一条队，有头有尾</td><td>排队打饭</td><td>第 2、3、4 章</td></tr>
+  <tr><td><b>树形结构</b></td><td>一对多，一个上面挂好几个</td><td>家谱、文件夹</td><td>第 5、6 章</td></tr>
+  <tr><td><b>图状结构</b></td><td>多对多，谁都能连谁</td><td>地铁线路图、微信好友</td><td>第 7、8 章</td></tr>
+</table>
+
+<p>记忆口诀：<b>集合没关系，线性一对一，树是一对多，图是多对多。</b></p>
+
+<h4>存储结构：四种“落地姿势”</h4>
+
+<p>逻辑结构是“图纸”，存储结构是“真盖出来的房子”。同一张图纸，可以盖成不同的房子。</p>
+
+<table>
+  <tr><th style="width:100px">方式</th><th style="width:200px">怎么存</th><th>优点 / 缺点</th></tr>
+  <tr>
+    <td><b>顺序存储</b></td>
+    <td>找一块<b>连续</b>的内存，一个挨一个放</td>
+    <td>✅ 找第 i 个一秒到位（算地址就行）<br>❌ 中间插一个，后面全得往后挪</td>
+  </tr>
+  <tr>
+    <td><b>链式存储</b></td>
+    <td>内存里<b>随便放</b>，每个元素额外存一个“下一个在哪”的地址</td>
+    <td>✅ 插入删除不动别人，改两根线就行<br>❌ 找第 i 个得从头数过去</td>
+  </tr>
+  <tr>
+    <td><b>索引存储</b></td>
+    <td>数据放一堆，另建一张“目录表”记谁在哪</td>
+    <td>✅ 查得快<br>❌ 目录本身要占空间，还得同步维护</td>
+  </tr>
+  <tr>
+    <td><b>散列存储</b></td>
+    <td>用个公式直接算出地址，不找不数</td>
+    <td>✅ 查得极快（几乎一步）<br>❌ 可能撞车（冲突），浪费空间</td>
+  </tr>
+</table>
+
+<div class="box warn">
+  <span class="bt">最容易考的一句话</span>
+  <b>逻辑结构与存储结构无关。</b>同一个线性表，既可以用数组存，也可以用链表存；存法变了，逻辑上它还是“一排”。<br>
+  反过来，<b>存储结构是逻辑结构在计算机里的映像（实现）</b>。这句几乎每年都考判断题。
+</div>
+
+<h3>1.2 抽象数据类型（ADT）</h3>
+
+<p>这个词听着吓人，其实特别朴素。</p>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  你会开车，但你不需要知道发动机里活塞怎么动。<b>你会踩油门、刹车、打方向</b>——这就够了。<br>
+  “油门/刹车/方向盘” = 对外提供的<b>操作</b>；<br>
+  “活塞怎么动” = 内部<b>实现细节</b>，藏起来。<br>
+  把“能干什么”和“怎么干”分开，这就是抽象。
+</div>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>抽象数据类型（ADT）= 一个数学模型 + 定义在该模型上的一组操作。</b><br>
+  关键点：<b>只关心“能做什么”，不关心“怎么做”</b>。
+</div>
+
+<p>书上写 ADT 有个固定格式，考试会让你照着写，记住这三段：</p>
+
+<pre><code><span class="k">ADT</span> 抽象数据类型名{
+    数据对象: &lt;数据对象的定义&gt;
+    数据关系: &lt;数据关系的定义&gt;
+    基本操作: &lt;基本操作的声明&gt;
+} <span class="k">ADT</span> 抽象数据类型名</code></pre>
+
+<p>例如线性表的 ADT（第 2 章会正式用）：</p>
+
+<pre><code><span class="k">ADT</span> List{
+    数据对象: D = {a<sub>i</sub> | a<sub>i</sub> ∈ ElemSet, i=1,2,...,n, n≥0}
+    数据关系: R = {&lt;a<sub>i-1</sub>, a<sub>i</sub>&gt; | a<sub>i-1</sub>, a<sub>i</sub> ∈ D, i=2,...,n}
+    基本操作:
+        InitList(&amp;L)       <span class="cm">// 初始化，造一个空表</span>
+        DestroyList(&amp;L)    <span class="cm">// 销毁</span>
+        ListInsert(&amp;L,i,e)  <span class="cm">// 在第 i 个位置插入 e</span>
+        ListDelete(&amp;L,i,&amp;e) <span class="cm">// 删掉第 i 个，用 e 带回来</span>
+        GetElem(L,i,&amp;e)     <span class="cm">// 取第 i 个</span>
+        ListLength(L)      <span class="cm">// 求长度</span>
+} <span class="k">ADT</span> List</code></pre>
+
+<div class="box warn">
+  <span class="bt">小细节，别丢分</span>
+  <code>&amp;L</code> 里的 <code>&amp;</code> 是 C++ 的<b>引用</b>，意思是“这个参数能被函数改掉，改的是外面那个真身”。<br>
+  带 <code>&amp;</code> 的叫<b>引用型参数</b>（会被修改），不带的叫<b>值参数</b>（复制一份，改了外面不变）。<br>
+  考试写算法题，只要函数里要改这个变量，就必须加 <code>&amp;</code>，漏了直接扣分。
+</div>
+
+<h3>1.3 问题、算法和程序</h3>
+
+<p>这三者是“想 → 说 → 做”的关系：</p>
+
+<div class="kv"><span class="kk">问题</span><span>要解决什么（输入什么，要输出什么）</span></div>
+<div class="kv"><span class="kk">算法</span><span>解决的<b>步骤和思路</b>，可以用人话、流程图、伪代码写</span></div>
+<div class="kv"><span class="kk">程序</span><span>用某种语言（这里是 C++）写出来、<b>能跑</b>的算法</span></div>
+
+<p>一句话：<b>算法是程序的灵魂，程序是算法的躯体。</b>（这句是教材原话的意思，考试爱考填空）</p>
+
+<h4>算法的五个特性（必背，年年考）</h4>
+
+<table>
+  <tr><th style="width:110px">特性</th><th style="width:200px">意思</th><th>反面例子（不满足会怎样）</th></tr>
+  <tr><td><b>有穷性</b></td><td>必须在<b>有限步</b>之内结束，而且每一步都能在合理时间内做完</td><td>死循环——不叫算法</td></tr>
+  <tr><td><b>确定性</b></td><td>每条指令含义<b>唯一</b>，不能“看情况”</td><td>“把大的放前面”——多大算大？不行</td></tr>
+  <tr><td><b>可行性</b></td><td>每一步都能<b>真的执行</b>，且有限次完成</td><td>“求 π 的精确值”——做不到</td></tr>
+  <tr><td><b>输入</b></td><td>有 <b>0 个或多个</b>输入</td><td>可以没有输入（比如直接输出 1+1）</td></tr>
+  <tr><td><b>输出</b></td><td>有 <b>1 个或多个</b>输出</td><td>没有输出的不叫算法</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">陷阱题</span>
+  “输入可以是 0 个，输出至少 1 个”——这个不对称是考点，别记成“都要有”。<br>
+  另外：<b>程序不一定满足有穷性</b>（操作系统就是个死循环的程序），<b>算法必须满足</b>。所以“算法一定是程序”错，“程序一定是算法”也错。
+</div>
+
+<h4>好算法的四条标准</h4>
+
+<ol>
+  <li><b>正确性</b>：能跑对，而且对各种合法输入都对（最难的一条，很多算法只对“大部分情况”对）。</li>
+  <li><b>可读性</b>：人看得懂。别写成一坨，三天后自己都看不懂。</li>
+  <li><b>健壮性</b>：输入非法数据时，能优雅地报错，不是直接崩。</li>
+  <li><b>高效率与低存储</b>：跑得快（时间复杂度低）、吃得少（空间复杂度低）。这俩常常打架，要取舍。</li>
+</ol>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  找对象：正确性=人品过关，可读性=能聊得来，健壮性=遇到事不崩，效率与存储=不烧钱。<br>
+  全都要，但现实里常常得妥协——算法也一样，<b>用时间换空间，或用空间换时间</b>，这是全书反复出现的取舍。
+</div>
+
+<h3>1.4 算法分析概述</h3>
+
+<p>怎么判断一个算法“快不快”？两种办法：</p>
+
+<div class="card-grid">
+  <div class="mini"><b>事后统计法</b><span>把程序真跑一遍，掐表看几秒。<br>❌ 缺点：得先写完程序；依赖电脑好坏、语言、编译器；不同规模没法比。</span></div>
+  <div class="mini"><b>事前分析法</b><span>不跑，直接<b>数一数大概要做多少步</b>。<br>✅ 本书用这个。这才是“算法分析”。</span></div>
+</div>
+
+<p>事前分析的核心思想：<b>只数“关键操作的次数”，并且只关心“数据量 n 变大时，它涨得多快”。</b></p>
+
+<p>为什么只关心“涨得多快”？因为 n 小的时候谁都快，看不出差距；n 一旦到十万、百万，差距就是“1 秒”和“3 天”的区别。</p>
+
+<h3 id="ch1-5">1.5 时间复杂度（本章命门）</h3>
+
+<h4>第一步：语句频度</h4>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>语句频度</b>：一条语句在算法里被执行了多少次，记作 f(n)。<br>
+  <b>时间复杂度</b>：把所有语句频度加起来，看它随 n 增长的趋势。
+</div>
+
+<p>看个例子，把每行执行次数标出来：</p>
+
+<pre><code><span class="ty">int</span> sum = <span class="st">0</span>;              <span class="cm">// 执行 1 次</span>
+<span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt;= n; i++)  <span class="cm">// i 判断执行 n+1 次，i++ 执行 n 次</span>
+    sum += i;               <span class="cm">// 执行 n 次</span></code></pre>
+
+<p>总次数 f(n) = 1 + (n+1) + n + n = 3n + 2。</p>
+
+<p>然后关键一步：<b>把 3n+2 砍成 n</b>。为什么要砍？看表就懂了：</p>
+
+<table>
+  <tr><th>n</th><th>3n+2</th><th>n</th><th>差多少</th></tr>
+  <tr><td>10</td><td>32</td><td>10</td><td>3.2 倍</td></tr>
+  <tr><td>1000</td><td>3002</td><td>1000</td><td>3.002 倍</td></tr>
+  <tr><td>1000000</td><td>3000002</td><td>1000000</td><td>3.000002 倍</td></tr>
+</table>
+
+<p>n 越大，那个“3”和“+2”越不重要，两者几乎一样。所以我们说：<b>3n+2 和 n 是同一个量级，记作 O(n)。</b></p>
+
+<h4>第二步：大 O 的推导（三步走，背下来）</h4>
+
+<div class="box tip">
+  <span class="bt">推导大 O 的三步法</span>
+  <b>① 用常数 1 取代运行时间中的所有加法常数。</b>（3n+2 → 3n+1 → 3n）<br>
+  <b>② 只保留最高阶项。</b>（3n²+5n+7 → 3n²）<br>
+  <b>③ 去掉最高阶项的系数。</b>（3n² → n²）<br>
+  结果：O(n²)。
+</div>
+
+<div class="box warn">
+  <span class="bt">为什么能这么粗暴地砍</span>
+  因为大 O 描述的是<b>增长趋势</b>，不是精确步数。常数系数再大，n 足够大时也会被阶数碾压。<br>
+  就像比两个人谁跑得远：一个每小时 3 公里，一个每小时 100 公里，你根本不需要精确到“他鞋带系了几秒”。
+</div>
+
+<h4>第三步：把常见情况全练一遍</h4>
+
+<p><b>① 常数阶 O(1)</b>——没有循环，或者循环次数写死了：</p>
+
+<pre><code><span class="ty">int</span> a = <span class="st">1</span>, b = <span class="st">2</span>;
+<span class="ty">int</span> c = a + b;          <span class="cm">// 不管 n 多大，就跑这几句 → O(1)</span>
+
+<span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; <span class="st">100</span>; i++) x++;   <span class="cm">// 跑 100 次，也是 O(1)（常数）</span></code></pre>
+
+<p><b>② 线性阶 O(n)</b>——一层循环，次数跟 n 成正比：</p>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++) sum += a[i];   <span class="cm">// n 次 → O(n)</span></code></pre>
+
+<p><b>③ 平方阶 O(n²)</b>——两层循环，都跟 n 有关：</p>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++)
+    <span class="k">for</span>(<span class="ty">int</span> j = <span class="st">0</span>; j &lt; n; j++)
+        sum += a[i][j];        <span class="cm">// n × n → O(n²)</span></code></pre>
+
+<p><b>④ 内层跟外层有关：还是 O(n²)</b>（这种最容易数错）：</p>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++)
+    <span class="k">for</span>(<span class="ty">int</span> j = <span class="st">0</span>; j &lt; i; j++)   <span class="cm">// 注意是 j &lt; i</span>
+        sum++;</code></pre>
+
+<p>总次数 = 0+1+2+...+(n-1) = n(n-1)/2 = <b>n²/2 - n/2</b>。去常数、留最高阶、去系数 → <b>O(n²)</b>。</p>
+
+<div class="box exam">
+  <span class="bt">别被 n(n-1)/2 骗了</span>
+  n(n-1)/2 的量级是 n²，不是 n。考试特别爱出这种“看着像 n，其实是 n²”的题。<br>
+  判断方法：<b>内层循环的次数会不会随外层变大而变多？</b>会 → 乘起来还是 n² 级。
+</div>
+
+<p><b>⑤ 对数阶 O(log n)</b>——每次砍一半/翻一倍，这种最容易被低估：</p>
+
+<pre><code><span class="ty">int</span> i = <span class="st">1</span>;
+<span class="k">while</span>(i &lt; n){
+    i = i * <span class="st">2</span>;      <span class="cm">// 1→2→4→8→...→超过 n 停</span>
+}</code></pre>
+
+<p>问：跑几次？设跑 k 次，则 2<sup>k</sup> ≥ n，所以 k = log₂n。<b>复杂度 O(log n)</b>（底数不写，因为换底只差常数）。</p>
+
+<p>再看一个：</p>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt; n; i = i * <span class="st">3</span>) ...   <span class="cm">// O(log₃n) = O(log n)</span>
+
+<span class="k">for</span>(<span class="ty">int</span> i = n; i &gt; <span class="st">1</span>; i = i / <span class="st">2</span>) ...   <span class="cm">// 也是一半一半地缩 → O(log n)</span></code></pre>
+
+<p><b>⑥ 多层嵌套 + 对数：O(n log n)</b></p>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt; n; i *= <span class="st">2</span>)       <span class="cm">// 这层 log n 次</span>
+    <span class="k">for</span>(<span class="ty">int</span> j = <span class="st">0</span>; j &lt; n; j++)       <span class="cm">// 这层 n 次</span>
+        sum++;</code></pre>
+
+<p>相乘 → <b>O(n log n)</b>。归并排序、快速排序（平均）就是这个量级，全书最重要的档次之一。</p>
+
+<h4>复杂度的“大小排名”（必须背）</h4>
+
+<div class="formula">
+O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(n³) &lt; O(2<sup>n</sup>) &lt; O(n!)
+</div>
+
+<p>用具体数字感受一下差距（n = 1000 时的大致步数）：</p>
+
+<table>
+  <tr><th style="width:130px">复杂度</th><th style="width:130px">n=1000 步数</th><th>如果一步 1 纳秒，要多久</th></tr>
+  <tr><td>O(1)</td><td>1</td><td>瞬间</td></tr>
+  <tr><td>O(log n)</td><td>约 10</td><td>瞬间</td></tr>
+  <tr><td>O(n)</td><td>1,000</td><td>0.000001 秒</td></tr>
+  <tr><td>O(n log n)</td><td>约 10,000</td><td>0.00001 秒</td></tr>
+  <tr><td>O(n²)</td><td>1,000,000</td><td>0.001 秒</td></tr>
+  <tr><td>O(n³)</td><td>10<sup>9</sup></td><td>1 秒</td></tr>
+  <tr><td>O(2<sup>n</sup>)</td><td>天文数字</td><td>宇宙毁灭都算不完</td></tr>
+</table>
+
+<div class="box analogy">
+  <span class="bt">一个比方记住这张表</span>
+  O(1) = 翻书直接翻到那一页；<br>
+  O(log n) = 每次把书对折，找那一页；<br>
+  O(n) = 一页一页翻；<br>
+  O(n log n) = 每轮翻一遍，共翻几轮（排序的典型姿势）；<br>
+  O(n²) = 每一页都要和其他所有页对比；<br>
+  O(2<sup>n</sup>) = 把所有可能的组合都试一遍。
+</div>
+
+<h4>几种“特殊情况”的复杂度怎么算</h4>
+
+<p><b>情况一：最好 / 最坏 / 平均</b></p>
+
+<p>在数组里找一个数：</p>
+
+<ul>
+  <li><b>最好情况</b>：第一个就是 → 1 次 → O(1)</li>
+  <li><b>最坏情况</b>：最后一个或不存在 → n 次 → O(n)</li>
+  <li><b>平均情况</b>：大约 n/2 次 → 还是 O(n)</li>
+</ul>
+
+<p>书上默认说的复杂度，<b>如果没有特别说明，指最坏情况</b>。考试问“该算法时间复杂度”，一般答最坏。</p>
+
+<p><b>情况二：两个数据规模</b></p>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++)
+    <span class="k">for</span>(<span class="ty">int</span> j = <span class="st">0</span>; j &lt; m; j++)
+        sum++;</code></pre>
+
+<p>不能写 O(n²)，要写 <b>O(n×m)</b>，因为 n 和 m 是两回事。</p>
+
+<p><b>情况三：只举了个例子的语句也要算进去</b></p>
+
+<pre><code><span class="k">if</span>(x &gt; <span class="st">0</span>){
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++) a[i] = <span class="st">0</span>;
+}</code></pre>
+
+<p>最坏情况（真的进了 if）→ O(n)。别答 O(1)。</p>
+
+<h3>1.6 渐近分析：O、Ω、Θ 三兄弟</h3>
+
+<p>上面说的 O 只是“上限”。严谨一点，一共有三个符号，分别管“上限、下限、上下都卡住”。</p>
+
+<h4>① 上限表示法（大 O）——最常用</h4>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  若存在正常数 c 和 n₀，使得当 n ≥ n₀ 时，<b>f(n) ≤ c·g(n)</b> 恒成立，<br>
+  则记作 <b>f(n) = O(g(n))</b>，读作“f 是 g 的大 O”。<br>
+  人话：<b>f 涨得不会比 g 快</b>（g 是 f 的天花板）。
+</div>
+
+<p>验证一个：证明 3n+2 = O(n)。取 c = 4，n₀ = 2，则 n ≥ 2 时 3n+2 ≤ 4n 恒成立。✔</p>
+
+<div class="box warn">
+  <span class="bt">注意 c 和 n₀ 只要“存在”就行</span>
+  不用找最小的 c，也不用找最小的 n₀。你随便找一组能成立的，就证明完了。这是考试写证明题的得分点：<b>“存在 c = …, n₀ = …”</b> 这句话必须写出来。
+</div>
+
+<h4>② 下限表示法（大 Ω）</h4>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  若存在正常数 c 和 n₀，使得当 n ≥ n₀ 时，<b>f(n) ≥ c·g(n)</b> 恒成立，<br>
+  则记作 <b>f(n) = Ω(g(n))</b>。<br>
+  人话：<b>f 涨得不会比 g 慢</b>（g 是 f 的地板）。
+</div>
+
+<p>例：3n+2 = Ω(n)（取 c = 3，n₀ = 1 即可）。</p>
+
+<h4>③ Θ 表示法（上下都卡住）</h4>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  若存在正常数 c₁、c₂ 和 n₀，使得当 n ≥ n₀ 时，<b>c₁·g(n) ≤ f(n) ≤ c₂·g(n)</b>，<br>
+  则记作 <b>f(n) = Θ(g(n))</b>。<br>
+  人话：<b>f 和 g 涨得一样快</b>（夹在中间，逃不掉）。
+</div>
+
+<div class="box warn">
+  <span class="bt">三者关系（一句话记住）</span>
+  <b>Θ 比 O 和 Ω 都“严格”。</b><br>
+  能用 Θ 的时候，用 Θ 更准确；只说 O 也不算错，只是信息少一点。<br>
+  例：3n+2 既是 O(n)，也是 O(n²)（因为 n² 也是它的天花板），但只有 Θ(n) 才是“刚好”。
+</div>
+
+<h4>④ 化简法则（做题直接用）</h4>
+
+<table>
+  <tr><th style="width:230px">法则</th><th>说明</th></tr>
+  <tr><td><b>常数法则</b></td><td>O(c·f(n)) = O(f(n))，系数直接扔</td></tr>
+  <tr><td><b>加法法则</b></td><td>O(f(n)) + O(g(n)) = O(max(f(n), g(n)))，两段代码拼起来，取大的</td></tr>
+  <tr><td><b>乘法法则</b></td><td>O(f(n)) × O(g(n)) = O(f(n)·g(n))，循环嵌套就是相乘</td></tr>
+  <tr><td><b>传递性</b></td><td>f=O(g) 且 g=O(h) → f=O(h)</td></tr>
+  <tr><td><b>对数无底</b></td><td>log₂n、log₁₀n、ln n 全写成 O(log n)</td></tr>
+  <tr><td><b>幂高于对数</b></td><td>n<sup>k</sup> 增长快于任意 log n</td></tr>
+  <tr><td><b>指数高于幂</b></td><td>2<sup>n</sup> 增长快于任意 n<sup>k</sup></td></tr>
+</table>
+
+<div class="box tip">
+  <span class="bt">加法法则怎么用（很实用）</span>
+  一个算法有两段：一段 O(n²)，一段 O(n)。总的是 <b>O(n²)</b>，因为 n 大了以后第一段完全盖过第二段。<br>
+  就像你月薪 3000，捡到 5 块钱——总收入还是“3000 左右”。
+</div>
+
+<h4>⑤ 递归算法怎么算复杂度（提前埋个坑）</h4>
+
+<p>递归的复杂度要看“递归了几次”×“每次干了多少”。这里先给结论，第 3 章讲递归时再细说：</p>
+
+<pre><code><span class="ty">int</span> f(<span class="ty">int</span> n){
+    <span class="k">if</span>(n &lt;= <span class="st">1</span>) <span class="k">return</span> <span class="st">1</span>;
+    <span class="k">return</span> n * f(n - <span class="st">1</span>);      <span class="cm">// 递归 n 次，每次 O(1) → 总共 O(n)</span>
+}
+
+<span class="ty">int</span> fib(<span class="ty">int</span> n){
+    <span class="k">if</span>(n &lt;= <span class="st">1</span>) <span class="k">return</span> n;
+    <span class="k">return</span> fib(n-<span class="st">1</span>) + fib(n-<span class="st">2</span>);  <span class="cm">// 一分为二 → O(2ⁿ)，慢得离谱</span>
+}</code></pre>
+
+<p>斐波那契这个 O(2<sup>n</sup>)，就是“为什么要学动态规划”的原因（第 11 章）。</p>
+
+<h3>1.7 空间复杂度</h3>
+
+<p>思路和时间为完全一样，只不过数的是“<b>额外占了多少格内存</b>”。</p>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>空间复杂度 S(n)</b> = 算法<b>额外</b>需要的存储空间随 n 增长的量级。<br>
+  注意：<b>不算输入数据本身占的空间</b>，只算“为了干活额外借的”。
+</div>
+
+<p><b>例 1：就地交换，O(1)</b></p>
+
+<pre><code><span class="k">void</span> swap(<span class="ty">int</span> &amp;a, <span class="ty">int</span> &amp;b){
+    <span class="ty">int</span> t = a; a = b; b = t;   <span class="cm">// 只借了 1 个临时变量 → O(1)</span>
+}</code></pre>
+
+<p><b>例 2：复制一个数组，O(n)</b></p>
+
+<pre><code><span class="ty">int</span>* b = <span class="k">new</span> <span class="ty">int</span>[n];      <span class="cm">// 借了 n 格 → O(n)</span>
+<span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++) b[i] = a[i];</code></pre>
+
+<p><b>例 3：递归也要占空间（很多人忘）</b></p>
+
+<p>递归每调用一次，系统就要压一个“栈帧”记住现场。递归 n 层，就占 n 层栈 → <b>空间 O(n)</b>。</p>
+
+<div class="box exam">
+  <span class="bt">易错</span>
+  “递归求阶乘，时间复杂度 O(n)，空间复杂度 O(1)” —— <b>错</b>。空间是 O(n)，因为递归栈有 n 层。<br>
+  这个点考过很多次。记住：<b>递归深度 = 空间开销</b>。
+</div>
+
+<p>还有个常说的说法：<b>“原地工作”</b>（in-place），意思就是额外空间 O(1)。冒泡排序、堆排序都是原地的；归并排序不是（要额外的 n 格）。</p>
+
+<h3>1.8 C++ 语言基础（只挑后面要用的）</h3>
+
+<p>这一节书上是带 * 的选学内容，但后面所有代码都用 C++ 写，所以挑最关键的几样过一遍。会的直接跳。</p>
+
+<h4>① 动态内存：new 和 delete</h4>
+
+<p>普通变量的大小是写死的。想在运行时才决定“要多少个”，就得用 <code>new</code>。</p>
+
+<pre><code><span class="ty">int</span>* p = <span class="k">new</span> <span class="ty">int</span>;          <span class="cm">// 借一个 int 的空间，p 指向它</span>
+*p = <span class="st">100</span>;                    <span class="cm">// 往这块空间里放 100</span>
+<span class="k">delete</span> p;                      <span class="cm">// 用完了还回去（必须还！）</span>
+
+<span class="ty">int</span>* arr = <span class="k">new</span> <span class="ty">int</span>[n];      <span class="cm">// 借 n 个 int 的连续空间（数组）</span>
+<span class="k">delete</span>[] arr;                  <span class="cm">// 数组要用 delete[] 还</span></code></pre>
+
+<div class="box warn">
+  <span class="bt">两个必须记住的坑</span>
+  1. <b>借了不还叫“内存泄漏”</b>，程序跑久了会吃掉所有内存。<br>
+  2. <b>还了还用叫“悬空指针”</b>，程序可能直接崩。<br>
+  3. <code>new</code> 配 <code>delete</code>，<code>new[]</code> 配 <code>delete[]</code>，不能混。
+</div>
+
+<h4>② 值传递 vs 引用传递（考试常考）</h4>
+
+<pre><code><span class="k">void</span> f1(<span class="ty">int</span> x){ x = <span class="st">100</span>; }        <span class="cm">// 值传递：改的是复印件，外面不变</span>
+<span class="k">void</span> f2(<span class="ty">int</span> &amp;x){ x = <span class="st">100</span>; }       <span class="cm">// 引用传递：改的是真身，外面变了</span>
+
+<span class="ty">int</span> a = <span class="st">1</span>;
+f1(a);   <span class="cm">// a 还是 1</span>
+f2(a);   <span class="cm">// a 变成 100</span></code></pre>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  值传递 = 你把文件<b>复印一份</b>给他，他随便涂改，你的原件完好。<br>
+  引用传递 = 你把<b>原件</b>给他，他一改你就变了。<br>
+  写数据结构代码时，凡是“要带回结果”或者“要修改的表”，都用引用 <code>&amp;</code>。
+</div>
+
+<h4>③ 结构体 struct：自己造一种“数据类型”</h4>
+
+<p>这是后面所有链表、树、图的基础，务必看懂：</p>
+
+<pre><code><span class="k">struct</span> Student{
+    <span class="ty">int</span> id;          <span class="cm">// 学号</span>
+    <span class="ty">char</span> name[<span class="st">20</span>];   <span class="cm">// 姓名</span>
+    <span class="ty">double</span> score;     <span class="cm">// 成绩</span>
+};                   <span class="cm">// 注意这个分号，漏了必报错</span>
+
+Student s;
+s.id = <span class="st">2025001</span>;
+s.score = <span class="st">95.5</span>;</code></pre>
+
+<p>链表的结点就是这么造的：</p>
+
+<pre><code><span class="k">struct</span> LNode{
+    <span class="ty">int</span> data;           <span class="cm">// 数据域：存东西</span>
+    LNode* next;        <span class="cm">// 指针域：存“下一个在哪”</span>
+};</code></pre>
+
+<div class="box tip">
+  <span class="bt">这个结构请现在就记住</span>
+  一个链表结点 = <b>一格数据 + 一个箭头</b>。全书第 2 章到第 8 章都在用这个形状，只是箭头指的东西变了（指下一个 / 指左右孩子 / 指邻居）。
+</div>
+
+<h4>④ 模板 template：让代码“什么类型都能用”</h4>
+
+<p>你不希望“存整数的表”和“存字符串的表”写两遍，就把它做成模板：</p>
+
+<pre><code><span class="k">template</span> &lt;<span class="k">typename</span> T&gt;      <span class="cm">// T 是个占位符，用时再填</span>
+<span class="k">struct</span> Node{
+    T data;
+    Node&lt;T&gt;* next;
+};
+
+Node&lt;<span class="ty">int</span>&gt; a;        <span class="cm">// T 换成 int</span>
+Node&lt;<span class="ty">char</span>&gt; b;       <span class="cm">// T 换成 char</span></code></pre>
+
+<p>看到 <code>template&lt;typename T&gt;</code> 别慌，就是“这个类/函数里，T 先空着，用的时候填”。后面书上的顺序表、链表类都这么写。</p>
+
+<h4>⑤ 类 class 的三个小概念</h4>
+
+<div class="kv"><span class="kk">封装</span><span>把数据和操作包在一起，外面只能通过“接口”碰它（像 ATM 只能通过按键取钱）</span></div>
+<div class="kv"><span class="kk">构造/析构</span><span>造对象时自动跑的（构造函数），销毁时自动跑的（析构函数，常用来 delete）</span></div>
+<div class="kv"><span class="kk">public/private</span><span>public 是门窗（外面能碰），private 是抽屉（只有自己能碰）</span></div>
+
+<div class="check">
+  <div class="ch">本章自测（能全答出来就算过关）</div>
+  <ol>
+    <li>数据元素和数据项，哪个更小？</li>
+    <li>逻辑结构有哪四类？存储结构有哪四类？</li>
+    <li>算法的五个特性是什么？“输入”可以有几个？</li>
+    <li>把 <code>2n³ + 5n² + 100</code> 化成大 O，写出过程。</li>
+    <li><code>for(i=1; i&lt;n; i*=2)</code> 跑多少次？复杂度多少？</li>
+    <li>递归求 n! 的时间复杂度和空间复杂度分别是多少？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 数据项更小（数据项⊂数据元素）。<br>
+    2. 逻辑：集合、线性、树、图。存储：顺序、链式、索引、散列。<br>
+    3. 有穷性、确定性、可行性、输入、输出；输入 0 个或多个，输出至少 1 个。<br>
+    4. 去常数 → 2n³+5n²+n；留最高阶 → 2n³；去系数 → O(n³)。<br>
+    5. log₂n 次，O(log n)。<br>
+    6. 时间 O(n)，空间 O(n)（递归栈 n 层）。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch2">第 2 章 线性表</h2>
+
+<p>这是全书第一个真正意义上的数据结构，也是最容易拿分的一章。看懂这一章，第 3、4 章基本是送分。</p>
+
+<h3>2.1 线性表的定义</h3>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>线性表 = n 个（n ≥ 0）相同类型数据元素的有限序列。</b><br>
+  拆开看四个关键词：<b>有限</b>（不能无限长）、<b>相同类型</b>（不能一个存数字一个存人）、<b>序列</b>（有先后顺序）、<b>元素可空</b>（n=0 叫空表）。
+</div>
+
+<p>它的“线性”体现在三条硬规矩上，这三条是后面所有操作的前提：</p>
+
+<ol>
+  <li><b>有且只有一个“第一个”</b>（表头），它没有前驱。</li>
+  <li><b>有且只有一个“最后一个”</b>（表尾），它没有后继。</li>
+  <li><b>中间每个元素，有且只有一个前驱、一个后继。</b></li>
+</ol>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  排队打饭：<br>
+  队首的人前面没人，队尾的人后面没人，中间每个人前面后面都恰好一个人。<br>
+  <b>如果有人插队插成了并排，那就不是线性表了</b>（变成图了）。
+</div>
+
+<p>记法：表长 n，元素记作 a₁, a₂, …, aₙ。aᵢ 的<b>位序</b>是 i（从 1 开始数），但<b>数组下标</b>是 i-1（从 0 开始）。这个“差 1”是全章最容易错的地方。</p>
+
+<h3 id="ch2-2">2.2 顺序存储结构（顺序表）</h3>
+
+<h4>它是什么</h4>
+
+<div class="box tip">
+  <span class="bt">一句话</span>
+  <b>用一段连续的内存，按顺序一个挨一个地放。</b> 就是数组。
+</div>
+
+<pre><code><span class="cm">// 静态写法（大小写死）</span>
+<span class="k">#define</span> MAXSIZE 100
+<span class="k">typedef</span> <span class="k">struct</span>{
+    <span class="ty">int</span> data[MAXSIZE];   <span class="cm">// 存数据的数组</span>
+    <span class="ty">int</span> length;          <span class="cm">// 现在存了几个（表长）</span>
+} SqList;</code></pre>
+
+<div class="box warn">
+  <span class="bt">为什么要单独记 length</span>
+  因为数组大小 MAXSIZE 是“能装多少”，length 是“现在装了多少”。<br>
+  只用一个数组，你不知道后面那些格子是“有效数据”还是“垃圾值”。<b>length 是顺序表的灵魂。</b>
+</div>
+
+<h4>最大的好处：随机存取</h4>
+
+<p>因为内存是连续的，第 i 个元素的地址可以直接算出来：</p>
+
+<div class="formula">
+LOC(aᵢ) = LOC(a₁) + (i - 1) × 每个元素占的字节数
+</div>
+
+<p>所以“取第 i 个”只需要一步 → <b>O(1)</b>。这叫<b>随机存取</b>（random access）。</p>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  一栋楼，每层楼高固定 3 米。第 1 层在 0 米，那第 7 层就在 0 + (7-1)×3 = 18 米处。<br>
+  你不用一层层爬上去数，<b>直接坐电梯到 18 米</b>就到第 7 层了。这就是随机存取。
+</div>
+
+<h4>插入：最麻烦的操作</h4>
+
+<p>要在第 i 个位置插一个 e，得先把第 i 个及后面的所有元素<b>统统往后挪一格</b>，腾出位置。</p>
+
+<pre><code><span class="k">bool</span> Insert(SqList &amp;L, <span class="ty">int</span> i, <span class="ty">int</span> e){
+    <span class="k">if</span>(i &lt; <span class="st">1</span> || i &gt; L.length + <span class="st">1</span>) <span class="k">return</span> <span class="k">false</span>;  <span class="cm">// 位置不合法</span>
+    <span class="k">if</span>(L.length &gt;= MAXSIZE) <span class="k">return</span> <span class="k">false</span>;            <span class="cm">// 满了</span>
+
+    <span class="k">for</span>(<span class="ty">int</span> j = L.length; j &gt;= i; j--)   <span class="cm">// 从最后往前挪，注意方向！</span>
+        L.data[j] = L.data[j - <span class="st">1</span>];
+
+    L.data[i - <span class="st">1</span>] = e;                    <span class="cm">// 下标 = 位序 - 1</span>
+    L.length++;
+    <span class="k">return</span> <span class="k">true</span>;
+}</code></pre>
+
+<div class="box exam">
+  <span class="bt">三个必考点</span>
+  1. <b>i 的合法范围是 1 ≤ i ≤ length+1</b>。为什么能等于 length+1？因为可以插在最后面。<br>
+  2. <b>必须从后往前挪</b>（j 从大到小）。如果从前往后，后面的元素会被覆盖掉——这是经典错误。<br>
+  3. <b>L.data[i-1] = e</b>，不是 L.data[i] = e。位序和下标的差 1，年年考。
+</div>
+
+<p><b>插入的复杂度：</b></p>
+
+<table>
+  <tr><th>情况</th><th>挪几个</th><th>复杂度</th></tr>
+  <tr><td>最好（插在表尾 i=n+1）</td><td>0 个</td><td>O(1)</td></tr>
+  <tr><td>最坏（插在表头 i=1）</td><td>n 个</td><td>O(n)</td></tr>
+  <tr><td>平均（每个位置等概率）</td><td>约 n/2 个</td><td>O(n)</td></tr>
+</table>
+
+<p>平均值的算法（考试爱问）：在 n+1 个位置插入，插在第 i 个要挪 n-i+1 个，所以平均挪的次数 = (1/(n+1))·Σ(n-i+1) = n/2。</p>
+
+<h4>删除：反过来挪</h4>
+
+<pre><code><span class="k">bool</span> Delete(SqList &amp;L, <span class="ty">int</span> i, <span class="ty">int</span> &amp;e){
+    <span class="k">if</span>(i &lt; <span class="st">1</span> || i &gt; L.length) <span class="k">return</span> <span class="k">false</span>;
+    e = L.data[i - <span class="st">1</span>];                   <span class="cm">// 先把要删的记下来带回去</span>
+    <span class="k">for</span>(<span class="ty">int</span> j = i; j &lt; L.length; j++)    <span class="cm">// 从前往后往前补</span>
+        L.data[j - <span class="st">1</span>] = L.data[j];
+    L.length--;
+    <span class="k">return</span> <span class="k">true</span>;
+}</code></pre>
+
+<p>删除的复杂度：最好 O(1)（删表尾），最坏 O(n)（删表头），平均 O(n)。</p>
+
+<div class="box tip">
+  <span class="bt">一句话总结顺序表</span>
+  <b>查得快（O(1)），插删慢（O(n)），还容易满。</b>
+</div>
+
+<h3 id="ch2-3">2.3 链式存储结构（链表）</h3>
+
+<h4>为什么要有链表</h4>
+
+<p>顺序表的两大毛病：<b>① 插入删除要挪一大片；② 得预先知道要多大，不然就满/浪费。</b></p>
+
+<p>链表的思路：<b>别挨着了，散着放，每格里额外存一个“下一个在哪”。</b></p>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  顺序表 = 电影院连号座位，坐满了想插一个人，得让一整排人挨个挪过去。<br>
+  链表 = 寻宝游戏，每张纸条上写着“下一张纸条藏在哪”。想加一张？把前一张的地址改一下就行，别人不用动。
+</div>
+
+<h4>结点长什么样</h4>
+
+<pre><code><span class="k">typedef</span> <span class="k">struct</span> LNode{
+    <span class="ty">int</span> data;        <span class="cm">// 数据域：存东西</span>
+    <span class="k">struct</span> LNode *next;   <span class="cm">// 指针域：存下一个结点的地址</span>
+} LNode, *LinkList;</code></pre>
+
+<table>
+  <tr><th style="width:150px">叫法</th><th>含义</th></tr>
+  <tr><td><b>LNode</b></td><td>“结点”这个类型（强调它是一个点）</td></tr>
+  <tr><td><b>LinkList</b></td><td>“链表”这个类型（其实就是指向结点的指针，强调它是一条链）</td></tr>
+  <tr><td><b>p-&gt;data</b></td><td>p 指向的结点的 data（等价于 (*p).data）</td></tr>
+</table>
+
+<h4>头指针 和 头结点：这俩不是一回事</h4>
+
+<div class="box warn">
+  <span class="bt">全章最容易搞混的地方</span>
+  <b>头指针</b>：一个指针变量，指向链表的第一个结点。它<b>必须存在</b>，是链表的身份证。<br>
+  <b>头结点</b>：在第一个“真数据”前面，额外加的一个<b>假的结点</b>。它的数据域一般不用（可以存表长），指针域指向第一个真元素。它<b>可以没有</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  <b>头指针</b> = 你手里拿着“第一张纸条在哪”这张索引卡。<br>
+  <b>头结点</b> = 在真正的第一个宝物前面，先放一个空盒子，盒子上写着“下一个盒子在哪”。<br>
+  有了这个空盒子，<b>“在第一个位置插入”和“在其他位置插入”就变成了同一件事</b>——不用再单独写 if 判断了。
+</div>
+
+<p><b>带头结点的好处（考试会问）：</b></p>
+<ol>
+  <li>第一个位置的插入/删除不用特殊处理，代码统一。</li>
+  <li>空表和非空表的处理也统一了（空表就是头结点的 next 为 NULL）。</li>
+</ol>
+
+<h4>基本操作 ①：求表长</h4>
+
+<pre><code><span class="ty">int</span> Length(LinkList L){
+    <span class="ty">int</span> len = <span class="st">0</span>;
+    LNode *p = L-&gt;next;        <span class="cm">// 头结点不算，从第一个真结点开始</span>
+    <span class="k">while</span>(p != <span class="k">NULL</span>){
+        len++;
+        p = p-&gt;next;         <span class="cm">// 顺着箭头走一步</span>
+    }
+    <span class="k">return</span> len;
+}</code></pre>
+
+<p>复杂度 <b>O(n)</b>——因为没有“第 i 个在哪”的公式，只能一个个数过去。</p>
+
+<h4>基本操作 ②：按位查找（找第 i 个）</h4>
+
+<pre><code>LNode* GetElem(LinkList L, <span class="ty">int</span> i){
+    <span class="k">if</span>(i &lt; <span class="st">0</span>) <span class="k">return</span> <span class="k">NULL</span>;
+    LNode *p = L;             <span class="cm">// 从头结点出发</span>
+    <span class="ty">int</span> j = <span class="st">0</span>;                <span class="cm">// j 表示“p 现在指的第几个”（头结点是第 0 个）</span>
+    <span class="k">while</span>(p != <span class="k">NULL</span> &amp;&amp; j &lt; i){
+        p = p-&gt;next;
+        j++;
+    }
+    <span class="k">return</span> p;
+}</code></pre>
+
+<p>复杂度 <b>O(n)</b>。这就是链表的代价：<b>不能随机存取，只能顺序存取</b>。</p>
+
+<h4>基本操作 ③：插入（在 p 后面插 s）</h4>
+
+<p>链表插入只有<b>两步</b>，但顺序不能反：</p>
+
+<pre><code>s-&gt;next = p-&gt;next;   <span class="cm">// 第 1 步：新结点先记住“我后面是谁”</span>
+p-&gt;next = s;         <span class="cm">// 第 2 步：前一个结点改成指向我</span></code></pre>
+
+<div class="box exam">
+  <span class="bt">顺序反了会怎样（经典送命题）</span>
+  如果先写 <code>p-&gt;next = s;</code>，那么 p 原来指向的那个结点<b>地址就丢了</b>，再也找不回来了——后面的整条链直接断掉。<br>
+  口诀：<b>先接线，后剪线。</b>
+</div>
+
+<p>如果要在第 i 个位置插入（位序 i），先找到第 i-1 个结点：</p>
+
+<pre><code><span class="k">bool</span> Insert(LinkList &amp;L, <span class="ty">int</span> i, <span class="ty">int</span> e){
+    LNode *p = GetElem(L, i - <span class="st">1</span>);   <span class="cm">// 找到第 i-1 个</span>
+    <span class="k">if</span>(p == <span class="k">NULL</span>) <span class="k">return</span> <span class="k">false</span>;
+    LNode *s = <span class="k">new</span> LNode;
+    s-&gt;data = e;
+    s-&gt;next = p-&gt;next;
+    p-&gt;next = s;
+    <span class="k">return</span> <span class="k">true</span>;
+}</code></pre>
+
+<div class="box tip">
+  <span class="bt">注意</span>
+  找到位置是 O(n)，但<b>插入动作本身是 O(1)</b>。<br>
+  书上说“链表插入是 O(1)”，指的是<b>已经拿到那个位置指针</b>的情况下。如果给你的是位序 i，那还是 O(n)。
+</div>
+
+<h4>基本操作 ④：删除（删 p 后面的那个）</h4>
+
+<pre><code><span class="cm">// 删掉 p 的后继结点 q</span>
+q = p-&gt;next;          <span class="cm">// 先把要删的记下来</span>
+p-&gt;next = q-&gt;next;    <span class="cm">// 让前一个绕过它</span>
+<span class="k">delete</span> q;             <span class="cm">// 释放内存（C 语言用 free(q)）</span></code></pre>
+
+<div class="box warn">
+  <span class="bt">为什么必须先用 q 存一下</span>
+  因为 p-&gt;next 一改，就再也找不到那个结点了，你连“释放它”都做不到 → 内存泄漏。<br>
+  口诀：<b>先记账，再动手。</b>
+</div>
+
+<h4>基本操作 ⑤：建表——头插法 vs 尾插法</h4>
+
+<p>这是考试重点，两种方法结果完全相反，务必分清。</p>
+
+<p><b>头插法（每次插在头结点后面）：</b></p>
+
+<pre><code><span class="k">void</span> CreateHead(LinkList &amp;L, <span class="ty">int</span> a[], <span class="ty">int</span> n){
+    L = <span class="k">new</span> LNode; L-&gt;next = <span class="k">NULL</span>;    <span class="cm">// 造头结点，先空着</span>
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++){
+        LNode *s = <span class="k">new</span> LNode;
+        s-&gt;data = a[i];
+        s-&gt;next = L-&gt;next;   <span class="cm">// 新结点接在头结点后面</span>
+        L-&gt;next = s;
+    }
+}</code></pre>
+
+<p>输入 <code>1 2 3</code>，得到链表是 <b>3 → 2 → 1</b>（<b>逆序</b>！）</p>
+
+<p><b>尾插法（每次插在最后）：</b></p>
+
+<pre><code><span class="k">void</span> CreateTail(LinkList &amp;L, <span class="ty">int</span> a[], <span class="ty">int</span> n){
+    L = <span class="k">new</span> LNode; L-&gt;next = <span class="k">NULL</span>;
+    LNode *r = L;                        <span class="cm">// r 始终指着“最后一个结点”</span>
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++){
+        LNode *s = <span class="k">new</span> LNode;
+        s-&gt;data = a[i];
+        r-&gt;next = s;      <span class="cm">// 接到尾巴后面</span>
+        r = s;            <span class="cm">// 尾巴更新成新结点</span>
+    }
+    r-&gt;next = <span class="k">NULL</span>;        <span class="cm">// 千万别忘了收尾，否则最后一个结点指向野地址</span>
+}</code></pre>
+
+<p>输入 <code>1 2 3</code>，得到 <b>1 → 2 → 3</b>（正序）。</p>
+
+<div class="box exam">
+  <span class="bt">必考对比</span>
+  <b>头插法 = 逆序建表。</b> 这句话本身就常作为考点出现。<br>
+  反过来，<b>用头插法可以把一个链表就地逆置</b>——把每个结点依次摘下来，头插回原表，一趟就反了，空间 O(1)。这是经典算法题。
+</div>
+
+<h4>基本操作 ⑥：链表逆置（高频算法题）</h4>
+
+<pre><code><span class="k">void</span> Reverse(LinkList L){      <span class="cm">// L 是带头结点的链表</span>
+    LNode *p = L-&gt;next, *q;
+    L-&gt;next = <span class="k">NULL</span>;               <span class="cm">// 先把原来的链剪断，准备重新串</span>
+    <span class="k">while</span>(p != <span class="k">NULL</span>){
+        q = p-&gt;next;               <span class="cm">// 先记住下一个，不然一会儿就丢了</span>
+        p-&gt;next = L-&gt;next;         <span class="cm">// 头插</span>
+        L-&gt;next = p;
+        p = q;                     <span class="cm">// 继续处理下一个</span>
+    }
+}</code></pre>
+
+<p>空间 O(1)，时间 O(n)。这个“先存下一个再改指针”的套路，链表题里出现频率极高。</p>
+
+<h4>循环链表</h4>
+
+<p>把最后一个结点的 next 从 NULL 改成<b>指回头结点</b>，就成环了。</p>
+
+<pre><code>r-&gt;next = L;    <span class="cm">// r 是尾结点，L 是头结点</span></code></pre>
+
+<p>好处：从任意一个结点出发，都能走遍全表。判断“走完一圈”的条件不是 p==NULL，而是 <b>p == L</b>（回到起点）。</p>
+
+<div class="box tip">
+  <span class="bt">循环链表的一个实用技巧</span>
+  如果只给尾指针 r 不给头指针，其实更好用：<br>
+  表头 = <code>r-&gt;next</code>，表尾 = <code>r</code>。<br>
+  这样“在表头插入”和“在表尾插入”都只要 O(1)，不用从头找。两个链表合并也只要改两个指针。
+</div>
+
+<h4>双向链表</h4>
+
+<p>每个结点存两个箭头：一个指前，一个指后。</p>
+
+<pre><code><span class="k">typedef</span> <span class="k">struct</span> DNode{
+    <span class="ty">int</span> data;
+    <span class="k">struct</span> DNode *prior, *next;   <span class="cm">// 前驱、后继</span>
+} DNode, *DLinkList;</code></pre>
+
+<p>好处：<b>可以往回走</b>。找前驱从 O(n) 变成 O(1)。代价：每个结点多存一个指针。</p>
+
+<p><b>双向链表的插入（在 p 后面插 s）——四步，顺序很讲究：</b></p>
+
+<pre><code>s-&gt;next = p-&gt;next;         <span class="cm">// ① 新结点先认后</span>
+<span class="k">if</span>(p-&gt;next != <span class="k">NULL</span>)
+    p-&gt;next-&gt;prior = s;    <span class="cm">// ② 后结点认新前驱（p 是尾结点时要特判）</span>
+s-&gt;prior = p;              <span class="cm">// ③ 新结点认前</span>
+p-&gt;next = s;               <span class="cm">// ④ 前结点认新后</span></code></pre>
+
+<p><b>双向链表的删除（删 p 结点）：</b></p>
+
+<pre><code>p-&gt;prior-&gt;next = p-&gt;next;
+<span class="k">if</span>(p-&gt;next != <span class="k">NULL</span>)
+    p-&gt;next-&gt;prior = p-&gt;prior;
+<span class="k">delete</span> p;</code></pre>
+
+<div class="box exam">
+  <span class="bt">常考问法</span>
+  “双向链表中删除 p 所指结点的时间复杂度是多少？”<br>
+  答：<b>O(1)</b>。因为能直接拿到前驱和后继，不用像单链表那样从头找前驱（单链表删 p 要 O(n)）。<br>
+  这是双向链表存在的<b>核心理由</b>，务必记住。
+</div>
+
+<h4>顺序表 vs 链表：一张表说完</h4>
+
+<table>
+  <tr><th style="width:150px">比较项</th><th style="width:230px">顺序表（数组）</th><th>链表</th></tr>
+  <tr><td>存储方式</td><td>连续内存</td><td>分散内存，靠指针连</td></tr>
+  <tr><td>存取第 i 个</td><td><b>O(1)</b> 随机存取</td><td><b>O(n)</b> 顺序存取</td></tr>
+  <tr><td>插入/删除</td><td><b>O(n)</b> 要挪元素</td><td><b>O(1)</b>（已定位时）</td></tr>
+  <tr><td>空间</td><td>要预分配，可能浪费或不够</td><td>用多少借多少，但每个结点多耗指针</td></tr>
+  <tr><td>能否随机访问</td><td>能</td><td>不能</td></tr>
+  <tr><td>适合场景</td><td>查得多、改得少、长度稳定</td><td>插删多、长度变化大</td></tr>
+</table>
+
+<div class="box tip">
+  <span class="bt">一句话选择口诀</span>
+  <b>查多用数组，改多用链表。</b><br>
+  再补一句：链表还有“存储密度低”的问题——每个结点存的指针不装数据，纯属“管理开销”。
+</div>
+
+<h3>2.4 线性表的应用</h3>
+
+<h4>应用一：一元多项式的表示</h4>
+
+<p>比如 P(x) = 3x⁵ + 2x³ - 5x + 7。要存它，存“系数 + 指数”对：</p>
+
+<pre><code><span class="k">struct</span> Term{
+    <span class="ty">double</span> coef;    <span class="cm">// 系数</span>
+    <span class="ty">int</span> exp;        <span class="cm">// 指数</span>
+};</code></pre>
+
+<p>两种存法：</p>
+<ul>
+  <li><b>顺序表</b>：开一个数组，下标就是指数，值是系数（<code>a[5]=3</code> 表示 3x⁵）。<b>缺点：指数一大（比如 x¹⁰⁰⁰⁰）就浪费一堆 0。</b></li>
+  <li><b>链表</b>：只存“非零项”，按指数从大到小串起来。<b>优点：不浪费；缺点：找某一项要顺着走。</b></li>
+</ul>
+
+<p>多项式相加的套路（链表版）：两个链表都有序，用两个指针一路比过去，指数相同就把系数相加，谁指数大就把谁先摘下来接到结果里。</p>
+
+<pre><code><span class="cm">// 两个有序表合并的核心套路（很多题都长这样）</span>
+<span class="k">while</span>(pa &amp;&amp; pb){
+    <span class="k">if</span>(pa-&gt;exp &gt; pb-&gt;exp) { 摘 pa; pa = pa-&gt;next; }
+    <span class="k">else if</span>(pa-&gt;exp &lt; pb-&gt;exp) { 摘 pb; pb = pb-&gt;next; }
+    <span class="k">else</span> { pa-&gt;coef += pb-&gt;coef; pa = pa-&gt;next; pb = pb-&gt;next; }
+}
+<span class="cm">// 剩下没走完的，整段接到后面</span></code></pre>
+
+<h4>应用二：两个有序表合并（超高频考题）</h4>
+
+<p>把两个从小到大排好的表，合并成一个从小到大排好的表。思路就是“两个人比手里的牌，小的先出”。</p>
+
+<pre><code><span class="k">void</span> Merge(SqList A, SqList B, SqList &amp;C){
+    <span class="ty">int</span> i = <span class="st">0</span>, j = <span class="st">0</span>, k = <span class="st">0</span>;
+    <span class="k">while</span>(i &lt; A.length &amp;&amp; j &lt; B.length){
+        <span class="k">if</span>(A.data[i] &lt;= B.data[j]) C.data[k++] = A.data[i++];
+        <span class="k">else</span>                        C.data[k++] = B.data[j++];
+    }
+    <span class="k">while</span>(i &lt; A.length) C.data[k++] = A.data[i++];   <span class="cm">// A 剩下的</span>
+    <span class="k">while</span>(j &lt; B.length) C.data[k++] = B.data[j++];   <span class="cm">// B 剩下的</span>
+    C.length = k;
+}</code></pre>
+
+<p>时间 O(m+n)，空间 O(m+n)。这是<b>归并排序</b>的核心步骤（第 10 章会再用到）。</p>
+
+<div class="check">
+  <div class="ch">本章自测</div>
+  <ol>
+    <li>顺序表插入第 i 个元素，要挪几个？时间复杂度多少？</li>
+    <li>为什么顺序表插入必须“从后往前”挪？</li>
+    <li>头指针和头结点有什么区别？哪个可以没有？</li>
+    <li>用头插法输入 1、2、3、4，链表里是什么顺序？</li>
+    <li>单链表删除 p 结点为什么是 O(n)，双向链表为什么是 O(1)？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 挪 n-i+1 个；O(n)。<br>
+    2. 从前往后挪会把还没搬走的元素覆盖掉。<br>
+    3. 头指针指向第一个结点，必须有；头结点是第一个真元素前的假结点，可以没有。<br>
+    4. 4→3→2→1（逆序）。<br>
+    5. 单链表要知道 p 的前驱，只能从头找（O(n)）；双向链表存在 prior 指针，直接就能拿到前驱。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch3">第 3 章 受限线性表——栈、队列及串</h2>
+
+<p>这一章的三个东西，本质都是“线性表的变种”，区别只在于<b>“允许你在哪里动手”</b>：</p>
+
+<table>
+  <tr><th style="width:110px">结构</th><th style="width:190px">限制</th><th>生活对应</th><th style="width:130px">特点</th></tr>
+  <tr><td><b>栈</b></td><td>只能在<b>一端</b>（栈顶）插入和删除</td><td>一摞盘子、弹夹</td><td><b>后进先出</b> LIFO</td></tr>
+  <tr><td><b>队列</b></td><td>只能<b>一端进、另一端出</b></td><td>排队买票</td><td><b>先进先出</b> FIFO</td></tr>
+  <tr><td><b>串</b></td><td>元素被限定为<b>字符</b></td><td>一段文字</td><td>重点在“匹配”</td></tr>
+</table>
+
+<h3>3.1 栈的定义</h3>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>栈 = 只允许在一端（栈顶 top）进行插入和删除的线性表。</b><br>
+  插入叫<b>入栈 / 压栈（push）</b>，删除叫<b>出栈 / 弹栈（pop）</b>。另一端叫<b>栈底（bottom）</b>，固定不动。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  食堂那摞盘子：你只能往最上面放，也只能从最上面拿。<br>
+  想拿最底下那个？先把上面全搬走。<br>
+  这就是“<b>后进先出</b>”——最后放上去的，最先被拿走。
+</div>
+
+<div class="box warn">
+  <span class="bt">一个重要且常考的结论</span>
+  输入序列是 1,2,3，入栈出栈可以穿插进行。问“<b>不可能</b>得到的输出序列是哪个？”<br>
+  答案是 <b>3,1,2</b>（因为要 3 先出，说明 1、2 已经压在下面了，出完 3 只能出 2）。<br>
+  判断口诀：<b>出栈序列里，如果某个数后面出现了比它小的数，那些小数必须是“从大到小”的。</b>
+</div>
+
+<h3>3.2 栈的存储结构</h3>
+
+<h4>① 顺序栈</h4>
+
+<pre><code><span class="k">#define</span> MAXSIZE 100
+<span class="k">typedef</span> <span class="k">struct</span>{
+    <span class="ty">int</span> data[MAXSIZE];
+    <span class="ty">int</span> top;        <span class="cm">// 栈顶指针（其实是数组下标）</span>
+} SqStack;</code></pre>
+
+<p><b>top 到底指哪儿？教材约定：top 指向“栈顶元素”。</b>于是：</p>
+
+<table>
+  <tr><th style="width:170px">情况</th><th>条件</th><th>说明</th></tr>
+  <tr><td>初始化</td><td><code>S.top = -1</code></td><td>空栈，top 在数组外面一个位置</td></tr>
+  <tr><td>栈空</td><td><code>S.top == -1</code></td><td>没有元素</td></tr>
+  <tr><td>栈满</td><td><code>S.top == MAXSIZE-1</code></td><td>顶到数组最后一格</td></tr>
+  <tr><td>元素个数</td><td><code>S.top + 1</code></td><td>因为从 -1 开始数</td></tr>
+</table>
+
+<pre><code><span class="k">bool</span> Push(SqStack &amp;S, <span class="ty">int</span> x){
+    <span class="k">if</span>(S.top == MAXSIZE - <span class="st">1</span>) <span class="k">return</span> <span class="k">false</span>;  <span class="cm">// 满</span>
+    S.data[++S.top] = x;      <span class="cm">// 先加 1，再放（top 从 -1 变 0）</span>
+    <span class="k">return</span> <span class="k">true</span>;
+}
+
+<span class="k">bool</span> Pop(SqStack &amp;S, <span class="ty">int</span> &amp;x){
+    <span class="k">if</span>(S.top == -<span class="st">1</span>) <span class="k">return</span> <span class="k">false</span>;      <span class="cm">// 空</span>
+    x = S.data[S.top--];      <span class="cm">// 先取，再减 1</span>
+    <span class="k">return</span> <span class="k">true</span>;
+}</code></pre>
+
+<div class="box exam">
+  <span class="bt">最容易错的两行</span>
+  <code>S.data[++S.top] = x;</code> —— <b>前置 ++</b>，先挪位置再放。<br>
+  <code>x = S.data[S.top--];</code> —— <b>后置 --</b>，先取值再挪。<br>
+  记混了直接导致“第一个元素永远取不到”或者“越界”。<b>入栈先加，出栈后减。</b>
+</div>
+
+<h4>② 链栈</h4>
+
+<p>用链表实现栈。因为只在“一头”动，所以<b>把栈顶设在链表的头部最省事</b>——头插 = 入栈，删头 = 出栈，都是 O(1)。</p>
+
+<pre><code><span class="k">typedef</span> <span class="k">struct</span> SNode{
+    <span class="ty">int</span> data;
+    <span class="k">struct</span> SNode *next;
+} SNode, *LinkStack;
+
+<span class="k">void</span> Push(LinkStack &amp;S, <span class="ty">int</span> x){     <span class="cm">// 入栈 = 头插</span>
+    SNode *p = <span class="k">new</span> SNode;
+    p-&gt;data = x;
+    p-&gt;next = S;
+    S = p;
+}
+
+<span class="k">bool</span> Pop(LinkStack &amp;S, <span class="ty">int</span> &amp;x){     <span class="cm">// 出栈 = 删头</span>
+    <span class="k">if</span>(S == <span class="k">NULL</span>) <span class="k">return</span> <span class="k">false</span>;
+    SNode *p = S;
+    x = p-&gt;data;
+    S = p-&gt;next;
+    <span class="k">delete</span> p;
+    <span class="k">return</span> <span class="k">true</span>;
+}</code></pre>
+
+<p><b>链栈一般不用头结点</b>，栈空就是 <code>S == NULL</code>。因为没有“中间插入”的需求，不需要头结点来统一操作。</p>
+
+<table>
+  <tr><th style="width:150px">比较</th><th>顺序栈</th><th>链栈</th></tr>
+  <tr><td>溢出</td><td>会满（上溢）</td><td>理论上不会满（内存够就行）</td></tr>
+  <tr><td>空间</td><td>要预分配</td><td>用一个借一个</td></tr>
+  <tr><td>速度</td><td>稍快（不用 new）</td><td>稍慢（每次 new/delete）</td></tr>
+</table>
+
+<h3>3.3 栈的应用</h3>
+
+<h4>应用一：括号匹配（最经典的栈题）</h4>
+
+<p>给你一串括号 <code>( [ ] ( ) )</code>，判断配不配对。</p>
+
+<div class="box analogy">
+  <span class="bt">思路</span>
+  左括号 = 入栈（先记着，等右边来找）；<br>
+  右括号 = 出栈，看跟栈顶是不是一对。<br>
+  全部读完，如果栈正好空了 → 配对。栈不空 → 有左括号没人管；中途栈空了还要出 → 右括号多了。
+</div>
+
+<pre><code><span class="k">bool</span> Match(<span class="ty">char</span> s[]){
+    SqStack S; S.top = -<span class="st">1</span>;
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; s[i] != <span class="st">'\0'</span>; i++){
+        <span class="k">if</span>(s[i]=='(' || s[i]=='[' || s[i]=='{')
+            Push(S, s[i]);                          <span class="cm">// 左括号入栈</span>
+        <span class="k">else</span>{
+            <span class="k">if</span>(S.top == -<span class="st">1</span>) <span class="k">return</span> <span class="k">false</span>;       <span class="cm">// 右括号多了</span>
+            <span class="ty">char</span> t;
+            Pop(S, t);
+            <span class="k">if</span>((s[i]==')' &amp;&amp; t!='(') ||
+               (s[i]==']' &amp;&amp; t!='[') ||
+               (s[i]=='}' &amp;&amp; t!='{')) <span class="k">return</span> <span class="k">false</span>;  <span class="cm">// 类型不配</span>
+        }
+    }
+    <span class="k">return</span> S.top == -<span class="st">1</span>;   <span class="cm">// 栈空了才算全配对</span>
+}</code></pre>
+
+<p>时间 O(n)，空间 O(n)。</p>
+
+<h4>应用二：栈与递归（这是全书最重要的理解点之一）</h4>
+
+<p><b>为什么讲递归要讲栈？</b>因为函数调用本身就是用栈实现的。</p>
+
+<div class="box tip">
+  <span class="bt">核心机制</span>
+  每次调用一个函数，系统就在“运行栈”上压一个<b>栈帧</b>，里面存：<br>
+  ① 参数 ② 局部变量 ③ <b>返回地址</b>（干完活该回哪一行继续）<br>
+  函数返回时，就把这个栈帧弹掉。<br>
+  所以<b>递归 = 系统偷偷帮你用了一个栈</b>。
+</div>
+
+<p>拿阶乘举例：</p>
+
+<pre><code><span class="ty">int</span> fact(<span class="ty">int</span> n){
+    <span class="k">if</span>(n == <span class="st">0</span>) <span class="k">return</span> <span class="st">1</span>;       <span class="cm">// 递归出口（必须有！）</span>
+    <span class="k">return</span> n * fact(n - <span class="st">1</span>);       <span class="cm">// 递归体</span>
+}</code></pre>
+
+<p>执行 fact(3) 的栈变化：</p>
+
+<table>
+  <tr><th style="width:180px">步骤</th><th>栈里压了什么</th><th>在等什么</th></tr>
+  <tr><td>调用 fact(3)</td><td>fact(3)</td><td>等 fact(2) 的结果</td></tr>
+  <tr><td>调用 fact(2)</td><td>fact(3), fact(2)</td><td>等 fact(1) 的结果</td></tr>
+  <tr><td>调用 fact(1)</td><td>fact(3), fact(2), fact(1)</td><td>等 fact(0) 的结果</td></tr>
+  <tr><td>调用 fact(0)</td><td>…, fact(0)</td><td>到底了，直接返回 1</td></tr>
+  <tr><td>返回</td><td>一个个弹出</td><td>1 → 1×1=1 → 2×1=2 → 3×2=6</td></tr>
+</table>
+
+<div class="box warn">
+  <span class="bt">递归必须有两个东西，缺一不可</span>
+  <b>① 递归出口</b>（什么时候停）<br>
+  <b>② 递归体</b>（怎么把大问题缩成小问题）<br>
+  没有出口 → 无限递归 → 栈溢出（Stack Overflow）。程序员的日常死法之一。
+</div>
+
+<p><b>递归的复杂度怎么算：</b></p>
+
+<ul>
+  <li>时间：数<b>一共调用了多少次</b>，乘以每次的工作量。</li>
+  <li>空间：<b>递归深度</b>（栈最多同时压几层）。</li>
+</ul>
+
+<p>fact(n)：调用 n+1 次，空间 n+1 层 → 时间 O(n)，空间 O(n)。</p>
+
+<div class="box exam">
+  <span class="bt">教材爱考的一道题</span>
+  汉诺塔（Hanoi）：n 个盘从 A 挪到 C，借助 B，每次只能挪一个且大盘不能压小盘。<br>
+  递归思路：<b>把上面 n-1 个挪到 B → 把最大的挪到 C → 把 B 上的 n-1 个挪到 C。</b><br>
+  移动次数 T(n) = 2T(n-1) + 1，解得 <b>T(n) = 2ⁿ - 1</b>，时间复杂度 <b>O(2ⁿ)</b>。<br>
+  64 个盘要挪 1.8×10¹⁹ 次，一秒一次也得 5800 亿年。所以别指望计算机能算完。
+</div>
+
+<h4>应用三：表达式求值（教材也常提）</h4>
+
+<p>人看 <code>3 + 4 × 2</code> 知道先乘后加，计算机不会。<b>解决办法：转成“后缀表达式”，再从左到右扫一遍。</b></p>
+
+<table>
+  <tr><th style="width:130px">形式</th><th style="width:130px">例子</th><th>特点</th></tr>
+  <tr><td>中缀</td><td>3 + 4 × 2</td><td>人能看懂，但有优先级、括号的麻烦</td></tr>
+  <tr><td>后缀（逆波兰）</td><td>3 4 2 × +</td><td>没有括号，不用管优先级，计算机最爱</td></tr>
+</table>
+
+<p><b>后缀表达式的求值：遇到数字就入栈，遇到运算符就弹出两个算完再压回去。</b></p>
+
+<pre><code>3 4 2 × +   的处理过程：
+读 3 → 栈[3]
+读 4 → 栈[3,4]
+读 2 → 栈[3,4,2]
+读 × → 弹出 2 和 4，算 4×2=8，压回 → 栈[3,8]
+读 + → 弹出 8 和 3，算 3+8=11，压回 → 栈[11]
+最后栈里只剩一个数 = 答案</code></pre>
+
+<div class="box tip">
+  <span class="bt">为什么这个知识点重要</span>
+  它是“栈能把‘看似要记住全局’的问题，变成‘只看最近的一个’”的典型例子。<br>
+  考试一般考：给中缀式，写出后缀式；或给后缀式，算出结果。多练两道就会了。
+</div>
+
+<h3>3.4 队列的定义</h3>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>队列 = 只允许在一端（队尾 rear）插入、另一端（队头 front）删除的线性表。</b><br>
+  插入叫<b>入队</b>，删除叫<b>出队</b>。特点：<b>先进先出（FIFO）</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  食堂排队：新来的站队尾，打饭的从队头走。<br>
+  你不能插队（只能队尾进），也不能从中间被人捞走（只能队头出）。这就是队列。
+</div>
+
+<h3 id="ch3-5">3.5 队列的存储结构</h3>
+
+<h4>① 顺序队列的“假溢出”问题（本章最大考点）</h4>
+
+<p>最朴素的想法：开个数组，front 和 rear 都从 0 开始，入队 rear++，出队 front++。</p>
+
+<p>问题来了：假设数组大小 5，你先入队 5 个，rear 到 5（满了），然后出队 3 个，front 到 3。此时数组前面 3 格是空的，但 rear 已经指到外面了——<b>程序会说“满了”，其实前面空着一大半。</b></p>
+
+<div class="box warn">
+  <span class="bt">这叫“假溢出”</span>
+  假溢出 = <b>明明有空间，但因为指针只往前走、不回头，所以用不上。</b><br>
+  解决：让它<b>绕回去</b>——把数组首尾相接，当成一个“环”。这就是<b>循环队列</b>。
+</div>
+
+<h4>② 循环队列（务必掌握）</h4>
+
+<p>核心操作：所有“+1”都改成“加 1 再对 MAXSIZE 取余”：</p>
+
+<pre><code>rear  = (rear + <span class="st">1</span>) % MAXSIZE;
+front = (front + <span class="st">1</span>) % MAXSIZE;</code></pre>
+
+<p>取余的含义：走到数组末尾（下标 MAXSIZE-1）之后，下一个变回 0，绕回开头。</p>
+
+<div class="box exam">
+  <span class="bt">三个公式，必须背下来</span>
+  <b>队空：</b> <code>front == rear</code><br>
+  <b>队满：</b> <code>(rear + 1) % MAXSIZE == front</code><br>
+  <b>元素个数：</b> <code>(rear - front + MAXSIZE) % MAXSIZE</code>
+</div>
+
+<div class="box warn">
+  <span class="bt">为什么队满要“牺牲一个格子”</span>
+  因为如果让队列真塞满，rear 会追上 front，此时 <code>front == rear</code>，和“队空”的判断撞车了，程序分不清。<br>
+  所以约定：<b>永远留一个空位不放东西</b>。这样“front==rear”只表示空，“rear 再走一步就撞上 front”表示满。<br>
+  这个“牺牲一个单元”的说法，考试特别爱考填空题。
+</div>
+
+<pre><code><span class="k">#define</span> MAXSIZE 100
+<span class="k">typedef</span> <span class="k">struct</span>{
+    <span class="ty">int</span> data[MAXSIZE];
+    <span class="ty">int</span> front, rear;    <span class="cm">// front 指队头元素，rear 指队尾元素的下一格</span>
+} SqQueue;
+
+<span class="k">void</span> InitQueue(SqQueue &amp;Q){ Q.front = Q.rear = <span class="st">0</span>; }
+
+<span class="k">bool</span> EnQueue(SqQueue &amp;Q, <span class="ty">int</span> x){
+    <span class="k">if</span>((Q.rear + <span class="st">1</span>) % MAXSIZE == Q.front) <span class="k">return</span> <span class="k">false</span>;  <span class="cm">// 满</span>
+    Q.data[Q.rear] = x;
+    Q.rear = (Q.rear + <span class="st">1</span>) % MAXSIZE;
+    <span class="k">return</span> <span class="k">true</span>;
+}
+
+<span class="k">bool</span> DeQueue(SqQueue &amp;Q, <span class="ty">int</span> &amp;x){
+    <span class="k">if</span>(Q.front == Q.rear) <span class="k">return</span> <span class="k">false</span>;   <span class="cm">// 空</span>
+    x = Q.data[Q.front];
+    Q.front = (Q.front + <span class="st">1</span>) % MAXSIZE;
+    <span class="k">return</span> <span class="k">true</span>;
+}
+
+<span class="ty">int</span> Length(SqQueue Q){
+    <span class="k">return</span> (Q.rear - Q.front + MAXSIZE) % MAXSIZE;
+}</code></pre>
+
+<div class="box tip">
+  <span class="bt">为什么要 “+ MAXSIZE” 再取余</span>
+  因为 rear 可能比 front 小（已经绕过去了），直接减会得负数。加一个 MAXSIZE 保证是正数，再取余又保证不超过 MAXSIZE。<br>
+  举例：MAXSIZE=10，front=8，rear=3 → (3-8+10)%10 = 5，正确，里面确实有 5 个元素。
+</div>
+
+<h4>③ 链队列</h4>
+
+<p>用链表实现队列：<b>队头在链表头（出队=删头），队尾在链表尾（入队=接尾）</b>。必须同时记住头指针和尾指针。</p>
+
+<pre><code><span class="k">typedef</span> <span class="k">struct</span> QNode{
+    <span class="ty">int</span> data;
+    <span class="k">struct</span> QNode *next;
+} QNode;
+
+<span class="k">typedef</span> <span class="k">struct</span>{
+    QNode *front, *rear;    <span class="cm">// 队头、队尾</span>
+} LinkQueue;</code></pre>
+
+<p>链队列通常<b>带一个头结点</b>，这样“空队列”和“最后一个元素出队”这两种特殊情况好处理。</p>
+
+<div class="box warn">
+  <span class="bt">链队列最容易漏的一步</span>
+  当队列里<b>只剩一个元素</b>，出队之后队列就空了。这时除了改 front，<b>还必须把 rear 也指回头结点</b>。否则 rear 变成野指针，下次入队直接崩。
+</div>
+
+<h3>3.6 队列的应用</h3>
+
+<h4>应用一：杨辉三角</h4>
+
+<p>杨辉三角的规律：每行两端是 1，中间每个数 = 上一行左边 + 上一行右边。用队列可以“一边出旧行，一边进新行”：</p>
+
+<pre><code><span class="cm">// 核心思路</span>
+把 0 1 1 塞进队列（前后各补一个 0 当边界）
+每次：出队两个 → 相加 → 输出 → 入队
+这样不用开二维数组，只要一个 O(n) 的队列</code></pre>
+
+<p>这个例子的意义是：<b>队列能实现“流水线”式的逐层处理</b>。</p>
+
+<h4>应用二：火车车厢重排</h4>
+
+<p>货运列车车厢编号乱序，要用“缓冲轨”（本质是栈）把它们重新排成 1,2,3… 的顺序。这题考的不是队列，而是“用一组栈模拟调度”。思路：每节车厢来了，找一条栈顶比它大的缓冲轨放进去；都放不下就新开一条。</p>
+
+<h4>应用三（虽然书上没重点讲，但极其重要）：BFS</h4>
+
+<p>图的广度优先搜索（第 7 章）、二叉树的层序遍历（第 5 章），内核都是一个队列。记住这句话：</p>
+
+<div class="box tip">
+  <span class="bt">一句话记住</span>
+  <b>“一层一层往外扩” 用队列；“一条道走到黑再回头” 用栈。</b><br>
+  这句话能帮你在第 5 章和第 7 章省下大量时间。
+</div>
+
+<h3>3.7 串（字符串）</h3>
+
+<h4>基本概念</h4>
+
+<div class="kv"><span class="kk">串</span><span>由零个或多个字符组成的有限序列，记作 S = "a₁a₂…aₙ"</span></div>
+<div class="kv"><span class="kk">串长</span><span>字符个数 n。n=0 叫空串（""）</span></div>
+<div class="kv"><span class="kk">空格串</span><span>只由空格组成的串，长度不为 0，别和空串搞混</span></div>
+<div class="kv"><span class="kk">子串</span><span>串中任意<b>连续</b>的一段。注意必须连续！</span></div>
+<div class="kv"><span class="kk">主串</span><span>包含子串的那个长串</span></div>
+<div class="kv"><span class="kk">位置</span><span>子串第一个字符在主串中的位序（从 1 开始）</span></div>
+
+<div class="box exam">
+  <span class="bt">常考小题</span>
+  串 "ababab" 有几个子串？<br>
+  长度 1：6 个；长度 2：5 个；长度 3：4 个；长度 4：3 个；长度 5：2 个；长度 6：1 个；再加空串 1 个。<br>
+  总共 6+5+4+3+2+1+1 = <b>22 个</b>。<br>
+  公式：n(n+1)/2 + 1（最后 +1 是空串）。
+</div>
+
+<h4>串的存储结构</h4>
+
+<ul>
+  <li><b>定长顺序存储</b>：开一个固定大小的字符数组，第 0 位存长度（或末尾加 '\0'）。缺点：超过长度会被截断。</li>
+  <li><b>堆分配存储</b>：用 <code>new char[n]</code> 按需分配。最常用。</li>
+  <li><b>块链存储</b>：每个结点存若干个字符。实际很少用。</li>
+</ul>
+
+<h3 id="ch3-kmp">串的模式匹配：从暴力到 KMP（全书硬骨头之一）</h3>
+
+<h4>先看暴力法（BF，Brute Force）</h4>
+
+<p>任务：在主串 S 里找子串 T 第一次出现的位置。</p>
+
+<p>暴力思路：从 S 的第 1 个字符开始，跟 T 逐字比对；不行就把起点往后挪一格，<b>从头再来</b>。</p>
+
+<pre><code><span class="ty">int</span> BF(<span class="ty">char</span> S[], <span class="ty">char</span> T[]){
+    <span class="ty">int</span> i = <span class="st">0</span>, j = <span class="st">0</span>;
+    <span class="k">while</span>(S[i] != <span class="st">'\0'</span> &amp;&amp; T[j] != <span class="st">'\0'</span>){
+        <span class="k">if</span>(S[i] == T[j]) { i++; j++; }   <span class="cm">// 对上了，一起往后</span>
+        <span class="k">else</span> { i = i - j + <span class="st">1</span>; j = <span class="st">0</span>; }   <span class="cm">// 不对，i 回退到本次起点的下一个</span>
+    }
+    <span class="k">if</span>(T[j] == <span class="st">'\0'</span>) <span class="k">return</span> i - j;      <span class="cm">// 找到了</span>
+    <span class="k">return</span> -<span class="st">1</span>;
+}</code></pre>
+
+<p>复杂度：最坏 <b>O(n×m)</b>。比如 S = "aaaaaab"，T = "aaab"，每次都要比对到最后一刻才发现不对，前面的功夫全白费。</p>
+
+<div class="box analogy">
+  <span class="bt">暴力法到底亏在哪</span>
+  你已经知道 S 的前 3 个字符是 "aaa" 了，回退一格重新比的时候，<b>又去比了一遍那几个 a</b>。<br>
+  就像你翻书找一句话，翻到第 50 页发现不是，然后从第 2 页开始重新一页页翻——明明可以不带这么傻。
+</div>
+
+<h4>KMP 的核心想法：i 不回头</h4>
+
+<div class="box tip">
+  <span class="bt">一句话</span>
+  <b>主串的指针 i 永不回退，只让子串的指针 j 往回跳。</b><br>
+  因为已经比对过的部分，信息我们都记下来了，不用重新看。
+</div>
+
+<p>那 j 该跳回哪里？答案是：<b>靠“最长相等前后缀”算出来。</b></p>
+
+<h4>关键概念：最长相等前后缀</h4>
+
+<p>对一个字符串，找它的一个“前缀”和一个“后缀”，让它们完全一样，并且尽可能长。</p>
+
+<div class="box analogy">
+  <span class="bt">例子：看 "ababa"</span>
+  前缀（去掉末尾）：a, ab, aba, abab<br>
+  后缀（去掉开头）：baba, aba, ba, a<br>
+  一样的有："a" 和 "aba"，最长的是 <b>"aba"，长度 3</b>。<br>
+  含义：这段字符串<b>开头 3 个字符和结尾 3 个字符完全相同</b>。
+</div>
+
+<p>为什么这个有用？因为如果已经匹配了 "ababa"，下一个字符不对，那么<b>“开头那 3 个”其实已经等于“结尾那 3 个”</b>，也就是说子串可以整体往后滑 2 格，j 直接跳到 3 的位置继续比，前面那些不用再看了。</p>
+
+<h4>next 数组：把每段前缀的答案记下来</h4>
+
+<p><code>next[j]</code> 的含义：<b>子串前 j 个字符（T[0..j-1]）的最长相等前后缀长度。</b></p>
+
+<p>以 T = "ababaca" 为例，手算过程：</p>
+
+<table>
+  <tr><th style="width:70px">j</th><th style="width:110px">前 j 个字符</th><th style="width:160px">最长相等前后缀</th><th style="width:70px">next[j]</th></tr>
+  <tr><td>0</td><td>（空）</td><td>无</td><td>0</td></tr>
+  <tr><td>1</td><td>a</td><td>无（前后缀不能是本身）</td><td>0</td></tr>
+  <tr><td>2</td><td>ab</td><td>无</td><td>0</td></tr>
+  <tr><td>3</td><td>aba</td><td>"a"</td><td>1</td></tr>
+  <tr><td>4</td><td>abab</td><td>"ab"</td><td>2</td></tr>
+  <tr><td>5</td><td>ababa</td><td>"aba"</td><td>3</td></tr>
+  <tr><td>6</td><td>ababac</td><td>无</td><td>0</td></tr>
+  <tr><td>7</td><td>ababaca</td><td>"a"</td><td>1</td></tr>
+</table>
+
+<div class="box tip">
+  <span class="bt">手算技巧（考试就靠这个）</span>
+  拿一根手指按住字符串开头，每次往后滑一格，看“前面露出来的部分”和“后面露出来的部分”对不对得上。<br>
+  对得上就记长度，取最大的那个。别去背代码，<b>画出来最快</b>。
+</div>
+
+<h4>next 数组的代码</h4>
+
+<pre><code><span class="k">void</span> getNext(<span class="k">const</span> <span class="ty">string</span> &amp;T, <span class="ty">int</span> next[]){
+    <span class="ty">int</span> m = T.size();
+    next[<span class="st">0</span>] = <span class="st">0</span>;
+    <span class="ty">int</span> k = <span class="st">0</span>;                    <span class="cm">// k = 当前已知的最长相等前后缀长度</span>
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt; m; i++){
+        <span class="k">while</span>(k &gt; <span class="st">0</span> &amp;&amp; T[i] != T[k])
+            k = next[k - <span class="st">1</span>];        <span class="cm">// 配不上，退而求其次</span>
+        <span class="k">if</span>(T[i] == T[k]) k++;      <span class="cm">// 配上了，长度 +1</span>
+        next[i] = k;
+    }
+}</code></pre>
+
+<h4>KMP 匹配的代码</h4>
+
+<pre><code><span class="ty">int</span> KMP(<span class="k">const</span> <span class="ty">string</span> &amp;S, <span class="k">const</span> <span class="ty">string</span> &amp;T){
+    <span class="ty">int</span> n = S.size(), m = T.size();
+    <span class="k">if</span>(m == <span class="st">0</span>) <span class="k">return</span> <span class="st">0</span>;
+    <span class="ty">int</span> *next = <span class="k">new</span> <span class="ty">int</span>[m];
+    getNext(T, next);
+
+    <span class="ty">int</span> k = <span class="st">0</span>;                     <span class="cm">// k = 当前已匹配上的字符数</span>
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++){
+        <span class="k">while</span>(k &gt; <span class="st">0</span> &amp;&amp; S[i] != T[k])
+            k = next[k - <span class="st">1</span>];        <span class="cm">// 失配，j 往回跳，i 不动</span>
+        <span class="k">if</span>(S[i] == T[k]) k++;
+        <span class="k">if</span>(k == m){                  <span class="cm">// 全配上了</span>
+            <span class="k">delete</span>[] next;
+            <span class="k">return</span> i - m + <span class="st">1</span>;        <span class="cm">// 返回起始下标</span>
+        }
+    }
+    <span class="k">delete</span>[] next;
+    <span class="k">return</span> -<span class="st">1</span>;
+}</code></pre>
+
+<div class="box exam">
+  <span class="bt">KMP 必背三句话</span>
+  1. <b>时间复杂度 O(n+m)</b>：求 next 是 O(m)，匹配是 O(n)，总共线性。<br>
+  2. <b>空间复杂度 O(m)</b>：多开了 next 数组。<br>
+  3. <b>优势场景：主串长、子串里有很多“自我重复”</b>。如果子串里字符几乎不重复（比如 "abcdef"），KMP 和暴力差不多。
+</div>
+
+<div class="box warn">
+  <span class="bt">别被教材的“下标从 1 开始”搞晕</span>
+  有的教材 next 数组从 1 开始编号，而且整体加 1（next[1]=0, next[2]=1…）。<br>
+  本讲用的是<b>从 0 开始</b>的版本，next[j] 就是“长度”。<br>
+  两种写法算出来的<b>跳转结果是一样的</b>，只是编号错开一位。<b>考试按你老师讲的版本写</b>，别混着抄。
+</div>
+
+<div class="check">
+  <div class="ch">第 3 章自测</div>
+  <ol>
+    <li>栈和队列的根本区别是什么？各用一个词概括。</li>
+    <li>循环队列为什么要牺牲一个存储单元？不牺牲行不行？</li>
+    <li>MAXSIZE=10，front=8，rear=3，队列里有几个元素？</li>
+    <li>递归求阶乘，空间复杂度为什么是 O(n)？</li>
+    <li>KMP 里 next[j] 到底表示什么？用 "abab" 算一遍。</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 栈：后进先出（LIFO）；队列：先进先出（FIFO）。<br>
+    2. 不牺牲的话，队满时 rear 会追上 front，此时 front==rear 同时表示“空”和“满”，无法区分。<br>
+    3. (3-8+10)%10 = 5 个。<br>
+    4. 每次递归调用都会压一个栈帧，深度为 n，所以占 n 层栈空间。<br>
+    5. next[j] = 前 j 个字符的最长相等前后缀长度。对 "abab"：next = [0,0,1,2]。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch4">第 4 章 扩展线性表——数组与广义表</h2>
+
+<p>前两章的线性表，元素都是“一个一个的”。这一章要处理两种“元素本身还是结构”的情况：<b>数组是“多维的排队”，广义表是“表里套表”</b>。</p>
+
+<h3>4.1 数组</h3>
+
+<h4>数组和线性表什么关系</h4>
+
+<div class="box tip">
+  <span class="bt">一句话</span>
+  <b>一维数组就是线性表；二维数组可以看成“每个元素又是一个线性表”的线性表。</b><br>
+  所以数组是线性表的推广（扩展），不是新东西。
+</div>
+
+<p>数组的特点：一旦定义了维度，<b>元素个数就固定了</b>，一般不做插入删除（因为一动就全乱），所以数组的操作主要就两种：<b>存</b>和<b>取</b>。</p>
+
+<h4>存储方式：行优先 vs 列优先</h4>
+
+<p>内存是一条“直线”，二维数组得“拉直”才能塞进去。拉直有两种顺序：</p>
+
+<div class="card-grid">
+  <div class="mini"><b>行优先（Row-major）</b><span>一行一行地放完。<br>C/C++、Java、Python 都用这个。<br>a[0][0], a[0][1], …, a[0][n-1], a[1][0], …</span></div>
+  <div class="mini"><b>列优先（Column-major）</b><span>一列一列地放完。<br>Fortran、MATLAB 用这个。<br>a[0][0], a[1][0], …, a[m-1][0], a[0][1], …</span></div>
+</div>
+
+<div class="box exam">
+  <span class="bt">这是必考计算题</span>
+  <b>行优先公式</b>（数组 m 行 n 列，下标从 0 开始，每个元素占 L 个字节）：<br>
+  <div class="formula" style="margin:8px 0">LOC(i, j) = LOC(0, 0) + (i × n + j) × L</div>
+  <b>列优先公式：</b><br>
+  <div class="formula" style="margin:8px 0">LOC(i, j) = LOC(0, 0) + (j × m + i) × L</div>
+  如果下标从 1 开始，就把 i 换成 (i-1)，j 换成 (j-1)。
+</div>
+
+<p><b>做一道：</b>二维数组 A[10][20]（下标从 0 开始），每个元素占 4 字节，A[0][0] 的地址是 1000。求 A[5][8] 的地址（行优先）。</p>
+
+<p>解：(5 × 20 + 8) × 4 = 108 × 4 = 432，所以地址 = 1000 + 432 = <b>1432</b>。</p>
+
+<div class="box warn">
+  <span class="bt">做题小窍门</span>
+  别急着套公式，先问自己三个问题：<br>
+  ① 行优先还是列优先？② 下标从 0 还是从 1 开始？③ 每行有多少个元素（是 n 不是 m，这里最容易错）？<br>
+  把这三个确认了，公式闭着眼都对。
+</div>
+
+<h4>矩阵的压缩存储</h4>
+
+<p>矩阵里有很多“用不上的值”（比如对称矩阵有一半是重复的，稀疏矩阵一大堆 0）。<b>压缩存储 = 只存有用的，用公式算出“第 i 行第 j 列的值存在哪”。</b></p>
+
+<h4>① 对称矩阵</h4>
+
+<p>特点：a[i][j] = a[j][i]。所以<b>只存下三角（含对角线）就够了</b>，能省掉近一半空间。</p>
+
+<p>n×n 的对称矩阵，下三角有几个元素？1+2+…+n = <b>n(n+1)/2</b> 个。</p>
+
+<p>一维数组 sa 的下标 k（从 0 开始）：</p>
+
+<div class="formula">
+当 i ≥ j（在下三角）：k = i(i+1)/2 + j<br>
+当 i &lt; j（在上三角）：k = j(j+1)/2 + i &nbsp;&nbsp;← 利用对称性换成 j,i
+</div>
+
+<p><b>验证：</b>a[3][2]（下标从 0 开始，i=3, j=2），k = 3×4/2 + 2 = 6+2 = 8。也就是说它存在 sa[8]。</p>
+
+<h4>② 三角矩阵</h4>
+
+<p>下三角矩阵：上三角全是同一个常数 c。存法同上，<b>最后多开一格存那个常数 c</b>。</p>
+<p>上三角矩阵：下三角全是常数 c。存法：</p>
+
+<div class="formula">
+当 i ≤ j（上三角）：k = i(2n-i+1)/2 + (j-i)
+</div>
+
+<h4>③ 对角矩阵（带状矩阵）</h4>
+
+<p>只有主对角线附近几条“带”上有非零值。以三对角矩阵（主对角线 + 上下各一条）为例：</p>
+
+<div class="formula">
+k = 2i + j &nbsp;&nbsp;（i、j 从 0 开始，且 |i - j| ≤ 1）
+</div>
+
+<h4>④ 稀疏矩阵</h4>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>非零元素极少（一般少于 5%），且分布没有规律</b>的矩阵。<br>
+  注意“没有规律”这个条件：如果非零元素都挤在对角线上，那叫“带状矩阵”，不叫稀疏矩阵。
+</div>
+
+<p><b>存法一：三元组表</b>——只存 (行号, 列号, 值)。</p>
+
+<pre><code><span class="cm">// 稀疏矩阵</span>
+0  0  3  0
+0  5  0  0
+0  0  0  7
+
+<span class="cm">// 三元组表（顺序存）</span>
+(0, 2, 3)
+(1, 1, 5)
+(2, 3, 7)
+<span class="cm">// 外加三个信息：总行数 3、总列数 4、非零个数 3</span></code></pre>
+
+<div class="box warn">
+  <span class="bt">三元组表的最大毛病</span>
+  <b>失去了随机存取的特性。</b>想找 a[2][3]？只能从头到尾翻一遍，看有没有 (2,3)。<br>
+  而且做矩阵加法/乘法时，得先按行（或列）排好序才好处理。
+</div>
+
+<p><b>存法二：十字链表</b>——每个非零元素是一个结点，同时挂在“行链”和“列链”上，像十字路口：</p>
+
+<pre><code><span class="k">struct</span> OLNode{
+    <span class="ty">int</span> i, j;             <span class="cm">// 行号、列号</span>
+    <span class="ty">int</span> value;
+    OLNode *right;       <span class="cm">// 同一行的下一个</span>
+    OLNode *down;        <span class="cm">// 同一列的下一个</span>
+};</code></pre>
+
+<p>好处：插入删除方便，不会因为加一个非零元素就整表挪动。适合“非零元素个数经常变”的场景。</p>
+
+<h3>4.2 广义表</h3>
+
+<h4>它是什么</h4>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>广义表（LS）= n 个元素的有限序列，其中每个元素<b>可以是一个原子（单个数据），也可以又是一个广义表</b>。</b><br>
+  说白了：<b>列表里可以套列表</b>，像俄罗斯套娃。
+</div>
+
+<p>例子：<code>LS = (a, (b, c), ((d), e))</code></p>
+
+<ul>
+  <li><b>a</b> 是原子（不能再拆）</li>
+  <li><b>(b, c)</b> 是子表</li>
+  <li><b>((d), e)</b> 也是子表，它里面又套了一个 (d)</li>
+</ul>
+
+<h4>两个必须分清的概念：长度 和 深度</h4>
+
+<div class="box exam">
+  <span class="bt">最常考的两个计算</span>
+  <b>长度</b>：<b>最外层</b>有几个元素（只数第一层，不管里面套了几层）。<br>
+  <b>深度</b>：括号<b>最多套了几层</b>。原子的深度算 0，空表 () 的深度算 1。
+</div>
+
+<p>拿 <code>LS = (a, (b, c), ((d), e))</code> 算：</p>
+
+<table>
+  <tr><th style="width:130px">量</th><th>怎么数</th><th style="width:90px">答案</th></tr>
+  <tr><td><b>长度</b></td><td>最外层：a、(b,c)、((d),e) — 三个</td><td>3</td></tr>
+  <tr><td><b>深度</b></td><td>看最深的括号：(d) 外面还有一层 ( ), (d) 套了 3 层括号，所以深度 3</td><td>3</td></tr>
+</table>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  <b>长度</b> = 你打开最外面那个箱子，里面有几个包裹。<br>
+  <b>深度</b> = 你得拆几层包装才能拿到最里面的东西。
+</div>
+
+<h4>表头（head）和表尾（tail）</h4>
+
+<div class="box warn">
+  <span class="bt">定义很坑，务必看清</span>
+  <b>表头 head(LS)</b> = 第一个元素（<b>可以是原子，也可以是子表</b>）。<br>
+  <b>表尾 tail(LS)</b> = <b>除了第一个之外剩下所有元素组成的表</b>——注意，<b>表尾一定是个广义表（一定带括号）</b>，哪怕只剩一个元素。
+</div>
+
+<p>对 <code>LS = (a, (b, c))</code>：</p>
+
+<div class="kv"><span class="kk">head</span><span>a（原子）</span></div>
+<div class="kv"><span class="kk">tail</span><span>((b, c))——注意外面又套了一层括号，因为“表尾必须是表”</span></div>
+
+<div class="box exam">
+  <span class="bt">经典小题</span>
+  已知 <code>LS = (a, (b, c))</code>，求 <code>head(tail(LS))</code>。<br>
+  tail(LS) = ((b,c))，head 取第一个 = <b>(b, c)</b>。<br>
+  这个题年年出，考的就是“表尾要加括号”这个细节。
+</div>
+
+<h4>广义表的存储结构</h4>
+
+<p>因为元素“有的原子、有的是表”，没法用统一的结构，所以用<b>带标志位的结点</b>：</p>
+
+<pre><code><span class="k">typedef</span> <span class="k">struct</span> GLNode{
+    <span class="ty">int</span> tag;              <span class="cm">// 0 = 原子，1 = 子表</span>
+    <span class="k">union</span>{
+        <span class="ty">int</span> atom;          <span class="cm">// tag=0 时用这个，存值</span>
+        <span class="k">struct</span>{
+            GLNode *hp;    <span class="cm">// 表头指针</span>
+            GLNode *tp;    <span class="cm">// 表尾指针</span>
+        } ptr;
+    };
+} GLNode, *GList;</code></pre>
+
+<div class="box tip">
+  <span class="bt">为什么用 union</span>
+  因为一个结点<b>要么是原子要么是子表，不可能同时是</b>。用 union 让两种情况共用一块内存，省空间。<br>
+  这个结构叫“<b>头尾链表存储</b>”，还有一种是“孩子兄弟表示法”，本质和树的孩子兄弟一样（第 5 章会讲）。
+</div>
+
+<h4>广义表的递归操作</h4>
+
+<p>因为广义表是“表里套表”，所以<b>所有操作都天然是递归的</b>：求深度、求长度、复制、遍历，全是一个套路。</p>
+
+<pre><code><span class="cm">// 求广义表的深度（递归）</span>
+<span class="ty">int</span> Depth(GList L){
+    <span class="k">if</span>(L == <span class="k">NULL</span>) <span class="k">return</span> <span class="st">1</span>;                <span class="cm">// 空表，深度 1</span>
+    <span class="k">if</span>(L-&gt;tag == <span class="st">0</span>) <span class="k">return</span> <span class="st">0</span>;              <span class="cm">// 原子，深度 0</span>
+
+    <span class="ty">int</span> max = <span class="st">0</span>;
+    <span class="k">for</span>(GList p = L; p != <span class="k">NULL</span>; p = p-&gt;ptr.tp){   <span class="cm">// 遍历同一层的每个元素</span>
+        <span class="ty">int</span> d = Depth(p-&gt;ptr.hp);
+        <span class="k">if</span>(d &gt; max) max = d;
+    }
+    <span class="k">return</span> max + <span class="st">1</span>;                          <span class="cm">// 自己这层括号算 1 层</span>
+}</code></pre>
+
+<div class="check">
+  <div class="ch">第 4 章自测</div>
+  <ol>
+    <li>行优先和列优先的公式差在哪？</li>
+    <li>n 阶对称矩阵压缩后要存多少个元素？</li>
+    <li>广义表 (a, (b, (c, d))) 的长度和深度分别是多少？</li>
+    <li>head 和 tail 哪个一定带括号？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 行优先乘的是“列数 n”，列优先乘的是“行数 m”。<br>
+    2. n(n+1)/2 个。<br>
+    3. 长度 2（a 和 (b,(c,d))），深度 3。<br>
+    4. tail 一定带括号（表尾一定是表）。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch5">第 5 章 树和二叉树</h2>
+
+<p>从这一章开始，数据结构从“一条线”变成了“一棵树”。这是全书难度上升的转折点，也是最容易出大题的地方。</p>
+
+<h3>5.1 树的定义与基本术语</h3>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>树 = n（n≥0）个结点的有限集合。</b> n=0 叫空树。n&gt;0 时：<br>
+  ① 有且仅有一个<b>根</b>结点；<br>
+  ② 其余结点可以分成若干个互不相交的子集，每个子集又是一棵树，叫根的<b>子树</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  公司的组织架构：一个总经理（根），下面几个部门经理，每个经理下面几个员工。<br>
+  你会发现：<b>每个员工只有一个直接上级</b>（除了总经理），但可以有多个下属。这就是“一对多”。<br>
+  而且部门之间不能互相隶属（子树不相交），否则就乱套了。
+</div>
+
+<h4>一堆术语，一次记清</h4>
+
+<table>
+  <tr><th style="width:130px">术语</th><th>意思</th><th style="width:230px">举例（用家谱想）</th></tr>
+  <tr><td><b>结点的度</b></td><td>这个结点有几个孩子（几棵子树）</td><td>生了 3 个孩子 → 度为 3</td></tr>
+  <tr><td><b>树的度</b></td><td>所有结点里最大的那个度</td><td>家里最能生的那个的度数</td></tr>
+  <tr><td><b>叶子（终端结点）</b></td><td>度为 0 的结点，没孩子</td><td>最年轻一代</td></tr>
+  <tr><td><b>分支结点</b></td><td>度不为 0 的结点</td><td>有后代的人</td></tr>
+  <tr><td><b>孩子 / 双亲</b></td><td>下一层是孩子，上一层是双亲（父）</td><td>父子关系</td></tr>
+  <tr><td><b>兄弟</b></td><td>同一个双亲的结点</td><td>亲兄弟姐妹</td></tr>
+  <tr><td><b>层次</b></td><td>根是第 1 层，往下递增</td><td>第几代</td></tr>
+  <tr><td><b>深度（高度）</b></td><td>树中结点的<b>最大层次</b></td><td>家族传了几代</td></tr>
+  <tr><td><b>森林</b></td><td>m 棵互不相交的树的集合</td><td>一片林子（把根砍掉就是森林）</td></tr>
+  <tr><td><b>有序树 / 无序树</b></td><td>孩子的左右次序是否有意义</td><td>老大老二有区别 → 有序树</td></tr>
+</table>
+
+<div class="box warn">
+  <span class="bt">两个容易混的</span>
+  <b>深度</b>和<b>高度</b>：本书都指“最大层数”，从 1 开始数。<br>
+  <b>度</b>和<b>层次</b>：完全没关系，一个是“有几个孩子”，一个是“在第几代”。
+</div>
+
+<h3>5.2 二叉树的定义、性质和存储</h3>
+
+<h4>定义</h4>
+
+<div class="box tip">
+  <span class="bt">二叉树</span>
+  <b>每个结点最多有 2 棵子树，且子树有左右之分（不能颠倒）。</b>
+</div>
+
+<div class="box exam">
+  <span class="bt">二叉树 ≠ 度为 2 的树（考点）</span>
+  区别有两条：<br>
+  ① <b>二叉树的度可以小于 2</b>（可以有只有一个孩子的，甚至可以没有孩子），而“度为2的树”要求每个结点恰好 2 个孩子；<br>
+  ② <b>二叉树必须分左右</b>，只有一个孩子时，是左孩子还是右孩子，是两棵不同的树。而普通树不分左右。
+</div>
+
+<h4>五个性质（必背，考试直接套）</h4>
+
+<div class="box exam">
+  <span class="bt">性质 1</span>
+  二叉树第 i 层上最多有 <b>2<sup>i-1</sup></b> 个结点（i ≥ 1）。<br>
+  <span style="color:#6b7280">推导：第1层1个，每往下一层翻倍 → 1, 2, 4, 8…</span>
+</div>
+
+<div class="box exam">
+  <span class="bt">性质 2</span>
+  深度为 k 的二叉树，最多有 <b>2<sup>k</sup> - 1</b> 个结点（k ≥ 1）。<br>
+  <span style="color:#6b7280">推导：1+2+4+…+2<sup>k-1</sup> = 2<sup>k</sup>-1（等比数列求和）</span>
+</div>
+
+<div class="box exam">
+  <span class="bt">性质 3（最重要）</span>
+  对任何一棵二叉树，若叶子数为 n₀，度为 2 的结点数为 n₂，则 <b>n₀ = n₂ + 1</b>。<br>
+  <span style="color:#6b7280">证明：结点总数 n = n₀+n₁+n₂；边数 = n-1 = n₁+2n₂（每个度为1的带1条边，度为2的带2条）；两式相减得 n₀ = n₂+1。</span>
+</div>
+
+<div class="box exam">
+  <span class="bt">性质 4</span>
+  具有 n 个结点的<b>完全二叉树</b>，深度为 <b>⌊log₂n⌋ + 1</b>（⌊ ⌋ 表示向下取整）。
+</div>
+
+<div class="box exam">
+  <span class="bt">性质 5（做题神器）</span>
+  完全二叉树按层序从 1 开始编号，对编号为 i 的结点：<br>
+  • 双亲是 <b>⌊i/2⌋</b>（i&gt;1）<br>
+  • 左孩子是 <b>2i</b>（若 2i ≤ n）<br>
+  • 右孩子是 <b>2i+1</b>（若 2i+1 ≤ n）<br>
+  • 若 i &gt; ⌊n/2⌋，则 i 是叶子
+</div>
+
+<div class="box analogy">
+  <span class="bt">性质 5 怎么理解</span>
+  想象一栋楼，每层住满，按顺序编号 1、2、3……<br>
+  1 号住 2、3 号；2 号住 4、5 号；3 号住 6、7 号。<br>
+  规律：<b>第 i 户的孩子是 2i 和 2i+1，父母是 i/2（取整）</b>。<br>
+  这个规律让“完全二叉树”可以直接用数组存，不用指针（堆排序就靠这个）。
+</div>
+
+<h4>两种特殊的二叉树</h4>
+
+<table>
+  <tr><th style="width:150px">类型</th><th>要求</th><th>特点</th></tr>
+  <tr><td><b>满二叉树</b></td><td>每一层都排满，没有空缺</td><td>n 个结点，深度 = log₂(n+1)，叶子全在最底层</td></tr>
+  <tr><td><b>完全二叉树</b></td><td>只有<b>最下面一层</b>可以不满，且空缺<b>只在右边</b></td><td>可以用数组连续存；深度最小</td></tr>
+</table>
+
+<div class="box warn">
+  <span class="bt">满二叉树一定是完全二叉树，反之不成立</span>
+  完全二叉树允许最后一层缺几个（缺在最右边），满二叉树一个都不能缺。<br>
+  判断方法：<b>从上到下、从左到右编号，中间不能有“空号”。有 → 不是完全二叉树。</b>
+</div>
+
+<h4>二叉树的存储结构</h4>
+
+<p><b>① 顺序存储</b>——用数组，按完全二叉树的编号放。</p>
+
+<pre><code><span class="ty">int</span> tree[MAXSIZE];      <span class="cm">// tree[i] 存编号 i 的结点，0 表示空</span>
+<span class="cm">// i 的左孩子 tree[2i]，右孩子 tree[2i+1]</span></code></pre>
+
+<div class="box warn">
+  <span class="bt">顺序存储的致命缺陷</span>
+  只适合<b>完全二叉树</b>。如果是一棵“歪脖子树”（每个结点只有右孩子），为了保持编号关系，就得开 2ⁿ 那么大的数组，<b>空间浪费极其严重</b>。<br>
+  所以一般二叉树都用链式存储。
+</div>
+
+<p><b>② 二叉链表（最常用）</b></p>
+
+<pre><code><span class="k">typedef</span> <span class="k">struct</span> BiTNode{
+    <span class="ty">int</span> data;                    <span class="cm">// 数据</span>
+    <span class="k">struct</span> BiTNode *lchild;      <span class="cm">// 左孩子</span>
+    <span class="k">struct</span> BiTNode *rchild;      <span class="cm">// 右孩子</span>
+} BiTNode, *BiTree;</code></pre>
+
+<p>n 个结点的二叉链表，一共有 <b>2n</b> 个指针域，其中只有 <b>n-1</b> 个用来指孩子（除根外每个结点被指一次），剩下 <b>n+1</b> 个是空的。</p>
+
+<div class="box exam">
+  <span class="bt">常考填空</span>
+  “n 个结点的二叉链表中有 <b>n+1</b> 个空指针域。”<br>
+  这个 n+1 在后面“线索二叉树”里会被拿来利用（把空指针改成指向前驱/后继）。
+</div>
+
+<p>还有<b>三叉链表</b>（多一个指向双亲的指针），方便找父结点，但更占空间。</p>
+
+<h3 id="ch5-3">5.3 二叉树的遍历（全书核心）</h3>
+
+<p>遍历 = 按某种顺序，把每个结点<b>不多不少访问一次</b>。二叉树有 4 种基本遍历方式。</p>
+
+<div class="box tip">
+  <span class="bt">先记住这三个字母</span>
+  <b>N</b> = Node（根）、<b>L</b> = Left（左子树）、<b>R</b> = Right（右子树）。<br>
+  所谓“先序/中序/后序”，就是看 <b>N 排在第几个</b>：<br>
+  <b>先序 = N L R</b>（根最先）<br>
+  <b>中序 = L N R</b>（根在中间）<br>
+  <b>后序 = L R N</b>（根最后）
+</div>
+
+<h4>① 先序遍历（NLR）</h4>
+
+<pre><code><span class="k">void</span> PreOrder(BiTree T){
+    <span class="k">if</span>(T == <span class="k">NULL</span>) <span class="k">return</span>;
+    visit(T);              <span class="cm">// 先访问根</span>
+    PreOrder(T-&gt;lchild);    <span class="cm">// 再左</span>
+    PreOrder(T-&gt;rchild);    <span class="cm">// 再右</span>
+}</code></pre>
+
+<h4>② 中序遍历（LNR）</h4>
+
+<pre><code><span class="k">void</span> InOrder(BiTree T){
+    <span class="k">if</span>(T == <span class="k">NULL</span>) <span class="k">return</span>;
+    InOrder(T-&gt;lchild);    <span class="cm">// 先左</span>
+    visit(T);              <span class="cm">// 中间访问根</span>
+    InOrder(T-&gt;rchild);    <span class="cm">// 再右</span>
+}</code></pre>
+
+<h4>③ 后序遍历（LRN）</h4>
+
+<pre><code><span class="k">void</span> PostOrder(BiTree T){
+    <span class="k">if</span>(T == <span class="k">NULL</span>) <span class="k">return</span>;
+    PostOrder(T-&gt;lchild);
+    PostOrder(T-&gt;rchild);
+    visit(T);              <span class="cm">// 最后访问根</span>
+}</code></pre>
+
+<div class="box tip">
+  <span class="bt">代码长得一模一样，只有三行的顺序不同</span>
+  这就是递归的美感。<b>你只要想清楚“根什么时候访问”，代码就出来了。</b><br>
+  三种遍历的时间复杂度都是 <b>O(n)</b>（每个结点访问一次），空间复杂度 <b>O(h)</b>（h 是树高，即递归栈深度）。
+</div>
+
+<h4>手工遍历的技巧（考试必备）</h4>
+
+<div class="box analogy">
+  <span class="bt">“绕圈法”——最不容易出错的手算方法</span>
+  从根出发，沿树的<b>外轮廓逆时针画一圈</b>，每个结点会被经过 3 次（左边下去、底下、右边上来）：<br>
+  • 第一次经过就输出 → <b>先序</b><br>
+  • 第二次经过就输出 → <b>中序</b><br>
+  • 第三次经过就输出 → <b>后序</b><br>
+  这个方法对任何二叉树都灵，比死记“根左右”靠谱得多。
+</div>
+
+<p><b>举个具体的树：</b></p>
+
+<pre><code>        A
+       / \
+      B   C
+     / \   \
+    D   E   F</code></pre>
+
+<table>
+  <tr><th style="width:110px">遍历</th><th>结果</th></tr>
+  <tr><td><b>先序</b> NLR</td><td>A B D E C F</td></tr>
+  <tr><td><b>中序</b> LNR</td><td>D B E A C F</td></tr>
+  <tr><td><b>后序</b> LRN</td><td>D E B F C A</td></tr>
+  <tr><td><b>层序</b></td><td>A B C D E F</td></tr>
+</table>
+
+<h4>④ 层序遍历（用队列）</h4>
+
+<p>一层一层往下，从左到右。这里就要用到第 3 章的队列了：</p>
+
+<pre><code><span class="k">void</span> LevelOrder(BiTree T){
+    <span class="k">if</span>(T == <span class="k">NULL</span>) <span class="k">return</span>;
+    Queue Q; InitQueue(Q);
+    EnQueue(Q, T);
+    <span class="k">while</span>(!IsEmpty(Q)){
+        BiTree p;
+        DeQueue(Q, p);
+        visit(p);                    <span class="cm">// 出队就访问</span>
+        <span class="k">if</span>(p-&gt;lchild) EnQueue(Q, p-&gt;lchild);   <span class="cm">// 左孩子入队</span>
+        <span class="k">if</span>(p-&gt;rchild) EnQueue(Q, p-&gt;rchild);   <span class="cm">// 右孩子入队</span>
+    }
+}</code></pre>
+
+<div class="box tip">
+  <span class="bt">记住这个套路</span>
+  <b>“先把起点入队 → 循环：出队一个、访问它、把它的孩子们入队”</b>。<br>
+  图的广度优先搜索（第 7 章）用的是<b>一模一样</b>的代码，只是把“左右孩子”换成“所有邻接点”。
+</div>
+
+<h4>由遍历序列反推二叉树（超高频大题）</h4>
+
+<div class="box exam">
+  <span class="bt">核心口诀</span>
+  <b>先序序列的第一个 = 根；后序序列的最后一个 = 根。</b><br>
+  在中序序列里找到这个根，<b>它左边就是左子树的所有结点，右边就是右子树的所有结点</b>。<br>
+  然后对左右子树递归地做同样的事。
+</div>
+
+<p><b>例题：</b>先序 ABDEC，中序 DBEAC，求这棵树。</p>
+
+<ol>
+  <li>先序第一个是 A → <b>根是 A</b>。</li>
+  <li>中序里 A 在中间：D B E | A | C → 左边 {D,B,E} 是左子树，右边 {C} 是右子树。</li>
+  <li>左子树的先序 = B D E（先序中去掉 A 后前 3 个），中序 = D B E → 根是 B；中序里 B 左边是 D，右边是 E。</li>
+  <li>所以 B 的左孩子 D，右孩子 E。C 是 A 的右孩子。</li>
+</ol>
+
+<pre><code>      A
+     / \
+    B   C
+   / \
+  D   E</code></pre>
+
+<div class="box warn">
+  <span class="bt">重要结论（必考判断）</span>
+  <b>先序 + 中序 → 能唯一确定</b>一棵二叉树 ✔<br>
+  <b>后序 + 中序 → 能唯一确定</b> ✔<br>
+  <b>先序 + 后序 → 不能确定！</b> ✘<br>
+  原因：先序和后序都能告诉你“谁是根”，但<b>分不清左右子树各有哪些结点</b>。比如 A 只有一个孩子 B，无论 B 是左还是右，先序都是 AB，后序都是 BA，无法区分。
+</div>
+
+<h3>5.3 补充：非递归遍历（用栈实现）</h3>
+
+<p>递归写起来爽，但系统栈有限，树很深时会爆。所以要知道怎么<b>自己用栈模拟递归</b>。思路就一句：<b>把“待处理的结点”压进栈，出栈时处理。</b></p>
+
+<pre><code><span class="cm">// 中序遍历的非递归版（最常用）</span>
+<span class="k">void</span> InOrder2(BiTree T){
+    stack&lt;BiTree&gt; S;
+    BiTree p = T;
+    <span class="k">while</span>(p != <span class="k">NULL</span> || !S.empty()){
+        <span class="k">if</span>(p != <span class="k">NULL</span>){
+            S.push(p);          <span class="cm">// 一路往左走，边走边压栈</span>
+            p = p-&gt;lchild;
+        } <span class="k">else</span> {
+            p = S.top(); S.pop();   <span class="cm">// 左边走完了，弹出来访问</span>
+            visit(p);
+            p = p-&gt;rchild;          <span class="cm">// 转向右子树</span>
+        }
+    }
+}</code></pre>
+
+<div class="box tip">
+  <span class="bt">三种非递归的统一套路</span>
+  <b>先序</b>：压栈时就访问（入栈即输出）。<br>
+  <b>中序</b>：出栈时才访问（左走到底，弹出来输出）。<br>
+  <b>后序</b>：最麻烦，要判断“右子树是否已访问”，一般用一个 last 指针记录上一个访问的结点。<br>
+  <b>考试只考中序和先序的非递归，后序知道思路即可。</b>
+</div>
+
+<h3 id="ch5-thread">5.3 补充：线索二叉树</h3>
+
+<p>还记得上一节那个结论吗：<b>n 个结点的二叉链表有 n+1 个空指针</b>。空着太浪费了，能不能利用起来？</p>
+
+<div class="box tip">
+  <span class="bt">想法</span>
+  把空的左指针改成指向<b>前驱</b>，空的右指针改成指向<b>后继</b>（这里的“前驱/后继”指某种遍历序列里的前后）。<br>
+  这样不用递归、不用栈，就能<b>顺着线索一路走完</b>整棵树。这就叫<b>线索二叉树</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  普通二叉树像一条只能往下的楼梯，上去容易下来难。<br>
+  线索化就是<b>在每一级台阶旁边加一个“上一级/下一级”的标记</b>，让你不用重新爬就能前后走。
+</div>
+
+<p><b>结点结构要多两个标志位</b>，用来区分“这个指针指孩子还是指线索”：</p>
+
+<pre><code><span class="k">typedef</span> <span class="k">struct</span> ThreadNode{
+    <span class="ty">int</span> data;
+    <span class="k">struct</span> ThreadNode *lchild, *rchild;
+    <span class="ty">int</span> ltag, rtag;      <span class="cm">// 0 = 指孩子，1 = 指线索（前驱/后继）</span>
+} ThreadNode, *ThreadTree;</code></pre>
+
+<div class="box exam">
+  <span class="bt">必考判断</span>
+  <b>ltag = 0</b> 表示 lchild 指<b>左孩子</b>；<b>ltag = 1</b> 表示 lchild 指<b>前驱</b>。<br>
+  反过来 rtag = 1 表示 rchild 指<b>后继</b>。<br>
+  <b>记住“0 是亲生的（孩子），1 是线索”。</b>
+</div>
+
+<p><b>中序线索化（递归，用一个 pre 指针记住上一个访问的结点）：</b></p>
+
+<pre><code><span class="k">void</span> InThread(ThreadTree p, ThreadTree &amp;pre){
+    <span class="k">if</span>(p == <span class="k">NULL</span>) <span class="k">return</span>;
+
+    InThread(p-&gt;lchild, pre);          <span class="cm">// ① 递归左子树</span>
+
+    <span class="k">if</span>(p-&gt;lchild == <span class="k">NULL</span>){            <span class="cm">// ② 左空 → 指向前驱</span>
+        p-&gt;lchild = pre;
+        p-&gt;ltag = <span class="st">1</span>;
+    }
+    <span class="k">if</span>(pre != <span class="k">NULL</span> &amp;&amp; pre-&gt;rchild == <span class="k">NULL</span>){   <span class="cm">// ③ 前驱的右空 → 指向当前</span>
+        pre-&gt;rchild = p;
+        pre-&gt;rtag = <span class="st">1</span>;
+    }
+    pre = p;                          <span class="cm">// ④ 更新 pre</span>
+
+    InThread(p-&gt;rchild, pre);         <span class="cm">// ⑤ 递归右子树</span>
+}</code></pre>
+
+<div class="box tip">
+  <span class="bt">为什么要用引用 <code>&amp;pre</code></span>
+  因为 pre 要在递归过程中<b>一直被更新</b>，而且更新结果要保留下来给下一层用。不加 <code>&amp;</code> 的话每层都是复制的，改不动外面。
+</div>
+
+<p><b>在线索树上找“中序后继”（不用栈）：</b></p>
+
+<pre><code>ThreadNode* NextNode(ThreadNode *p){
+    <span class="k">if</span>(p-&gt;rtag == <span class="st">1</span>) <span class="k">return</span> p-&gt;rchild;   <span class="cm">// 有线索，直接跟</span>
+    <span class="k">else</span> {                               <span class="cm">// 没有线索 → 后继是右子树最左下的结点</span>
+        p = p-&gt;rchild;
+        <span class="k">while</span>(p-&gt;ltag == <span class="st">0</span>) p = p-&gt;lchild;
+        <span class="k">return</span> p;
+    }
+}</code></pre>
+
+<div class="box warn">
+  <span class="bt">线索二叉树最容易考的两个点</span>
+  ① <b>n 个结点的中序线索树，有多少条线索？</b> 答：<b>n+1 条</b>（就是原来空指针的个数）。<br>
+  ② <b>线索化不改变树的形状</b>，只是把空指针改了用途，所以<b>原来的遍历顺序不变</b>。
+</div>
+
+<h3>5.4 哈夫曼树（最优二叉树）</h3>
+
+<h4>先理解“带权路径长度”</h4>
+
+<div class="kv"><span class="kk">路径长度</span><span>从一个结点到另一个结点经过的<b>边数</b></span></div>
+<div class="kv"><span class="kk">结点的权</span><span>给结点标的一个数值（比如出现频率）</span></div>
+<div class="kv"><span class="kk">带权路径长度 WPL</span><span>每个叶子的（权 × 到根的路径长度）加起来</span></div>
+
+<div class="formula">
+WPL = Σ (wᵢ × lᵢ) &nbsp;&nbsp;（wᵢ 是第 i 个叶子的权，lᵢ 是它到根的边数）
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  你要给 4 个朋友送快递，他们住得远近不同（权 = 送几趟，路径长度 = 距离）。<br>
+  <b>让“送得最多的”住得最近</b>，总里程就最小。<br>
+  哈夫曼树干的就是这件事：<b>把权大的放上面（离根近），权小的放下面。</b>
+</div>
+
+<h4>构造方法（四步，务必会手算）</h4>
+
+<div class="box exam">
+  <span class="bt">哈夫曼算法</span>
+  ① 把每个权值看成一棵只有根的树，放进一个集合。<br>
+  ② <b>从集合里挑出两个权最小的</b>，合并成一棵新树，新根的权 = 两者之和。<br>
+  ③ 把这棵新树放回集合（删掉原来那两棵）。<br>
+  ④ 重复 ②③，直到集合里只剩一棵树。
+</div>
+
+<p><b>例题：</b>权值 {2, 3, 5, 7}，构造哈夫曼树并求 WPL。</p>
+
+<pre><code>第1步：挑 2 和 3 → 合并成 5        集合：{5(新), 5, 7}
+第2步：挑 5(新) 和 5 → 合并成 10    集合：{7, 10}
+第3步：挑 7 和 10 → 合并成 17       集合：{17}  完成
+
+        17
+       /  \
+      7   10
+          / \
+         5   5
+            / \
+           2   3
+
+WPL = 7×1 + 5×2 + 2×3 + 3×3 = 7 + 10 + 6 + 9 = 32</code></pre>
+
+<div class="box warn">
+  <span class="bt">哈夫曼树不唯一，但 WPL 一定唯一</span>
+  因为“挑两个最小的”时，如果有并列，选哪两个都行，画出来的树形状可能不同。<br>
+  但<b>最小的 WPL 值是唯一的</b>。考试问“WPL 是多少”，答案是确定的；问“树长什么样”，可能有好几种都对。
+</div>
+
+<h4>哈夫曼编码（它到底有啥用）</h4>
+
+<p>计算机存字符要用二进制。如果所有字符都用一样长的编码（定长），很浪费。频率高的字符用短码、频率低的用长码，总长度就能降下来——<b>这就是哈夫曼编码。</b></p>
+
+<p>做法：把字符的出现频率当权值，构造哈夫曼树，然后<b>左分支标 0，右分支标 1</b>，从根走到叶子的路径就是该字符的编码。</p>
+
+<div class="box tip">
+  <span class="bt">前缀编码（关键性质）</span>
+  哈夫曼编码一定是<b>前缀码</b>：<b>任何一个编码都不是另一个编码的前缀。</b><br>
+  为什么重要？因为这样解码时不会歧义。比如有 "0" 又有 "01"，那读到 0 时你就不知道是结束了还是刚开始。<br>
+  哈夫曼树里字符都在<b>叶子上</b>，所以天然满足前缀性质。
+</div>
+
+<div class="box exam">
+  <span class="bt">常考结论</span>
+  ① 哈夫曼树<b>没有度为 1 的结点</b>（每次都是两两合并，所以 n 个叶子对应 n-1 个内部结点，总共 2n-1 个结点）。<br>
+  ② n 个叶子构造的哈夫曼树，共有 <b>2n-1</b> 个结点。<br>
+  ③ 权值越大，编码越短。
+</div>
+
+<h3 id="ch5-bst">5.5 二叉排序树（BST）</h3>
+
+<div class="box tip">
+  <span class="bt">定义（三条，缺一不可）</span>
+  ① 若左子树非空，<b>左子树上所有结点</b>的值都<b>小于</b>根；<br>
+  ② 若右子树非空，<b>右子树上所有结点</b>的值都<b>大于</b>根；<br>
+  ③ 左右子树本身也各是一棵二叉排序树。<br>
+  <span style="color:#b42318"><b>注意是“所有结点”，不是“左右孩子”。</b>这是最容易写错的地方。</span>
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  一本字典：中间翻开是 M，要找 P 就往右半边翻，要找 C 就往左半边翻。<br>
+  <b>每次比较都能砍掉一半</b>——这就是二叉排序树的价值。
+</div>
+
+<p><b>一个重要性质：</b>对二叉排序树做<b>中序遍历，得到的一定是递增有序序列</b>。这条经常用来判断“这棵树是不是 BST”。</p>
+
+<h4>查找</h4>
+
+<pre><code>BiTree Search(BiTree T, <span class="ty">int</span> key){
+    <span class="k">while</span>(T != <span class="k">NULL</span> &amp;&amp; T-&gt;data != key){
+        <span class="k">if</span>(key &lt; T-&gt;data) T = T-&gt;lchild;   <span class="cm">// 小就往左</span>
+        <span class="k">else</span>              T = T-&gt;rchild;   <span class="cm">// 大就往右</span>
+    }
+    <span class="k">return</span> T;      <span class="cm">// 找到返回结点，没找到返回 NULL</span>
+}</code></pre>
+
+<p>复杂度：<b>最好 O(log n)</b>（树比较平衡），<b>最坏 O(n)</b>（树退化成一条链）。</p>
+
+<div class="box warn">
+  <span class="bt">BST 最大的坑：会退化</span>
+  如果按 1,2,3,4,5 的顺序插入，得到的是一条“只有右孩子的链”，查找就变成 O(n) 了，跟链表一样慢。<br>
+  <b>这就是为什么要学“平衡二叉树”（下一节）。</b>
+</div>
+
+<h4>插入</h4>
+
+<p>思路：从根开始比，小的往左走，大的往右走，<b>走到空位置就插在那儿</b>。</p>
+
+<pre><code><span class="k">bool</span> Insert(BiTree &amp;T, <span class="ty">int</span> key){
+    <span class="k">if</span>(T == <span class="k">NULL</span>){                 <span class="cm">// 找到空位了</span>
+        T = <span class="k">new</span> BiTNode;
+        T-&gt;data = key;
+        T-&gt;lchild = T-&gt;rchild = <span class="k">NULL</span>;
+        <span class="k">return</span> <span class="k">true</span>;
+    }
+    <span class="k">if</span>(key == T-&gt;data) <span class="k">return</span> <span class="k">false</span>;   <span class="cm">// 已存在，不插重复的</span>
+    <span class="k">if</span>(key &lt; T-&gt;data) <span class="k">return</span> Insert(T-&gt;lchild, key);
+    <span class="k">else</span>              <span class="k">return</span> Insert(T-&gt;rchild, key);
+}</code></pre>
+
+<div class="box tip">
+  <span class="bt">重要结论</span>
+  <b>插入的结点一定是叶子。</b>因为只有空位置（叶子的孩子）才能插。<br>
+  而且<b>插入顺序不同，建出来的树不同</b>，但<b>中序序列都一样</b>（都是排好序的）。
+</div>
+
+<h4>删除（三种情况，考试必考）</h4>
+
+<table>
+  <tr><th style="width:170px">情况</th><th>怎么处理</th></tr>
+  <tr><td><b>① 是叶子</b></td><td>直接删掉，把父结点的对应指针置空</td></tr>
+  <tr><td><b>② 只有一个孩子</b></td><td>用这个孩子<b>顶替</b>它的位置（让爷爷直接指向孙子）</td></tr>
+  <tr><td><b>③ 有两个孩子</b></td><td>用它的<b>直接前驱</b>（左子树里最大的）或<b>直接后继</b>（右子树里最小的）<b>替代它</b>，然后把这个前驱/后继删掉</td></tr>
+</table>
+
+<div class="box analogy">
+  <span class="bt">情况③ 怎么理解</span>
+  一个部门经理要离职，手下有两个团队。怎么办？<b>从下面提一个人上来顶替</b>，然后原来那个位置就空了，再按前两种情况处理。<br>
+  提谁？提“最接近他级别”的那个——左子树里最大的（前驱），或者右子树里最小的（后继）。这样 BST 的性质不会被破坏。
+</div>
+
+<h3 id="ch5-avl">5.6 平衡二叉树（AVL 树）</h3>
+
+<h4>为什么要它</h4>
+
+<p>上一节说了，BST 会退化成链。AVL 的思路：<b>给每个结点加一条规矩——左右两边的高度差不能超过 1</b>，一旦超了就自动“转”一下。</p>
+
+<div class="box tip">
+  <span class="bt">平衡因子 BF</span>
+  <b>BF = 左子树高度 - 右子树高度</b><br>
+  AVL 树要求<b>所有结点的 BF 只能是 -1、0、1</b>。<br>
+  如果某个结点 BF 变成 2 或 -2，就说明失衡了，要旋转。
+</div>
+
+<h4>四种旋转（背图就行，不用背代码）</h4>
+
+<p>失衡有四种情况，对应四种修法。<b>关键在于“往哪边歪，就往反方向掰回来”。</b></p>
+
+<div class="box exam">
+  <span class="bt">四种情况速记</span>
+  <b>LL 型</b>（在左孩子的左子树插入 → 整棵树往左歪）→ 做一次 <b>右旋</b><br>
+  <b>RR 型</b>（在右孩子的右子树插入 → 往右歪）→ 做一次 <b>左旋</b><br>
+  <b>LR 型</b>（在左孩子的右子树插入 → 先左歪再右拐）→ <b>先左旋后右旋</b><br>
+  <b>RL 型</b>（在右孩子的左子树插入 → 先右歪再左拐）→ <b>先右旋后左旋</b>
+</div>
+
+<pre><code>【RR 型：左旋】           【LL 型：右旋】
+    A (BF=-2)                A (BF=+2)
+     \                      /
+      B                    B
+       \                  /
+        C                C
+   ↓ 左旋 A            ↓ 右旋 A
+      B                    B
+     / \                  / \
+    A   C                C   A</code></pre>
+
+<div class="box analogy">
+  <span class="bt">旋转的本质</span>
+  把“歪掉的那个结点”降一级，让它孩子升上来当新的根。<b>中间那个“夹在中间”的子树，换到另一边去挂</b>。<br>
+  就像拔河：你往左歪了，就把左边那个人往上提、你往下挪，绳子才不会断。
+</div>
+
+<div class="box warn">
+  <span class="bt">名字容易记反</span>
+  <b>LL 型做“右旋”，RR 型做“左旋”。</b> 因为你要“往反方向掰”。<br>
+  记法：<b>名字说的是“歪的方向”，动作是“反方向”。</b>
+</div>
+
+<p>AVL 的查找、插入、删除都是 <b>O(log n)</b>，因为树高被限制在 O(log n)。</p>
+
+<h3 id="ch5-heap">5.7 堆与优先队列</h3>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>堆是一棵完全二叉树，且每个结点都 ≥（或 ≤）它的所有孩子。</b><br>
+  • <b>大根堆</b>：每个结点都 ≥ 孩子 → <b>根是最大值</b><br>
+  • <b>小根堆</b>：每个结点都 ≤ 孩子 → <b>根是最小值</b>
+</div>
+
+<div class="box warn">
+  <span class="bt">注意：堆只保证“父子之间”的大小关系</span>
+  兄弟之间没规定谁大谁小！<b>左孩子不一定比右孩子小。</b><br>
+  “堆是有序的”这种说法是<b>错的</b>，堆只是“部分有序”（局部有序）。
+</div>
+
+<p>堆的存储：因为是完全二叉树，<b>直接用数组存</b>，编号从 1 开始，利用性质 5：</p>
+
+<pre><code><span class="ty">int</span> heap[MAXSIZE];
+<span class="ty">int</span> n;          <span class="cm">// 当前元素个数</span>
+
+<span class="cm">// 结点 i 的父 = i/2，左孩子 = 2i，右孩子 = 2i+1</span></code></pre>
+
+<h4>插入（向上调整 / 上浮）</h4>
+
+<p>把新元素放到数组末尾（树的最后一个位置），然后<b>不断和父结点比，比父大就交换</b>，一直到不用换为止。</p>
+
+<pre><code><span class="k">void</span> Insert(<span class="ty">int</span> x){
+    heap[++n] = x;            <span class="cm">// 先放最后</span>
+    <span class="ty">int</span> i = n;
+    <span class="k">while</span>(i &gt; <span class="st">1</span> &amp;&amp; heap[i] &gt; heap[i/<span class="st">2</span>]){   <span class="cm">// 比父大</span>
+        swap(heap[i], heap[i/<span class="st">2</span>]);
+        i = i / <span class="st">2</span>;                        <span class="cm">// 往上走一层</span>
+    }
+}</code></pre>
+
+<p>复杂度 <b>O(log n)</b>——最多爬到根，也就是树高那么多层。</p>
+
+<h4>删除堆顶（向下调整 / 下沉）</h4>
+
+<p>思路：<b>把最后一个元素搬到堆顶</b>，然后不断<b>和较大的那个孩子比</b>，比孩子小就交换，一直到不用换。</p>
+
+<pre><code><span class="ty">int</span> DeleteMax(){
+    <span class="ty">int</span> ans = heap[<span class="st">1</span>];        <span class="cm">// 堆顶就是最大值</span>
+    heap[<span class="st">1</span>] = heap[n--];     <span class="cm">// 把最后一个搬上来，长度减 1</span>
+
+    <span class="ty">int</span> i = <span class="st">1</span>;
+    <span class="k">while</span>(<span class="k">true</span>){
+        <span class="ty">int</span> l = <span class="st">2</span>*i, r = <span class="st">2</span>*i+<span class="st">1</span>, big = i;
+        <span class="k">if</span>(l &lt;= n &amp;&amp; heap[l] &gt; heap[big]) big = l;
+        <span class="k">if</span>(r &lt;= n &amp;&amp; heap[r] &gt; heap[big]) big = r;
+        <span class="k">if</span>(big == i) <span class="k">break</span>;         <span class="cm">// 已经比孩子都大了，停</span>
+        swap(heap[i], heap[big]);
+        i = big;
+    }
+    <span class="k">return</span> ans;
+}</code></pre>
+
+<div class="box exam">
+  <span class="bt">易错点</span>
+  <b>必须和“较大的那个孩子”换</b>，不能随便挑一个。否则换完可能还是不满足大根堆。<br>
+  这是判卷时最爱扣分的地方。
+</div>
+
+<h4>建堆：为什么是 O(n) 而不是 O(n log n)</h4>
+
+<p>建堆的做法：<b>从最后一个非叶结点（n/2）开始，往前一个个做“下沉”</b>，做到根。</p>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = n/<span class="st">2</span>; i &gt;= <span class="st">1</span>; i--) SiftDown(i);</code></pre>
+
+<p>粗看是 n/2 次下沉，每次 O(log n)，应该是 O(n log n)。<b>但实际是 O(n)</b>，因为：</p>
+
+<ul>
+  <li>越往下的结点越多，但它们下沉的距离越短（叶子根本不用下沉）。</li>
+  <li>准确算下来总代价 Σ(n/2<sup>h+1</sup>)·h 收敛到 <b>O(n)</b>。</li>
+</ul>
+
+<div class="box tip">
+  <span class="bt">结论直接用</span>
+  <b>建堆 O(n)，单次插入/删除 O(log n)，取堆顶 O(1)。</b><br>
+  这个知识点在堆排序（第 10 章）里还会再用一次。
+</div>
+
+<h3>5.8 树与森林</h3>
+
+<h4>普通树怎么存</h4>
+
+<p>普通树“一个结点可能有任意多个孩子”，不好用二叉链表。三种存法：</p>
+
+<div class="card-grid">
+  <div class="mini"><b>双亲表示法</b><span>用数组，每个结点记“我爸是谁（下标）”。<br>找父 O(1)，找孩子 O(n)。</span></div>
+  <div class="mini"><b>孩子表示法</b><span>每个结点挂一个链表，串起所有孩子。<br>找孩子方便，找父难。</span></div>
+  <div class="mini"><b>孩子兄弟表示法</b><span>每个结点只留两个指针：<b>第一个孩子</b>和<b>下一个兄弟</b>。<br>最常用，因为它把树变成了二叉树。</span></div>
+</div>
+
+<h4>孩子兄弟表示法（重点）</h4>
+
+<pre><code><span class="k">struct</span> CSNode{
+    <span class="ty">int</span> data;
+    CSNode *firstchild;    <span class="cm">// 指向第一个孩子</span>
+    CSNode *nextsibling;   <span class="cm">// 指向右边的兄弟</span>
+};</code></pre>
+
+<div class="box tip">
+  <span class="bt">这个法子妙在哪</span>
+  它只有两个指针，<b>结构上和二叉链表一模一样</b>。所以：<br>
+  <b>任何一棵树 / 森林，都能唯一地转换成一棵二叉树。</b><br>
+  转换规则就一句话：<b>左指针指第一个孩子，右指针指下一个兄弟。</b>
+</div>
+
+<h4>树 → 二叉树的转换（三步）</h4>
+
+<ol>
+  <li><b>加线</b>：在所有兄弟之间连一条线。</li>
+  <li><b>抹线</b>：每个结点只保留“和第一个孩子”的连线，其余父子连线抹掉。</li>
+  <li><b>旋转</b>：把图转 45°，让它看起来像二叉树。</li>
+</ol>
+
+<div class="box warn">
+  <span class="bt">转换后的结论（考点）</span>
+  树的<b>先序遍历</b> = 对应二叉树的<b>先序遍历</b><br>
+  树的<b>后序遍历</b> = 对应二叉树的<b>中序遍历</b><br>
+  <span style="color:#b42318">注意：树没有“中序遍历”这个概念</span>（因为孩子不分左右，没有“中间”）。
+</div>
+
+<h4>森林 → 二叉树</h4>
+
+<p>规则和树差不多，只多一句：<b>把每棵树的根都当成“兄弟”</b>（因为它们处在同一层、互不隶属）。</p>
+
+<ol>
+  <li>先把<b>每棵树各自转</b>成二叉树。</li>
+  <li>再把第一棵树的根作为总根，<b>其余每棵树的根，依次挂在上一棵树的根的右孩子位置</b>（当成右兄弟串起来）。</li>
+</ol>
+
+<div class="box tip">
+  <span class="bt">一句话记住</span>
+  <b>左指针管“孩子”，右指针管“兄弟”。</b><br>
+  所以转换后的二叉树，<b>从根一路往右走，经过的就是森林里各棵树的根</b>。
+</div>
+
+<h4>森林的遍历</h4>
+
+<ul>
+  <li><b>森林的先序</b>：依次对每棵树做先序。</li>
+  <li><b>森林的后序</b>：依次对每棵树做后序。</li>
+</ul>
+
+<div class="check">
+  <div class="ch">第 5 章自测</div>
+  <ol>
+    <li>二叉树第 5 层最多几个结点？深度为 5 的二叉树最多几个结点？</li>
+    <li>一棵二叉树有 10 个叶子，度为 1 的结点有 5 个，总共有几个结点？</li>
+    <li>先序 ABDEC，中序 DBEAC，画出这棵树。</li>
+    <li>权值 {1,2,3,4} 构造哈夫曼树，WPL 是多少？</li>
+    <li>为什么 AVL 树要做旋转？LL 型做什么旋转？</li>
+    <li>大根堆 {50,30,40,10,20} 插入 60 后，堆长什么样？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 第5层最多 2⁴=16 个；深度5最多 2⁵-1=31 个。<br>
+    2. n₀=n₂+1 → n₂=9；总数 = 10+5+9 = 24 个。<br>
+    3. 根 A，左子树 B（左 D 右 E），右子树 C。<br>
+    4. 1+2=3，3+3=6，4+6=10；WPL = 4×1 + 3×2 + 1×3 + 2×3 = 4+6+3+6 = 19。<br>
+    5. 因为插入/删除可能让左右高度差超过 1（BF 变 ±2），旋转是为了恢复平衡、保证 O(log n)。LL 型做右旋。<br>
+    6. 60 放到末尾（下标 6），和父 40 比 → 换；再和父 50 比 → 换。结果根是 60，下面 30 和 50，50 的孩子是 40 和 20。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch6">第 6 章 树的应用——索引结构与并查集</h2>
+
+<p>上一章的树都住在内存里。可真实的数据动辄几百万条存在硬盘上，二叉树的“一层一层往下走”就不够用了——<b>每往下一层就是一次硬盘读取</b>，硬盘比内存慢十万倍。所以要把树“压矮”，一次读进更多东西。这一章讲的就是这些“矮胖树”。</p>
+
+<div class="box warn">
+  <span class="bt">说明</span>
+  各版教材对“树的应用”这一章的编排略有差别，有的把二叉排序树/AVL/堆放在上一章，有的放在这一章。本讲按“上一章讲二叉树本身的变形，这一章讲多叉树与集合”来组织。<b>内容一个不少，按标题找就行。</b>
+</div>
+
+<h3>6.1 为什么要多叉树</h3>
+
+<div class="box tip">
+  <span class="bt">核心矛盾</span>
+  二叉树每个结点只有 2 个分支 → 存 100 万条数据，树高约 log₂(100万) ≈ <b>20 层</b>。<br>
+  如果每个结点能存 100 个分支 → 树高只有 log₁₀₀(100万) = <b>3 层</b>。<br>
+  <b>20 次硬盘读取 vs 3 次，差 7 倍时间。</b>这就是多叉树存在的全部理由。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  查一本 1000 页的字典。<br>
+  <b>二叉树式</b>：每次对半翻，翻 10 次找到。<br>
+  <b>多叉树式</b>：字典侧面有 26 个字母的索引标签，直接翻到那一叠，再在里面找，2 次搞定。<br>
+  索引标签就是“一个结点存多个关键字”。
+</div>
+
+<h3 id="ch6-btree">6.2 B 树</h3>
+
+<div class="box tip">
+  <span class="bt">定义：一棵 m 阶 B 树，要满足这几条</span>
+  ① 每个结点<b>最多有 m 棵子树</b>（m-1 个关键字）；<br>
+  ② 根结点至少 <b>2 棵</b>子树（除非它本身就是叶子）；<br>
+  ③ 除根和叶子外，其他结点至少 <b>⌈m/2⌉</b> 棵子树；<br>
+  ④ 所有<b>叶子都在同一层</b>（完全平衡）；<br>
+  ⑤ 有 k 棵子树的结点，恰好有 <b>k-1</b> 个关键字，且关键字<b>从小到大排好序</b>。
+</div>
+
+<p>一个结点长这样（以 5 阶为例，最多 4 个关键字）：</p>
+
+<pre><code>[ 10 | 30 | 50 ]
+  |    |    |    |
+ &lt;10 (10,30) (30,50) &gt;50
+ <span class="cm">// 关键字把区间切成 4 段，每段对应一棵子树</span>
+ <span class="cm">// 子树里的所有值都落在对应区间内</span></code></pre>
+
+<div class="box analogy">
+  <span class="bt">B 树结点 = 一摞抽屉</span>
+  一个柜子有 4 个抽屉，抽屉上标着数字。你要找 35，一看标号：<br>
+  30 &lt; 35 &lt; 50 → 拉开中间那个抽屉，进去继续找。<br>
+  <b>一个结点里能装好几个“分界点”，这就是 B 树比二叉树“胖”的地方。</b>
+</div>
+
+<h4>B 树的查找</h4>
+
+<p>在结点内部用<b>顺序查找或折半查找</b>定位到区间，然后顺指针下到对应的子树，重复，直到找到或者走到叶子。</p>
+
+<p>树高大约是 log<sub>⌈m/2⌉</sub>n，所以查找的<b>硬盘访问次数</b>极少（通常 2～4 次就能覆盖上亿条数据）。</p>
+
+<h4>B 树的插入（会“分裂”，是考点）</h4>
+
+<div class="box exam">
+  <span class="bt">插入流程</span>
+  ① 像查找一样，找到应该插入的<b>最底层结点</b>，把关键字按顺序塞进去。<br>
+  ② 如果塞完这个结点的关键字数还 ≤ m-1，结束。<br>
+  ③ 如果变成了 m 个（超了），就<b>分裂</b>：<br>
+  &nbsp;&nbsp;&nbsp;• 把这 m 个关键字<b>正中间那个提上去</b>，插到父结点里；<br>
+  &nbsp;&nbsp;&nbsp;• 剩下左右两半分两个新结点。<br>
+  ④ 父结点如果也因此超了，<b>继续往上分裂</b>；最坏一直裂到根，根裂了就<b>长高一层</b>——这是 B 树唯一“长高”的方式。
+</div>
+
+<div class="box analogy">
+  <span class="bt">分裂的直觉</span>
+  一个抽屉塞满了塞不下，就把中间那份抽出来放到上面的柜子里当“新标签”，剩下的分成左右两个抽屉。<br>
+  <b>B 树是“从下往上长”的，二叉树是“从上往下长”的。</b>这个方向差异很好记。
+</div>
+
+<h4>B 树的删除（会“借”和“合并”）</h4>
+
+<p>删除比插入麻烦，分几种情况：</p>
+
+<ul>
+  <li>删的是<b>非叶结点</b>的关键字 → 用它的<b>直接前驱或后继</b>顶替，转化成删叶子。</li>
+  <li>删完关键字数还够（≥ ⌈m/2⌉-1） → 直接删，完事。</li>
+  <li>删完不够了 → <b>向兄弟借</b>：兄弟那边宽裕，就“转”一个过来（顺带把父结点的分界关键字换下来）。</li>
+  <li>兄弟也穷 → <b>合并</b>：和兄弟合成一个结点，同时从父结点拉一个关键字下来。父结点因此变少，可能继续往上合并。</li>
+</ul>
+
+<div class="box tip">
+  <span class="bt">一句话记住 B 树的脾气</span>
+  <b>插入靠“分裂”（往上冒），删除靠“借”和“合并”（往下塌）。</b><br>
+  考试一般只考插入分裂，删除能说清思路就行。
+</div>
+
+<h3>6.3 B+ 树</h3>
+
+<p>B 树的改良版，<b>数据库索引（MySQL 的 InnoDB）用的就是它</b>。</p>
+
+<div class="box exam">
+  <span class="bt">B+ 树和 B 树的四点区别（必考）</span>
+  ① <b>有 n 棵子树的结点含 n 个关键字</b>（B 树是 n-1 个）；<br>
+  ② <b>所有关键字都出现在叶子上</b>，非叶结点里的关键字只是“路标”，不存实际数据；<br>
+  ③ <b>叶子结点之间用指针连成一条链表</b>（这是 B+ 树最好用的地方）；<br>
+  ④ 查找<b>一定要走到叶子</b>才算成功（B 树可能中途就找到）。
+</div>
+
+<div class="box analogy">
+  <span class="bt">为什么数据库偏爱 B+ 树</span>
+  想象查“成绩在 80 到 90 之间的所有学生”：<br>
+  <b>B 树</b>：找到 80 之后，得在树里来回跳着找下一个，很麻烦。<br>
+  <b>B+ 树</b>：找到 80 所在的那片叶子，然后<b>顺着叶子链表一直往右扫</b>就行——<b>范围查询是它的杀手锏</b>。<br>
+  另外非叶结点不存数据，同样大小的磁盘块能装更多路标 → 树更矮 → IO 更少。
+</div>
+
+<h3>6.4 红黑树（了解即可）</h3>
+
+<p>AVL 树太严格（高度差不能超过 1），插入删除时经常要转，开销大。红黑树放松了一点要求，用“颜色”来近似平衡，<b>查询稍慢一点点，但插入删除快很多</b>。</p>
+
+<div class="box tip">
+  <span class="bt">五条性质（能背就背）</span>
+  ① 每个结点是红色或黑色；<br>
+  ② 根是黑色；<br>
+  ③ 叶子（NIL 空结点）是黑色；<br>
+  ④ <b>红结点的两个孩子必须都是黑色</b>（不能红红相连）；<br>
+  ⑤ 从任一结点到其所有叶子的路径上，<b>黑结点数目相同</b>。
+</div>
+
+<p>由 ④⑤ 可以推出：<b>最长路径不超过最短路径的 2 倍</b>，所以树高仍是 O(log n)。</p>
+
+<div class="box warn">
+  <span class="bt">考试怎么考</span>
+  红黑树一般只考“性质判断”和“与 AVL 的对比”，<b>不会让你手写旋转调整</b>（那个太复杂）。<br>
+  对比记一句：<b>AVL 更平衡、查得快；红黑树没那么平衡、但插删快，工程上更常用。</b>
+</div>
+
+<table>
+  <tr><th style="width:150px">对比项</th><th>AVL 树</th><th>红黑树</th></tr>
+  <tr><td>平衡程度</td><td>严格（BF 只能 -1/0/1）</td><td>近似（最长 ≤ 2×最短）</td></tr>
+  <tr><td>查找</td><td>略快</td><td>略慢（常数级差异）</td></tr>
+  <tr><td>插入/删除</td><td>旋转多，开销大</td><td>旋转少，开销小</td></tr>
+  <tr><td>实际用途</td><td>查询为主</td><td>C++ STL 的 map/set、Java TreeMap</td></tr>
+</table>
+
+<h3 id="ch6-dsu">6.5 并查集（Union-Find）</h3>
+
+<p>这是图算法里最好用的工具之一（第 8 章 Kruskal 算法要用），考得也多，而且<b>代码极短</b>。</p>
+
+<div class="box tip">
+  <span class="bt">它解决什么问题</span>
+  一堆元素分成若干组，要快速回答两件事：<br>
+  ① <b>查</b>：这两个元素在不在同一组？<br>
+  ② <b>并</b>：把这两个元素所在的组合成一组。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  一群人站队，每个人只记得“我前面是谁”（父结点）。<br>
+  <b>查两人是否一队</b>：各自往前走，看最后是不是走到同一个队长那儿。<br>
+  <b>合并两队</b>：让 A 队的队长站到 B 队队长后面就行。
+</div>
+
+<h4>实现：一个数组就够</h4>
+
+<pre><code><span class="ty">int</span> parent[MAXN];      <span class="cm">// parent[i] = i 的父结点；根结点满足 parent[i] == i</span>
+
+<span class="k">void</span> Init(<span class="ty">int</span> n){
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt;= n; i++) parent[i] = i;   <span class="cm">// 一开始各成一队，自己当队长</span>
+}
+
+<span class="ty">int</span> Find(<span class="ty">int</span> x){              <span class="cm">// 找队长（根）</span>
+    <span class="k">if</span>(parent[x] == x) <span class="k">return</span> x;
+    <span class="k">return</span> parent[x] = Find(parent[x]);   <span class="cm">// 路径压缩：顺手把一路上的人都挂到队长下面</span>
+}
+
+<span class="k">void</span> Union(<span class="ty">int</span> a, <span class="ty">int</span> b){
+    <span class="ty">int</span> ra = Find(a), rb = Find(b);
+    <span class="k">if</span>(ra != rb) parent[ra] = rb;    <span class="cm">// a 的队长认 b 的队长当爹</span>
+}</code></pre>
+
+<div class="box exam">
+  <span class="bt">两个优化，一句话说清</span>
+  <b>路径压缩</b>：查的时候顺手把整条链上的人都直接挂到队长下面，下次查就是一步。<br>
+  <b>按秩合并</b>：合并时把“矮的树”挂到“高的树”下面，别反过来，否则树会越来越长。<br>
+  用了这两个优化之后，单次操作几乎是常数（准确说是 O(α(n))，α 是反阿克曼函数，增长慢到可以当常数）。
+</div>
+
+<h3>6.6 其他常见的树应用</h3>
+
+<div class="card-grid">
+  <div class="mini"><b>Trie 字典树</b><span>按字符一层层往下存单词，查前缀特别快。输入法的联想、搜索提示就是它。</span></div>
+  <div class="mini"><b>线段树 / 树状数组</b><span>解决“区间求和、区间最值”的问题，每次操作 O(log n)。算法竞赛常客。</span></div>
+  <div class="mini"><b>决策树</b><span>机器学习里用树做分类，每个结点问一个问题，叶子给出结论。</span></div>
+  <div class="mini"><b>文件系统目录树</b><span>操作系统里文件夹的嵌套结构，就是一棵标准的多叉树。</span></div>
+</div>
+
+<div class="check">
+  <div class="ch">第 6 章自测</div>
+  <ol>
+    <li>m 阶 B 树，每个结点最多几个关键字？除根和叶外至少几棵子树？</li>
+    <li>B 树的插入，关键字数超过上限时怎么办？</li>
+    <li>B+ 树为什么比 B 树更适合做数据库索引？说出两点。</li>
+    <li>并查集的“路径压缩”压缩的是什么？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 最多 m-1 个关键字；至少 ⌈m/2⌉ 棵子树。<br>
+    2. 分裂：中间关键字上移到父结点，左右两半分成两个结点；父结点满了继续往上裂。<br>
+    3. ① 叶子有链表，范围查询快；② 非叶结点不存数据，同样磁盘块能装更多索引，树更矮、IO 更少。<br>
+    4. 压缩的是“查找根结点时要走的路径长度”——把链上每个结点直接指向根。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch7">第 7 章 图</h2>
+
+<p>树是“一对多”，图是“多对多”。地铁线路图、微信好友关系、课程先修关系，全是图。<b>这一章概念多，但都不难，主要是记和算。</b></p>
+
+<h3>7.1 图的定义和术语</h3>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>图 G = (V, E)</b>：V 是<b>顶点</b>的集合（非空），E 是<b>边</b>的集合。<br>
+  边可以是有方向的（有向图，用箭头 &lt;v,w&gt;），也可以没方向（无向图，用圆括号 (v,w)）。
+</div>
+
+<h4>一堆术语，一张表过</h4>
+
+<table>
+  <tr><th style="width:150px">术语</th><th>意思</th></tr>
+  <tr><td><b>无向图 / 有向图</b></td><td>边有没有箭头。有向图里 &lt;v,w&gt; 和 &lt;w,v&gt; 是两条不同的边</td></tr>
+  <tr><td><b>简单图</b></td><td>没有“自己连自己”的边（自环），也没有重复的边。本书只讨论简单图</td></tr>
+  <tr><td><b>完全图</b></td><td>任意两个顶点之间都有边。无向：<b>n(n-1)/2</b> 条；有向：<b>n(n-1)</b> 条</td></tr>
+  <tr><td><b>度 TD(v)</b></td><td>无向图里，跟这个顶点相连的边数</td></tr>
+  <tr><td><b>入度 / 出度</b></td><td>有向图专用：进来几条边 / 出去几条边。度 = 入度 + 出度</td></tr>
+  <tr><td><b>路径</b></td><td>从一个顶点走到另一个顶点经过的顶点序列</td></tr>
+  <tr><td><b>简单路径</b></td><td>路径上<b>顶点不重复</b></td></tr>
+  <tr><td><b>回路（环）</b></td><td>起点和终点是同一个顶点</td></tr>
+  <tr><td><b>连通</b></td><td>无向图里，两个顶点之间有路径</td></tr>
+  <tr><td><b>连通图</b></td><td>任意两个顶点都连通</td></tr>
+  <tr><td><b>连通分量</b></td><td>无向图的“极大连通子图”，可以理解成“几块互不相连的岛”</td></tr>
+  <tr><td><b>强连通图</b></td><td>有向图里，任意两点<b>互相都能到达</b></td></tr>
+  <tr><td><b>生成树</b></td><td>连通图的<b>极小连通子图</b>：包含全部 n 个顶点，但只有 <b>n-1</b> 条边</td></tr>
+  <tr><td><b>网</b></td><td>带权（边上标了数字）的图</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">三个必考数量关系</span>
+  ① 无向图：<b>所有顶点的度数之和 = 2 × 边数</b>（每条边被两个端点各算一次）。<br>
+  ② 有向图：<b>所有顶点入度之和 = 所有顶点出度之和 = 边数</b>。<br>
+  ③ n 个顶点的连通图，<b>至少 n-1 条边</b>；n 个顶点的强连通图，<b>至少 n 条边</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">握手定理</span>
+  ① 就是“握手定理”：n 个人握手，总握手次数 × 2 = 每个人握手次数的总和。<br>
+  因为一次握手有两只手参与。
+</div>
+
+<h3 id="ch7-store">7.2 图的存储结构</h3>
+
+<h4>① 邻接矩阵（用二维数组）</h4>
+
+<pre><code><span class="k">#define</span> MAXV 100
+<span class="k">typedef</span> <span class="k">struct</span>{
+    <span class="ty">int</span> vex[MAXV];              <span class="cm">// 顶点信息</span>
+    <span class="ty">int</span> edge[MAXV][MAXV];       <span class="cm">// 邻接矩阵：1 表示有边，0 表示无边</span>
+    <span class="ty">int</span> n, e;                   <span class="cm">// 顶点数、边数</span>
+} MGraph;</code></pre>
+
+<p>无向图的矩阵是<b>对称的</b>（edge[i][j] == edge[j][i]）；有向图一般不对称。</p>
+
+<div class="box tip">
+  <span class="bt">邻接矩阵的特点</span>
+  ✅ 判断“两点间有没有边”是 <b>O(1)</b>；<br>
+  ✅ 求某个顶点的度，就是数它那一行有几个非零（无向图）；<br>
+  ❌ 空间 <b>O(n²)</b>，稀疏图（边很少）会浪费大量 0；<br>
+  ❌ 找某个顶点的所有邻居，要扫一整行，O(n)。
+</div>
+
+<h4>② 邻接表（数组 + 链表，最常用）</h4>
+
+<p>每个顶点挂一个链表，链表里存“从这个顶点能直接到哪些顶点”。</p>
+
+<pre><code><span class="k">struct</span> ArcNode{              <span class="cm">// 边结点</span>
+    <span class="ty">int</span> adjvex;              <span class="cm">// 这条边指向哪个顶点</span>
+    <span class="ty">int</span> weight;              <span class="cm">// 权值（网才用）</span>
+    ArcNode *nextarc;        <span class="cm">// 下一条边</span>
+};
+
+<span class="k">struct</span> VNode{                 <span class="cm">// 顶点结点</span>
+    <span class="ty">int</span> data;
+    ArcNode *firstarc;       <span class="cm">// 指向第一条边</span>
+};
+
+<span class="k">struct</span> ALGraph{
+    VNode vertices[MAXV];
+    <span class="ty">int</span> n, e;
+};</code></pre>
+
+<div class="box tip">
+  <span class="bt">邻接表的特点</span>
+  ✅ 空间 <b>O(n+e)</b>，稀疏图很省；<br>
+  ✅ 找某个顶点的邻居很快（顺着链表走）；<br>
+  ❌ 判断“两点间有没有边”要遍历链表，<b>O(顶点度数)</b>；<br>
+  ❌ <b>求有向图的“入度”很麻烦</b>（得扫全表），要另建<b>逆邻接表</b>。
+</div>
+
+<table>
+  <tr><th style="width:170px">比较项</th><th>邻接矩阵</th><th>邻接表</th></tr>
+  <tr><td>空间</td><td>O(n²)</td><td>O(n+e)</td></tr>
+  <tr><td>判断两点是否相邻</td><td>O(1)</td><td>O(度数)</td></tr>
+  <tr><td>找某点所有邻居</td><td>O(n)</td><td>O(度数)</td></tr>
+  <tr><td>适合</td><td>稠密图（边多）</td><td>稀疏图（边少）</td></tr>
+  <tr><td>表示是否唯一</td><td><b>唯一</b></td><td><b>不唯一</b>（边的顺序可变）</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">常考判断</span>
+  “邻接矩阵表示法唯一，邻接表表示法不唯一。”——<b>对</b>。<br>
+  因为矩阵的行列顺序固定（按顶点编号），而邻接表里同一个顶点的边可以按任意顺序串。
+</div>
+
+<p>还有<b>十字链表</b>（有向图专用，同时能查入度和出度）和<b>邻接多重表</b>（无向图专用，一条边只存一份），了解概念即可。</p>
+
+<h3 id="ch7-dfs">7.3 图的遍历</h3>
+
+<p>从某个顶点出发，把能到达的顶点都访问一遍，每个只访问一次。两种走法：</p>
+
+<div class="card-grid">
+  <div class="mini"><b>DFS 深度优先</b><span>一条道走到黑，走不通了退回上一个路口换条路。<br><b>用栈</b>（递归）实现。</span></div>
+  <div class="mini"><b>BFS 广度优先</b><span>先访问所有一步能到的，再访问两步能到的……一圈圈往外扩。<br><b>用队列</b>实现。</span></div>
+</div>
+
+<div class="box analogy">
+  <span class="bt">一个比方分清它俩</span>
+  <b>DFS</b> = 走迷宫，遇到岔路就选一条一直走，撞墙了退回上一个岔口换一条。<br>
+  <b>BFS</b> = 往水里扔石头，波纹一圈一圈往外扩散。<br>
+  找“有没有路”用哪个都行；找“<b>最少走几步</b>”必须用 BFS（因为它按距离一圈圈扩，第一次到达就是最短）。
+</div>
+
+<h4>DFS 代码</h4>
+
+<pre><code><span class="ty">bool</span> visited[MAXV];
+
+<span class="k">void</span> DFS(ALGraph &amp;G, <span class="ty">int</span> v){
+    visit(v);
+    visited[v] = <span class="k">true</span>;
+    <span class="k">for</span>(ArcNode *p = G.vertices[v].firstarc; p; p = p-&gt;nextarc){
+        <span class="ty">int</span> w = p-&gt;adjvex;
+        <span class="k">if</span>(!visited[w]) DFS(G, w);   <span class="cm">// 没去过就去</span>
+    }
+}
+
+<span class="k">void</span> DFSTraverse(ALGraph &amp;G){       <span class="cm">// 处理非连通图</span>
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; G.n; i++) visited[i] = <span class="k">false</span>;
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; G.n; i++)
+        <span class="k">if</span>(!visited[i]) DFS(G, i);    <span class="cm">// 每个连通块来一次</span>
+}</code></pre>
+
+<div class="box warn">
+  <span class="bt">为什么外面还要套一层循环</span>
+  因为图可能<b>不连通</b>。从一个点出发只能走遍它所在的连通块，其他的走不到。<br>
+  外层这个 for 循环，<b>每执行一次 DFS，就发现一个连通分量</b>。这个技巧常用来“数图里有几块”。
+</div>
+
+<h4>BFS 代码</h4>
+
+<pre><code><span class="k">void</span> BFS(ALGraph &amp;G, <span class="ty">int</span> v){
+    Queue Q; InitQueue(Q);
+    visit(v); visited[v] = <span class="k">true</span>;
+    EnQueue(Q, v);
+
+    <span class="k">while</span>(!IsEmpty(Q)){
+        <span class="ty">int</span> u; DeQueue(Q, u);
+        <span class="k">for</span>(ArcNode *p = G.vertices[u].firstarc; p; p = p-&gt;nextarc){
+            <span class="ty">int</span> w = p-&gt;adjvex;
+            <span class="k">if</span>(!visited[w]){
+                visit(w); visited[w] = <span class="k">true</span>;   <span class="cm">// 一入队就标记，别等出队</span>
+                EnQueue(Q, w);
+            }
+        }
+    }
+}</code></pre>
+
+<div class="box exam">
+  <span class="bt">一个经典错误</span>
+  <b>标记 visited 必须在“入队时”，不能在“出队时”。</b><br>
+  否则同一个顶点可能被重复入队好几次（因为多个邻居都发现它没被访问），队列会爆。
+</div>
+
+<h4>复杂度（必考对比）</h4>
+
+<table>
+  <tr><th style="width:150px">存储方式</th><th>DFS 时间</th><th>BFS 时间</th><th>空间</th></tr>
+  <tr><td>邻接矩阵</td><td><b>O(n²)</b></td><td><b>O(n²)</b></td><td>O(n)</td></tr>
+  <tr><td>邻接表</td><td><b>O(n+e)</b></td><td><b>O(n+e)</b></td><td>O(n)</td></tr>
+</table>
+
+<div class="box tip">
+  <span class="bt">为什么邻接矩阵是 O(n²)</span>
+  因为要访问每个顶点的“一整行”才能找出它的邻居，n 个顶点 × n 列 = n²。<br>
+  而邻接表只走“真实存在的边”，所以是 n+e。
+</div>
+
+<h4>遍历的一个副产品：生成树</h4>
+
+<p>对连通图做一次 DFS 或 BFS，把“访问过程中走过的边”留下来，会得到一棵包含所有顶点的树——分别叫<b>深度优先生成树</b>和<b>广度优先生成树</b>。n 个顶点，正好 <b>n-1</b> 条边。</p>
+
+<p>如果图不连通，得到的是“生成森林”。</p>
+
+<div class="check">
+  <div class="ch">第 7 章自测</div>
+  <ol>
+    <li>无向完全图有 6 个顶点，几条边？</li>
+    <li>无向图所有顶点度数之和是 20，有几条边？</li>
+    <li>邻接矩阵和邻接表，哪个空间是 O(n²)？哪个表示法唯一？</li>
+    <li>DFS 和 BFS 分别用什么数据结构？找“最少几步到”用哪个？</li>
+    <li>n 个顶点的连通图，生成树有几条边？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 6×5/2 = 15 条。<br>
+    2. 20/2 = 10 条（握手定理）。<br>
+    3. 邻接矩阵是 O(n²)，且表示法唯一。<br>
+    4. DFS 用栈（递归），BFS 用队列；找最少步数用 BFS。<br>
+    5. n-1 条。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch8">第 8 章 图的应用——四大经典算法</h2>
+
+<p>这一章是全书<b>最容易出大题</b>的地方。四个算法，每个都考“给你一张图，手算一遍”。所以重点不是背代码，而是<b>会照着表格一步步推</b>。</p>
+
+<table>
+  <tr><th style="width:150px">算法</th><th style="width:200px">解决什么问题</th><th style="width:130px">用在哪</th></tr>
+  <tr><td><b>Prim / Kruskal</b></td><td>用最少的钱把所有点连起来（最小生成树）</td><td>修路、拉网线、布线</td></tr>
+  <tr><td><b>Dijkstra / Floyd</b></td><td>两点之间最短怎么走</td><td>导航、路由</td></tr>
+  <tr><td><b>拓扑排序</b></td><td>这些事该按什么顺序做（不能有先后矛盾）</td><td>课程安排、编译依赖</td></tr>
+  <tr><td><b>关键路径</b></td><td>整个工程最快多久能完工，哪些环节不能拖</td><td>项目管理、施工排期</td></tr>
+</table>
+
+<h3 id="ch8-mst">8.1 最小生成树</h3>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>最小生成树（MST）= 权值之和最小的生成树。</b><br>
+  三个前提：图必须<b>连通</b>（否则只能生成森林）、必须<b>带权</b>、结果一定是 <b>n-1 条边</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  要给 5 个村子拉电线，任意两个村子之间拉线的成本不同。<br>
+  目标：<b>让 5 个村子都通上电，但总花费最少。</b><br>
+  显然不能拉成环（拉环纯属浪费钱），所以最后一定是一棵“树”，n 个村子 n-1 条线。
+</div>
+
+<h4>Prim 算法（加点法）</h4>
+
+<div class="box exam">
+  <span class="bt">思路：从一个点开始“滚雪球”</span>
+  ① 随便选一个顶点，放进“已选集合”。<br>
+  ② 在<b>所有“一端已选、一端未选”的边</b>里，挑<b>权值最小</b>的那条，把新顶点拉进来。<br>
+  ③ 重复 ②，直到所有顶点都被拉进来。
+</div>
+
+<p><b>手算示范：</b>顶点 A B C D，边 A-B=1, A-C=3, B-C=2, B-D=4, C-D=5。从 A 开始。</p>
+
+<table>
+  <tr><th style="width:80px">步骤</th><th style="width:160px">已选集合</th><th>候选边（一端在内一端在外）</th><th style="width:130px">选中的边</th></tr>
+  <tr><td>1</td><td>{A}</td><td>A-B(1), A-C(3)</td><td><b>A-B (1)</b></td></tr>
+  <tr><td>2</td><td>{A,B}</td><td>A-C(3), B-C(2), B-D(4)</td><td><b>B-C (2)</b></td></tr>
+  <tr><td>3</td><td>{A,B,C}</td><td>A-C(3)✗内部, B-D(4), C-D(5)</td><td><b>B-D (4)</b></td></tr>
+  <tr><td>4</td><td>全部</td><td>—</td><td>结束</td></tr>
+</table>
+
+<p>总权值 = 1 + 2 + 4 = <b>7</b>。</p>
+
+<p>复杂度：<b>O(n²)</b>（用邻接矩阵）。因为要 n 次，每次扫一遍所有顶点找最小值。<b>适合稠密图</b>（边多的）。</p>
+
+<div class="box warn">
+  <span class="bt">Prim 只看“离已选集合最近”，不看全局</span>
+  所以它可能先选了一条看起来小的边，但整体最后仍是最优——这是可以证明的（贪心选择性质）。<br>
+  但如果你自己手算时随便乱选，就会选错。记住：<b>每次必须选“当前候选边里最小的”</b>。
+</div>
+
+<h4>Kruskal 算法（加边法）</h4>
+
+<div class="box exam">
+  <span class="bt">思路：把所有边排序，从小到大捡，不成就跳过</span>
+  ① 把<b>所有边按权值从小到大排序</b>。<br>
+  ② 依次看每条边：如果它的两个端点<b>不在同一个连通块里</b>，就选它（合并两块）；否则（会成环）跳过。<br>
+  ③ 选够 n-1 条就停。
+</div>
+
+<p><b>同一张图，用 Kruskal：</b>边排序 A-B(1), B-C(2), A-C(3), B-D(4), C-D(5)。</p>
+
+<table>
+  <tr><th style="width:80px">边</th><th style="width:90px">权</th><th>两端是否已连通</th><th style="width:110px">决定</th></tr>
+  <tr><td>A-B</td><td>1</td><td>否</td><td><b>选</b></td></tr>
+  <tr><td>B-C</td><td>2</td><td>否</td><td><b>选</b></td></tr>
+  <tr><td>A-C</td><td>3</td><td>是（A-B-C 已连通）</td><td>跳过（会成环）</td></tr>
+  <tr><td>B-D</td><td>4</td><td>否</td><td><b>选</b></td></tr>
+</table>
+
+<p>结果一样：总权值 7。</p>
+
+<div class="box tip">
+  <span class="bt">Kruskal 的关键配套</span>
+  “判断两个点是否已经在同一个连通块” → <b>用并查集</b>（第 6 章）！<br>
+  这就是并查集最经典的用途，一句话：<b>Kruskal = 排序 + 并查集</b>。
+</div>
+
+<p>复杂度：排序 O(e log e) + 并查集 O(e α(n))，总共 <b>O(e log e)</b>。<b>适合稀疏图</b>（边少的）。</p>
+
+<table>
+  <tr><th style="width:150px">对比项</th><th>Prim</th><th>Kruskal</th></tr>
+  <tr><td>思路</td><td>加点（从点长出去）</td><td>加边（挑最小的边）</td></tr>
+  <tr><td>复杂度</td><td>O(n²)</td><td>O(e log e)</td></tr>
+  <tr><td>适合</td><td><b>稠密图</b>（边多）</td><td><b>稀疏图</b>（边少）</td></tr>
+  <tr><td>依赖</td><td>邻接矩阵</td><td>边表 + 并查集</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">必考结论</span>
+  <b>最小生成树可能不唯一，但最小权值和唯一。</b><br>
+  什么情况下不唯一？<b>图里有权值相同的边</b>时，可能有多种选法。
+</div>
+
+<h3 id="ch8-sp">8.2 最短路径</h3>
+
+<p>注意区分：<b>最小生成树是“让所有点连通的最小代价”；最短路径是“从 A 到 B 最少花多少”。两者完全不是一回事。</b></p>
+
+<h4>Dijkstra 算法（单源最短路径）</h4>
+
+<div class="box tip">
+  <span class="bt">它解决什么</span>
+  <b>从某一个起点出发，到其他所有点的最短距离。</b><br>
+  要求：<b>边权不能是负数</b>（这是它的死穴）。
+</div>
+
+<div class="box exam">
+  <span class="bt">思路：贪心 + 松弛</span>
+  维护一个 dist 数组，dist[i] = 目前已知的“起点到 i”的最短距离。<br>
+  ① 起点 dist = 0，其他全设成 ∞。<br>
+  ② 从未确定的点里，挑 <b>dist 最小</b> 的那个，<b>宣布它确定了</b>（这个值不会再变小）。<br>
+  ③ <b>松弛</b>：用这个刚确定的点去更新它的邻居——如果“绕道它”更近，就更新。<br>
+  ④ 重复 ②③ 直到所有点确定。
+</div>
+
+<div class="box analogy">
+  <span class="bt">“松弛”这个词的意思</span>
+  本来你觉得去 C 要走 10 公里，后来发现“先到 B 再拐过去”只要 6 公里，于是把 10 改成 6。<br>
+  <b>把原来绷得紧的估计值放松一点——这就叫松弛（relax）。</b>这名字起得挺莫名的，理解成“更新更优值”就行。
+</div>
+
+<p><b>手算示范：</b>起点 A。边：A-B=2, A-C=5, B-C=1, B-D=6, C-D=2。</p>
+
+<table>
+  <tr><th style="width:70px">步骤</th><th style="width:130px">确定的点</th><th style="width:90px">dist[B]</th><th style="width:90px">dist[C]</th><th style="width:90px">dist[D]</th><th>说明</th></tr>
+  <tr><td>初始</td><td>{A}</td><td>2</td><td>5</td><td>∞</td><td>dist[A]=0</td></tr>
+  <tr><td>1</td><td>选 B（dist=2 最小）</td><td><b>2✓</b></td><td>min(5, 2+1)=<b>3</b></td><td>min(∞, 2+6)=<b>8</b></td><td>通过 B 松弛</td></tr>
+  <tr><td>2</td><td>选 C（dist=3 最小）</td><td>2✓</td><td><b>3✓</b></td><td>min(8, 3+2)=<b>5</b></td><td>通过 C 松弛</td></tr>
+  <tr><td>3</td><td>选 D（dist=5）</td><td>2✓</td><td>3✓</td><td><b>5✓</b></td><td>完成</td></tr>
+</table>
+
+<p>结果：A→B=2，A→C=3（走 A-B-C），A→D=5（走 A-B-C-D）。</p>
+
+<p>复杂度：<b>O(n²)</b>（邻接矩阵 + 每次扫一遍找最小值）。用优先队列（堆）优化后是 <b>O((n+e)log n)</b>。</p>
+
+<div class="box warn">
+  <span class="bt">Dijkstra 为什么不能有负权边</span>
+  因为它的核心假设是“<b>已经确定的点，距离不会再变小</b>”。<br>
+  但如果有负权边，绕一大圈反而可能更短，那这个假设就崩了。<br>
+  有负权时要用 <b>Bellman-Ford</b>（O(n·e)）或 <b>SPFA</b>。
+</div>
+
+<h4>Floyd 算法（多源最短路径）</h4>
+
+<div class="box tip">
+  <span class="bt">它解决什么</span>
+  <b>任意两点之间的最短距离</b>（一次算出全部）。<br>
+  优点：<b>能处理负权边</b>（但不能有负环）。代码只有五行。
+</div>
+
+<div class="box exam">
+  <span class="bt">核心思想：动态规划</span>
+  允许“只能经过前 k 个点中转”，问 i 到 j 最短多少。<br>
+  状态转移一句话：<b>“从 i 到 j，要么不经过 k，要么经过 k，取小的那个。”</b>
+</div>
+
+<pre><code><span class="cm">// dist[i][j] 初始为边权，无边为 INF，自己到自己为 0</span>
+<span class="k">for</span>(<span class="ty">int</span> k = <span class="st">0</span>; k &lt; n; k++)              <span class="cm">// 中转点必须放最外层！</span>
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++)
+        <span class="k">for</span>(<span class="ty">int</span> j = <span class="st">0</span>; j &lt; n; j++)
+            <span class="k">if</span>(dist[i][k] + dist[k][j] &lt; dist[i][j])
+                dist[i][j] = dist[i][k] + dist[k][j];</code></pre>
+
+<div class="box warn">
+  <span class="bt">三层循环的顺序不能换</span>
+  <b>k 必须在最外层。</b>因为 k 表示“允许用哪些点中转”，这是一层一层加上去的。<br>
+  如果写成 i 在最外层，含义就变成了“i 到 j 只允许经过 i”，逻辑完全错了。这是经典坑。
+</div>
+
+<p>复杂度：<b>O(n³)</b>，空间 O(n²)。n 小（几百以内）时很好用。</p>
+
+<table>
+  <tr><th style="width:150px">对比</th><th>Dijkstra</th><th>Floyd</th></tr>
+  <tr><td>求什么</td><td>单源 → 所有点</td><td>所有点 → 所有点</td></tr>
+  <tr><td>复杂度</td><td>O(n²)</td><td>O(n³)</td></tr>
+  <tr><td>负权</td><td><b>不支持</b></td><td>支持（不能有负环）</td></tr>
+  <tr><td>用贪心还是 DP</td><td>贪心</td><td>动态规划</td></tr>
+</table>
+
+<h3 id="ch8-topo">8.3 拓扑排序（AOV 网）</h3>
+
+<div class="box tip">
+  <span class="bt">AOV 网是什么</span>
+  <b>用顶点表示活动，用有向边表示“先后关系”</b>的有向图。<br>
+  比如：学“数据结构”之前必须先学“C语言”→ 画一条 C语言 → 数据结构 的边。
+</div>
+
+<p><b>拓扑排序 = 把 AOV 网里所有活动排成一个线性序列，保证每个活动都在它的所有前驱之后。</b></p>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  穿衣服：内裤 → 裤子 → 鞋；袜子 → 鞋。<br>
+  你不能先穿鞋再穿袜子。拓扑排序就是给你一个合法的穿衣顺序。<br>
+  而且答案往往<b>不唯一</b>（先穿袜子还是先穿裤子都行）。
+</div>
+
+<div class="box exam">
+  <span class="bt">算法：反复找“入度为 0”的点</span>
+  ① 统计所有顶点的<b>入度</b>。<br>
+  ② 把<b>入度为 0</b> 的顶点放进队列（这些是“没有前置任务、现在就能做”的）。<br>
+  ③ 出队一个，输出它，然后把它的所有出边删掉（也就是让邻居的入度 -1）。<br>
+  ④ 如果邻居的入度变成 0 了，就入队。<br>
+  ⑤ 重复 ③④，直到队列空。<br>
+  ⑥ <b>如果输出的顶点数 &lt; 总顶点数 → 图里有环，无法拓扑排序。</b>
+</div>
+
+<p><b>手算示范：</b>A→B, A→C, B→D, C→D。</p>
+
+<table>
+  <tr><th style="width:90px">初始入度</th><th style="width:170px">队列</th><th style="width:120px">输出</th><th>动作</th></tr>
+  <tr><td>A:0, B:1, C:1, D:2</td><td>[A]</td><td>—</td><td>—</td></tr>
+  <tr><td>—</td><td>[]</td><td><b>A</b></td><td>A 出队，B→0, C→0，都入队</td></tr>
+  <tr><td>—</td><td>[B, C]</td><td><b>A</b></td><td>B 出队，D 入度 2→1</td></tr>
+  <tr><td>—</td><td>[C]</td><td><b>A B</b></td><td>C 出队，D 入度 1→0，入队</td></tr>
+  <tr><td>—</td><td>[D]</td><td><b>A B C</b></td><td>D 出队</td></tr>
+</table>
+
+<p>结果：<b>A B C D</b>（也可以是 A C B D，不唯一）。</p>
+
+<p>复杂度：<b>O(n+e)</b>（每个顶点进队一次，每条边被删一次）。</p>
+
+<div class="box exam">
+  <span class="bt">两个必考结论</span>
+  ① <b>拓扑序列不唯一</b>（除非图是一条链）。<br>
+  ② <b>能用拓扑排序 ⟺ 图是有向无环图（DAG）</b>。有环就一定排不出来，这是判断“有没有环”的标准方法。
+</div>
+
+<h3 id="ch8-cp">8.4 关键路径（AOE 网）</h3>
+
+<div class="box tip">
+  <span class="bt">AOE 网是什么</span>
+  <b>用边表示活动，用顶点表示“事件”</b>（活动的开始或结束），边上的权是活动持续时间。<br>
+  和 AOV 的区别：<b>AOV 顶点是活动，AOE 边是活动。</b>
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  装修房子：水电 → 铺砖 → 刷墙 → 装门。<br>
+  但“买沙发”和“刷墙”可以同时进行。<br>
+  <b>整个工程要多久？</b>取决于<b>最长的那条链</b>——其他短的分支干完了也得等最长的那条。<br>
+  这条最长的链，就叫<b>关键路径</b>。
+</div>
+
+<h4>四个量，两组推</h4>
+
+<table>
+  <tr><th style="width:170px">量</th><th style="width:110px">含义</th><th>怎么算</th></tr>
+  <tr><td><b>ve(i)</b> 事件最早</td><td>事件 i 最早什么时候能发生</td><td><b>正推</b>：从源点开始，ve(i) = max{ ve(前驱) + 边权 }</td></tr>
+  <tr><td><b>vl(i)</b> 事件最迟</td><td>事件 i 最晚什么时候发生而不拖工期</td><td><b>逆推</b>：从汇点开始（vl=ve），vl(i) = min{ vl(后继) - 边权 }</td></tr>
+  <tr><td><b>e(a)</b> 活动最早开始</td><td>活动 a 最早能开始</td><td>= 它<b>起点事件</b>的 ve</td></tr>
+  <tr><td><b>l(a)</b> 活动最迟开始</td><td>活动 a 最晚必须开始</td><td>= 它<b>终点事件</b>的 vl − 该活动的持续时间</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">找关键活动</span>
+  <b>关键活动 = e(a) == l(a) 的活动</b>（没有一秒钟的松动余地）。<br>
+  所有关键活动连起来就是<b>关键路径</b>，它的总长度 = <b>整个工程的最短工期</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">“最早”和“最迟”的直觉</span>
+  <b>ve</b>：这件事<b>最早</b>能什么时候开始（前提都干完了）。<br>
+  <b>vl</b>：这件事<b>最晚</b>能什么时候开始（再晚就拖累整个项目）。<br>
+  两者之差，就是这个活动<b>可以偷懒的余地</b>（时间余量）。<br>
+  <b>余量为 0 的活动就是关键活动</b>——一点都不能拖。
+</div>
+
+<p><b>手算示范：</b>A→B(3), A→C(2), B→D(2), C→D(3)。</p>
+
+<ol>
+  <li><b>正推 ve</b>：ve(A)=0；ve(B)=3；ve(C)=2；ve(D)=max(3+2, 2+3)=<b>5</b>。</li>
+  <li><b>逆推 vl</b>：vl(D)=5；vl(B)=5-2=3；vl(C)=5-3=2；vl(A)=min(3-3, 2-2)=0。</li>
+  <li><b>算活动</b>：
+    <table>
+      <tr><th>活动</th><th>e = 起点 ve</th><th>l = 终点 vl − 时长</th><th>是否关键</th></tr>
+      <tr><td>A→B (3)</td><td>0</td><td>3−3=0</td><td>✔ 关键</td></tr>
+      <tr><td>A→C (2)</td><td>0</td><td>2−2=0</td><td>✔ 关键</td></tr>
+      <tr><td>B→D (2)</td><td>3</td><td>5−2=3</td><td>✔ 关键</td></tr>
+      <tr><td>C→D (3)</td><td>2</td><td>5−3=2</td><td>✔ 关键</td></tr>
+    </table>
+  </li>
+</ol>
+
+<p>这里所有活动都关键，工期 5。如果 C→D 的时长改成 1，那 C 这条就有 1 的余量，不再是关键路径了。</p>
+
+<div class="box exam">
+  <span class="bt">三个必考结论</span>
+  ① <b>关键路径 = 从源点到汇点的最长路径</b>，它的长度就是最短工期。<br>
+  ② <b>关键路径可能不止一条。</b><br>
+  ③ <b>缩短工期只能缩短关键活动</b>；但缩得太狠，关键路径会“转移”到别的链上去，那时候再缩这条就没用了。
+</div>
+
+<div class="check">
+  <div class="ch">第 8 章自测</div>
+  <ol>
+    <li>最小生成树的边数是多少？Prim 和 Kruskal 分别适合什么图？</li>
+    <li>Dijkstra 为什么不能有负权边？</li>
+    <li>Floyd 三层循环的 k 为什么必须在最外层？</li>
+    <li>拓扑排序怎么判断图里有环？</li>
+    <li>关键路径的长度代表什么？关键活动的判断条件是什么？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. n-1 条；Prim 适合稠密图，Kruskal 适合稀疏图。<br>
+    2. 它假设“已确定的点距离不会再变小”，有负权时绕远路可能更短，假设被破坏。<br>
+    3. k 表示“允许经过哪些点中转”，必须一层层加上去；放内层含义就错了。<br>
+    4. 排完后输出的顶点数少于总顶点数，说明有环。<br>
+    5. 代表完成整个工程的最短时间；活动满足 e(a) == l(a) 就是关键活动。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch9">第 9 章 查找</h2>
+
+<p>查找是全书最“套路化”的一章：几种方法，每种都有固定的 ASL 算法。会算 ASL，这章就稳了。</p>
+
+<h3>9.1 基本概念</h3>
+
+<div class="kv"><span class="kk">查找表</span><span>同一类型数据元素的集合，查找就是“在里面找一个关键字等于给定值的元素”</span></div>
+<div class="kv"><span class="kk">静态查找</span><span>只查，不改结构（顺序查找、折半查找、分块查找）</span></div>
+<div class="kv"><span class="kk">动态查找</span><span>边查边插边删（二叉排序树、AVL、B树、哈希表）</span></div>
+<div class="kv"><span class="kk">关键字</span><span>能唯一标识一个元素的那个数据项（比如学号）</span></div>
+
+<div class="box tip">
+  <span class="bt">ASL：本章唯一的核心指标</span>
+  <b>ASL（Average Search Length，平均查找长度）= 查找过程中“比较关键字”的平均次数。</b><br>
+  <div class="formula" style="margin:10px 0">
+  ASL = Σ (Pᵢ × Cᵢ) &nbsp;&nbsp;（Pᵢ = 查第 i 个元素的概率，Cᵢ = 找到它要比较的次数）
+  </div>
+  如果<b>每个元素被查概率相等</b>（考试默认这个），那 Pᵢ = 1/n，ASL = (1/n)·ΣCᵢ，<b>就是把“每个元素的比较次数”加起来除以 n</b>。
+</div>
+
+<div class="box warn">
+  <span class="bt">注意区分“成功”和“失败”</span>
+  <b>ASL成功</b>：查的元素在表里，平均比几次。<br>
+  <b>ASL失败</b>：查的元素不在表里，平均比几次才能确定“没有”。<br>
+  两者算法不同，题目问哪个要看清。
+</div>
+
+<h3>9.2 顺序查找</h3>
+
+<p>从第一个开始，一个个比。最简单，也最慢。</p>
+
+<p><b>ASL成功</b>（n 个元素等概率）：</p>
+<div class="formula">
+ASL成功 = (1/n)(1+2+…+n) = <b>(n+1)/2</b>
+</div>
+
+<p><b>ASL失败</b>：要跟 n 个都比起，所以 = <b>n</b>（如果带哨兵，是 n+1）。</p>
+
+<div class="box tip">
+  <span class="bt">优缺点</span>
+  ✅ 什么表都能用（有序无序都行，数组链表都行）；<br>
+  ❌ 慢，O(n)。<br>
+  <b>适用：表很小，或者表经常变（没法排序）的时候。</b>
+</div>
+
+<h3>9.3 折半查找（二分查找）</h3>
+
+<div class="box warn">
+  <span class="bt">前提条件（必考）</span>
+  <b>① 必须是顺序存储（数组）；② 必须已经排好序。</b><br>
+  两条缺一不可。链表不能用折半查找，因为“取中间那个”要 O(n)。
+</div>
+
+<div class="box exam">
+  <span class="bt">思路</span>
+  每次取中间的元素比：<br>
+  • 相等 → 找到了<br>
+  • 目标比中间小 → 只在<b>左半边</b>找<br>
+  • 目标比中间大 → 只在<b>右半边</b>找<br>
+  每次砍掉一半，所以是 O(log n)。
+</div>
+
+<pre><code><span class="ty">int</span> BinarySearch(<span class="ty">int</span> a[], <span class="ty">int</span> n, <span class="ty">int</span> key){
+    <span class="ty">int</span> low = <span class="st">0</span>, high = n - <span class="st">1</span>;
+    <span class="k">while</span>(low &lt;= high){              <span class="cm">// 注意是 &lt;=，不是 &lt;</span>
+        <span class="ty">int</span> mid = (low + high) / <span class="st">2</span>;
+        <span class="k">if</span>(a[mid] == key) <span class="k">return</span> mid;
+        <span class="k">else if</span>(a[mid] &gt; key) high = mid - <span class="st">1</span>;   <span class="cm">// 去左边</span>
+        <span class="k">else</span>                  low = mid + <span class="st">1</span>;   <span class="cm">// 去右边</span>
+    }
+    <span class="k">return</span> -<span class="st">1</span>;    <span class="cm">// 没找到</span>
+}</code></pre>
+
+<div class="box exam">
+  <span class="bt">两个必须记的细节</span>
+  ① 循环条件是 <b>low &lt;= high</b>（不是 &lt;），否则最后一个元素永远比不到。<br>
+  ② 是 <b>high = mid - 1</b> 和 <b>low = mid + 1</b>（不是 mid），否则会死循环。
+</div>
+
+<h4>判定树：算 ASL 的工具</h4>
+
+<p>把折半查找的比较过程画成一棵二叉树（叫<b>判定树</b>），每个结点是“某次比较的中间元素”。</p>
+
+<div class="box tip">
+  <span class="bt">判定树的性质</span>
+  ① 是一棵<b>平衡二叉树</b>（左右子树高度差不超过 1）；<br>
+  ② <b>只有最下面一层可能不满</b>，且不满的部分靠左；<br>
+  ③ <b>比较次数 = 这个结点在树里的层数</b>。
+</div>
+
+<p><b>例题：</b>对 11 个元素的有序表折半查找，求 ASL成功。</p>
+
+<p>11 个元素 → 判定树深度 h = ⌈log₂(11+1)⌉ = 4。树形是：</p>
+
+<pre><code>第1层：1 个结点（比 1 次）
+第2层：2 个结点（比 2 次）
+第3层：4 个结点（比 3 次）
+第4层：4 个结点（比 4 次）  ← 11-7=4 个，不满</code></pre>
+
+<div class="formula">
+ASL成功 = (1×1 + 2×2 + 3×4 + 4×4) / 11 = (1+4+12+16)/11 = 33/11 = <b>3</b>
+</div>
+
+<div class="box exam">
+  <span class="bt">通用公式</span>
+  当 n = 2<sup>h</sup>-1（满二叉树）时：<br>
+  <div class="formula">ASL成功 = log₂(n+1) - 1</div>
+  一般情况近似为 <b>log₂(n+1) - 1</b>，数量级就是 <b>O(log n)</b>。<br>
+  所以折半查找比顺序查找快得多：100 万个元素，顺序查找平均比 50 万次，折半只比 20 次。<b>差 2.5 万倍。</b>
+</div>
+
+<h3>9.4 分块查找（索引顺序查找）</h3>
+
+<p>折中方案：把表分成若干块，<b>块内可以无序，但块间必须有序</b>（第一块的最大值 &lt; 第二块的最小值）。</p>
+
+<p>再建一个<b>索引表</b>，记录每块的“最大关键字”和“起始位置”。</p>
+
+<div class="box exam">
+  <span class="bt">两步走</span>
+  ① 在<b>索引表</b>里找目标可能在哪块（索引表有序，可以折半）；<br>
+  ② 到那一块里<b>顺序查找</b>。
+</div>
+
+<p>ASL = 索引查找的 ASL + 块内查找的 ASL。</p>
+
+<p>如果分成 b 块，每块 s 个元素（n = b×s）：用折半查索引 + 顺序查块内：</p>
+
+<div class="formula">
+ASL ≈ log₂b + (s+1)/2 &nbsp;&nbsp;→&nbsp;&nbsp; 当 s = √n 时最小，约 <b>√n</b>
+</div>
+
+<div class="box tip">
+  <span class="bt">一句话</span>
+  <b>分块查找的性能介于顺序查找和折半查找之间</b>，好处是“插入删除比折半查找容易”（只需在块内调整）。<b>最佳块大小是 √n。</b>
+</div>
+
+<h3 id="ch9-hash">9.5 哈希表（散列表）</h3>
+
+<div class="box tip">
+  <span class="bt">核心思想</span>
+  <b>不比较，直接算地址。</b><br>
+  用哈希函数 H(key) 把关键字直接算成数组下标，一步跳到位置。<br>
+  理想情况查找是 <b>O(1)</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  图书馆不按书名排序，而是<b>按“书名首字母”直接分书架</b>。找《数据结构》直接去 S 架。<br>
+  不用从头一个个看——<b>算一下就知道在哪</b>。这就是哈希。
+</div>
+
+<h4>哈希函数怎么设计</h4>
+
+<p><b>最常用：除留余数法</b></p>
+
+<div class="formula">
+H(key) = key % p
+</div>
+
+<p>p 一般取<b>小于等于表长 m 的最大质数</b>。为什么用质数？因为质数能减少“关键字有规律时扎堆”的情况。</p>
+
+<p>其他方法（了解）：直接定址法、数字分析法、平方取中法、折叠法。</p>
+
+<h4>冲突：绕不开的问题</h4>
+
+<div class="box warn">
+  <span class="bt">什么是冲突</span>
+  两个不同的 key 算出了同一个地址（H(key1) == H(key2)）。<br>
+  因为“关键字可能有无穷多个，地址只有 m 个”，<b>冲突必然存在，只能减少，不能消灭。</b>
+</div>
+
+<p><b>处理冲突的方法一：开放定址法</b></p>
+
+<p>算出冲突了，就按某个规则往后找空位：</p>
+
+<table>
+  <tr><th style="width:170px">方法</th><th>探测公式</th><th>特点</th></tr>
+  <tr><td><b>线性探测</b></td><td>Hᵢ = (H(key) + i) % m</td><td>简单，但会产生“堆积”（连续占满一片，后面越来越慢）</td></tr>
+  <tr><td><b>二次探测</b></td><td>Hᵢ = (H(key) ± i²) % m</td><td>减少堆积，但可能找不到空位</td></tr>
+  <tr><td><b>再散列</b></td><td>换个哈希函数再算</td><td>要准备多个函数</td></tr>
+</table>
+
+<p><b>处理冲突的方法二：链地址法（拉链法）</b></p>
+
+<p>每个地址挂一个链表，冲突的全挂在同一条链上。查找时先算地址，再在链上找。</p>
+
+<div class="box tip">
+  <span class="bt">链地址法 vs 开放定址法</span>
+  <b>链地址法</b>：不会堆积，删除方便，装填因子可以大于 1；<br>
+  <b>开放定址法</b>：不用额外指针，但删除麻烦（要留“删除标记”），装填因子必须 &lt; 1。
+</div>
+
+<h4>装填因子 α：哈希表的核心参数</h4>
+
+<div class="formula">
+α = 表中已存元素个数 n / 哈希表长度 m
+</div>
+
+<div class="box exam">
+  <span class="bt">必考结论</span>
+  <b>ASL 只取决于装填因子 α，与表长 m 无关。</b><br>
+  这是哈希表一个非常漂亮的性质：<b>α 越大 → 冲突越多 → ASL 越大</b>。<br>
+  α 一般控制在 <b>0.7～0.8</b> 以下，性能才好。
+</div>
+
+<p><b>线性探测的近似公式</b>（考的概率低，但记着有用）：</p>
+
+<div class="formula">
+ASL成功 ≈ ½(1 + 1/(1-α)) &nbsp;&nbsp;&nbsp; ASL失败 ≈ ½(1 + 1/(1-α)²)
+</div>
+
+<p><b>链地址法：</b>ASL成功 ≈ 1 + α/2。</p>
+
+<h4>手算例题（这种题必考）</h4>
+
+<p>关键字 {19, 14, 23, 1, 68, 20, 84, 27, 55, 11}，表长 13，H(key) = key % 13，用<b>线性探测</b>。</p>
+
+<table>
+  <tr><th style="width:80px">key</th><th style="width:90px">H(key)</th><th>探测过程</th><th style="width:100px">最终位置</th><th style="width:100px">比较次数</th></tr>
+  <tr><td>19</td><td>6</td><td>6 空</td><td>6</td><td>1</td></tr>
+  <tr><td>14</td><td>1</td><td>1 空</td><td>1</td><td>1</td></tr>
+  <tr><td>23</td><td>10</td><td>10 空</td><td>10</td><td>1</td></tr>
+  <tr><td>1</td><td>1</td><td>1 被占 → 2 空</td><td>2</td><td>2</td></tr>
+  <tr><td>68</td><td>3</td><td>3 空</td><td>3</td><td>1</td></tr>
+  <tr><td>20</td><td>7</td><td>7 空</td><td>7</td><td>1</td></tr>
+  <tr><td>84</td><td>6</td><td>6,7,8（6、7 被占）→ 8 空</td><td>8</td><td>3</td></tr>
+  <tr><td>27</td><td>1</td><td>1,2,3,4（占）→ 4 空</td><td>4</td><td>4</td></tr>
+  <tr><td>55</td><td>3</td><td>3,4,5 → 5 空</td><td>5</td><td>3</td></tr>
+  <tr><td>11</td><td>11</td><td>11 空</td><td>11</td><td>1</td></tr>
+</table>
+
+<div class="formula">
+ASL成功 = (1+1+1+2+1+1+3+4+3+1)/10 = 18/10 = <b>1.8</b>
+</div>
+
+<div class="box warn">
+  <span class="bt">手算时最容易错的地方</span>
+  <b>“比较次数”包含最后成功的那一次。</b>比如 27：比了 1、2、3、4 四个位置，第 4 个才成功，算 <b>4 次</b>，不是 3 次。<br>
+  另外探测是<b>从 H(key) 开始</b>算第一次的，别从下一个开始数。
+</div>
+
+<h4>几种查找方法总对比</h4>
+
+<table>
+  <tr><th style="width:130px">方法</th><th style="width:130px">ASL成功</th><th style="width:120px">前提</th><th>适合</th></tr>
+  <tr><td>顺序查找</td><td>(n+1)/2</td><td>无</td><td>小表、无序、常变</td></tr>
+  <tr><td>折半查找</td><td>≈ log₂(n+1)-1</td><td>有序 + 顺序存储</td><td>静态表（不常改）</td></tr>
+  <tr><td>分块查找</td><td>≈ √n</td><td>块间有序</td><td>既要查又要改</td></tr>
+  <tr><td>二叉排序树</td><td>O(log n)～O(n)</td><td>—</td><td>动态表</td></tr>
+  <tr><td>哈希表</td><td>≈ 1（与 α 有关）</td><td>—</td><td>只按关键字查，不管顺序</td></tr>
+</table>
+
+<div class="check">
+  <div class="ch">第 9 章自测</div>
+  <ol>
+    <li>顺序查找的 ASL成功 是多少？</li>
+    <li>折半查找的两个前提是什么？链表能用吗？</li>
+    <li>11 个元素折半查找，ASL成功 是多少？</li>
+    <li>哈希表里 ASL 取决于什么？跟表长有没有关系？</li>
+    <li>线性探测法最大的毛病是什么？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. (n+1)/2。<br>
+    2. 必须有序、必须顺序存储（数组）；链表不能用。<br>
+    3. 3（(1×1+2×2+3×4+4×4)/11 = 33/11）。<br>
+    4. 只取决于装填因子 α，与表长 m 无关。<br>
+    5. 会产生“堆积”（连续占用一片区域），导致后面的元素查找越来越慢。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch10">第 10 章 排序</h2>
+
+<p>这一章是整本书<b>性价比最高</b>的一章：8 个算法，套路固定，考试必考，背下来就能拿分。</p>
+
+<h3>10.1 基本概念</h3>
+
+<div class="kv"><span class="kk">排序</span><span>把一组记录按关键字从小到大（或从大到小）重新排列</span></div>
+<div class="kv"><span class="kk">内排序</span><span>数据全在内存里排。本章讲的都是内排序</span></div>
+<div class="kv"><span class="kk">外排序</span><span>数据太大装不下，要借助硬盘（多路归并）</span></div>
+
+<div class="box tip">
+  <span class="bt">稳定性：一个必须搞清楚的概念</span>
+  <b>如果两个元素的关键字相等，排序后它们的相对次序没变，这个算法就是“稳定的”。</b><br>
+  例：原始 <code>(80, 张三), (80, 李四)</code>，张三在李四前面。<br>
+  稳定排序后：张三还在李四前面 ✔<br>
+  不稳定排序后：可能变成李四在前 ✘
+</div>
+
+<div class="box analogy">
+  <span class="bt">为什么稳定性重要</span>
+  先按“姓名”排好，再按“分数”排。<br>
+  如果第二次排序是<b>稳定</b>的，那同分的人仍按姓名的顺序排列——相当于“多关键字排序”。<br>
+  如果<b>不稳定</b>，同分的人顺序就乱了，之前的功夫白费。
+</div>
+
+<p><b>注意：</b>稳定性和“算法好不好”没关系，只是<b>性质不同</b>。快排不稳定，但它是最快的通用排序。</p>
+
+<h3>10.2 插入排序</h3>
+
+<h4>① 直接插入排序</h4>
+
+<div class="box tip">
+  <span class="bt">思路：像摸扑克牌</span>
+  左手是已经排好的牌，右手每次摸一张，<b>从右往左找位置插进去</b>。
+</div>
+
+<pre><code><span class="k">void</span> InsertSort(<span class="ty">int</span> a[], <span class="ty">int</span> n){
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt; n; i++){       <span class="cm">// a[0] 单独一个，本身有序</span>
+        <span class="ty">int</span> key = a[i];              <span class="cm">// 摸到的这张牌</span>
+        <span class="ty">int</span> j = i - <span class="st">1</span>;
+        <span class="k">while</span>(j &gt;= <span class="st">0</span> &amp;&amp; a[j] &gt; key){  <span class="cm">// 比 key 大的都往后挪</span>
+            a[j + <span class="st">1</span>] = a[j];
+            j--;
+        }
+        a[j + <span class="st">1</span>] = key;              <span class="cm">// 插进空出来的位置</span>
+    }
+}</code></pre>
+
+<p><b>手算：</b>对 <code>49 38 65 97 76</code> 排序</p>
+
+<table>
+  <tr><th style="width:80px">趟</th><th style="width:120px">摸到的牌</th><th>排完的样子</th></tr>
+  <tr><td>初始</td><td>—</td><td>[49] 38 65 97 76</td></tr>
+  <tr><td>1</td><td>38</td><td>[38 49] 65 97 76</td></tr>
+  <tr><td>2</td><td>65</td><td>[38 49 65] 97 76</td></tr>
+  <tr><td>3</td><td>97</td><td>[38 49 65 97] 76</td></tr>
+  <tr><td>4</td><td>76</td><td>[38 49 65 76 97]</td></tr>
+</table>
+
+<table>
+  <tr><th style="width:150px">指标</th><th>结果</th><th>说明</th></tr>
+  <tr><td>最好情况</td><td>O(n)</td><td>已经有序，每个元素只比 1 次、不挪</td></tr>
+  <tr><td>最坏情况</td><td>O(n²)</td><td>完全逆序，每次都要挪到头</td></tr>
+  <tr><td>平均</td><td>O(n²)</td><td>—</td></tr>
+  <tr><td>空间</td><td>O(1)</td><td>只用一个临时变量</td></tr>
+  <tr><td>稳定性</td><td><b>稳定</b></td><td>循环条件是 a[j] &gt; key（不是 ≥），相等时不挪，所以稳定</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">考点：为什么是稳定的</span>
+  关键就在 <code>a[j] &gt; key</code> 这个<b>大于号</b>。如果写成 <code>&gt;=</code>，相等的元素就会被挪到后面，变成不稳定。<br>
+  这个细节考试爱问。
+</div>
+
+<h4>② 折半插入排序</h4>
+
+<p>思路：前面已经排好序了，那“找插入位置”就不用一个个比，<b>直接折半查找</b>。</p>
+
+<ul>
+  <li><b>比较次数</b>：从 O(n²) 降到 <b>O(n log n)</b>。</li>
+  <li><b>移动次数</b>：<b>没变</b>，还是 O(n²)。</li>
+  <li>所以总复杂度<b>仍然是 O(n²)</b>。</li>
+  <li>稳定性：<b>稳定</b>（找到相同元素时插在后面）。</li>
+</ul>
+
+<div class="box warn">
+  <span class="bt">常见误解</span>
+  “折半插入排序时间复杂度是 O(n log n)”——<b>错</b>。<br>
+  <b>只减少了比较，没减少移动</b>，而移动才是大头。总时间还是 O(n²)。<br>
+  这就是“优化了一半”的典型例子。
+</div>
+
+<h4>③ 希尔排序（缩小增量排序）</h4>
+
+<div class="box tip">
+  <span class="bt">思路：先粗排，再细排</span>
+  取一个增量 d（比如 n/2），把相隔 d 的元素分成一组，组内做插入排序；<br>
+  然后 d 减半，再来一轮；<br>
+  直到 d = 1，做最后一次完整插入排序。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  整理一副乱七八糟的扑克：<br>
+  先<b>隔几张分组</b>大致理一理（大牌往右、小牌往左），几轮下来整体已经“大致有序”了；<br>
+  最后再从头到尾仔细理一遍，这一遍几乎不用挪动，很快就完成。<br>
+  <b>它的聪明之处在于：让最后一次插入排序面对的是一个“几乎有序”的序列，而插入排序在近乎有序时接近 O(n)。</b>
+</div>
+
+<p><b>手算：</b><code>49 38 65 97 76 13 27 49</code>（n=8）</p>
+
+<table>
+  <tr><th style="width:90px">增量 d</th><th>分组</th><th>结果</th></tr>
+  <tr><td>4</td><td>(49,76) (38,13) (65,27) (97,49)</td><td>49 13 27 49 76 38 65 97</td></tr>
+  <tr><td>2</td><td>(49,27,76,65) (13,49,38,97)</td><td>27 13 49 38 65 49 76 97</td></tr>
+  <tr><td>1</td><td>全体</td><td>13 27 38 49 49 65 76 97</td></tr>
+</table>
+
+<table>
+  <tr><th style="width:150px">指标</th><th>结果</th></tr>
+  <tr><td>时间复杂度</td><td>约 <b>O(n^1.3)</b>，最坏 O(n²)，<b>取决于增量序列</b></td></tr>
+  <tr><td>空间</td><td>O(1)</td></tr>
+  <tr><td>稳定性</td><td><b>不稳定</b>（相同元素可能被分到不同组，顺序会乱）</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">希尔排序的关键考点</span>
+  <b>① 时间复杂度取决于增量序列的选取</b>，这是它最特殊的地方，别的排序都没有这个性质。<br>
+  <b>② 增量必须最后等于 1</b>，否则不能保证排好。<br>
+  <b>③ 不稳定。</b>只举一个反例即可：<code>49 38 65 97 76 13 27 49'</code>，d=4 时两个 49 换了位置。
+</div>
+
+<h3>10.3 交换排序</h3>
+
+<h4>① 冒泡排序</h4>
+
+<div class="box tip">
+  <span class="bt">思路：相邻两个比，大的往后冒</span>
+  每一趟从头到尾扫一遍，<b>相邻两个如果前面比后面大就交换</b>。<br>
+  一趟下来，最大的元素一定被“冒”到最后。<br>
+  n-1 趟之后就全排好了。
+</div>
+
+<pre><code><span class="k">void</span> BubbleSort(<span class="ty">int</span> a[], <span class="ty">int</span> n){
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n - <span class="st">1</span>; i++){
+        <span class="ty">bool</span> flag = <span class="k">false</span>;                <span class="cm">// 这一趟有没有换过</span>
+        <span class="k">for</span>(<span class="ty">int</span> j = <span class="st">0</span>; j &lt; n - <span class="st">1</span> - i; j++)
+            <span class="k">if</span>(a[j] &gt; a[j + <span class="st">1</span>]){
+                swap(a[j], a[j + <span class="st">1</span>]);
+                flag = <span class="k">true</span>;
+            }
+        <span class="k">if</span>(!flag) <span class="k">break</span>;                 <span class="cm">// 一趟没换 → 已经有序，提前收工</span>
+    }
+}</code></pre>
+
+<table>
+  <tr><th style="width:150px">指标</th><th>结果</th></tr>
+  <tr><td>最好情况</td><td><b>O(n)</b>（已有序，一趟就 break）</td></tr>
+  <tr><td>最坏/平均</td><td>O(n²)</td></tr>
+  <tr><td>空间</td><td>O(1)</td></tr>
+  <tr><td>稳定性</td><td><b>稳定</b>（条件是 a[j] &gt; a[j+1]，相等不换）</td></tr>
+</table>
+
+<div class="box tip">
+  <span class="bt">冒泡的一个有用性质</span>
+  每一趟结束后，<b>至少有一个元素到了最终位置</b>（本趟最大的那个）。<br>
+  所以如果题目问“第 k 趟后序列长什么样”，只要做 k 趟就行。<b>这个特别爱考。</b>
+</div>
+
+<h4>② 快速排序（最重要的排序算法）</h4>
+
+<div class="box tip">
+  <span class="bt">思路：选个基准，小的甩左边，大的甩右边</span>
+  ① 从序列里挑一个元素当<b>基准（pivot）</b>（一般取第一个）。<br>
+  ② <b>划分（partition）</b>：把所有比它小的放左边，比它大的放右边，它自己落到最终位置。<br>
+  ③ 对左右两半<b>递归</b>做同样的事。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  体育课排队，老师随便点一个人当“标杆”：“比他矮的站左边，比他高的站右边。”<br>
+  这一下，标杆的位置就永久确定了。<br>
+  然后左边那堆、右边那堆，各自再点一个标杆，重复。<br>
+  分到最后每堆只剩一个人，队伍就排好了。
+</div>
+
+<p><b>划分的手算（考试必考）：</b>对 <code>49 38 65 97 76 13 27 49</code> 做一趟快排（取 49 为基准）。</p>
+
+<p>经典做法是“<b>挖坑填数 + 双指针</b>”：low 指左，high 指右，先把基准挖出来存着（low 处成了“坑”）。</p>
+
+<table>
+  <tr><th style="width:70px">步骤</th><th>动作</th><th>序列状态</th></tr>
+  <tr><td>初始</td><td>key=49，坑在 low=0</td><td>[坑] 38 65 97 76 13 27 49</td></tr>
+  <tr><td>1</td><td>high 从右往左找比 key 小的：49 &lt; 49? 不小于；27 &lt; 49 ✔ → 27 填坑</td><td>27 38 65 97 76 13 [坑] 49</td></tr>
+  <tr><td>2</td><td>low 从左往右找比 key 大的：38 不大；65 &gt; 49 ✔ → 65 填坑</td><td>27 38 [坑] 97 76 13 65 49</td></tr>
+  <tr><td>3</td><td>high 继续左移：13 &lt; 49 ✔ → 13 填坑</td><td>27 38 13 97 76 [坑] 65 49</td></tr>
+  <tr><td>4</td><td>low 继续右移：97 &gt; 49 ✔ → 97 填坑</td><td>27 38 13 [坑] 76 97 65 49</td></tr>
+  <tr><td>5</td><td>low 右移遇上 high（都到 3 号位）→ 把 key 填进去</td><td><b>27 38 13 [49] 76 97 65 49</b></td></tr>
+</table>
+
+<p>一趟结束，49 到了最终位置（下标 3），左边全 ≤49，右边全 ≥49。</p>
+
+<pre><code><span class="ty">int</span> Partition(<span class="ty">int</span> a[], <span class="ty">int</span> low, <span class="ty">int</span> high){
+    <span class="ty">int</span> key = a[low];                  <span class="cm">// 挖坑</span>
+    <span class="k">while</span>(low &lt; high){
+        <span class="k">while</span>(low &lt; high &amp;&amp; a[high] &gt;= key) high--;   <span class="cm">// 从右找小的</span>
+        a[low] = a[high];
+        <span class="k">while</span>(low &lt; high &amp;&amp; a[low] &lt;= key) low++;      <span class="cm">// 从左找大的</span>
+        a[high] = a[low];
+    }
+    a[low] = key;
+    <span class="k">return</span> low;                        <span class="cm">// 返回基准的最终位置</span>
+}
+
+<span class="k">void</span> QuickSort(<span class="ty">int</span> a[], <span class="ty">int</span> low, <span class="ty">int</span> high){
+    <span class="k">if</span>(low &lt; high){
+        <span class="ty">int</span> p = Partition(a, low, high);
+        QuickSort(a, low, p - <span class="st">1</span>);       <span class="cm">// 左半</span>
+        QuickSort(a, p + <span class="st">1</span>, high);      <span class="cm">// 右半</span>
+    }
+}</code></pre>
+
+<table>
+  <tr><th style="width:170px">指标</th><th>结果</th><th>说明</th></tr>
+  <tr><td>最好 / 平均</td><td><b>O(n log n)</b></td><td>每次划分都比较均匀</td></tr>
+  <tr><td><b>最坏</b></td><td><b>O(n²)</b></td><td><b>序列已有序（或逆序）时</b>，每次划分一边空一边剩 n-1 个</td></tr>
+  <tr><td>空间</td><td>O(log n)～O(n)</td><td>递归栈，最坏退化成 O(n)</td></tr>
+  <tr><td>稳定性</td><td><b>不稳定</b></td><td>划分时来回甩，相对次序会变</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">快排的三个必考点</span>
+  ① <b>最坏情况是“已经有序”</b>——这个反直觉，但年年考。<br>
+  ② <b>平均性能是所有内排序里最好的</b>（虽然和堆排、归并同为 O(nlogn)，但常数小）。<br>
+  ③ <b>不稳定。</b><br>
+  改进办法：基准随机选（随机化快排）、三数取中。
+</div>
+
+<h3>10.4 选择排序</h3>
+
+<h4>① 简单选择排序</h4>
+
+<div class="box tip">
+  <span class="bt">思路：每趟选出最小的，放到最前面</span>
+  第 i 趟：在 i 到 n-1 里找最小的，和位置 i 交换。<br>
+  和冒泡的区别：<b>冒泡是“边比边换”，选择是“先找出最小的，最后换一次”。</b>
+</div>
+
+<table>
+  <tr><th style="width:150px">指标</th><th>结果</th></tr>
+  <tr><td>时间</td><td><b>O(n²)</b>（不管什么情况，都逃不掉）</td></tr>
+  <tr><td>交换次数</td><td>最多 n-1 次（<b>移动次数最少</b>，这是它的优点）</td></tr>
+  <tr><td>空间</td><td>O(1)</td></tr>
+  <tr><td>稳定性</td><td><b>不稳定</b>（交换会跨越相同元素）</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">不稳定的经典反例</span>
+  序列 <code>2, 2, 1</code>：第一趟选最小的 1，和第一个 2 交换 → <code>1, 2, 2</code>。<br>
+  看起来没问题？但原来的两个 2 的相对次序已经变了（原来第 1 个 2 被换到了最后）。<br>
+  所以<b>简单选择排序不稳定</b>。
+</div>
+
+<h4>② 堆排序</h4>
+
+<div class="box tip">
+  <span class="bt">思路：反复取堆顶</span>
+  ① 把数组<b>建成大根堆</b>（第 5 章学的）。<br>
+  ② 把堆顶（最大值）和<b>最后一个元素交换</b>，然后堆的大小减 1（最大值就排好了）。<br>
+  ③ 对新的堆顶做一次<b>下沉调整</b>，恢复大根堆。<br>
+  ④ 重复 ②③，直到只剩一个元素。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  一群人比身高，选出最高的站到最后面，然后剩下的人重新选，站到倒数第二……<br>
+  <b>关键技巧：不需要每次重新全部比一遍</b>，因为堆的结构已经把“谁可能是最高的”缩小到少数几个人了。
+</div>
+
+<p><b>手算：</b>对 <code>49 38 65 97 76 13 27 49</code> 建大根堆。</p>
+
+<pre><code>初始数组（下标从0开始，n=8）：
+        49
+       /  \
+     38    65
+    / \    / \
+   97 76  13 27
+  /
+ 49
+
+从最后一个非叶结点（下标 3，值 97）开始往前调整：
+① 调整 97：孩子 49 &lt; 97 ✔ 不动
+② 调整 65：孩子 13、27 都小 ✔ 不动
+③ 调整 38：孩子 97、76，最大是 97 &gt; 38 → 交换
+        49
+       /  \
+     97    65
+    / \    / \
+   38 76  13 27
+  /
+ 49
+④ 调整 49（根）：孩子 97、65，最大 97 &gt; 49 → 交换
+        97
+       /  \
+     49    65
+    / \    / \
+   38 76  13 27
+  /
+ 49
+  继续对换下去的 49 调整：孩子 49，不比它大 → 停
+
+最终大根堆：97 49 65 38 76 13 27 49</code></pre>
+
+<table>
+  <tr><th style="width:170px">指标</th><th>结果</th></tr>
+  <tr><td>时间</td><td><b>O(n log n)</b>（建堆 O(n) + n 次调整，每次 O(log n)）</td></tr>
+  <tr><td>空间</td><td><b>O(1)</b>（原地排序，这是它最大的优势）</td></tr>
+  <tr><td>稳定性</td><td><b>不稳定</b></td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">堆排序的定位</span>
+  <b>它是唯一一个“时间 O(nlogn) + 空间 O(1)”的排序。</b><br>
+  适合“内存紧张、又要求稳定性能”的场景（比如嵌入式）。<br>
+  缺点是：<b>不稳定</b>，而且实际跑起来比快排慢（因为跳跃访问，缓存不友好）。
+</div>
+
+<h3>10.5 归并排序</h3>
+
+<div class="box tip">
+  <span class="bt">思路：先分到只剩一个，再两两合并</span>
+  ① <b>分</b>：把序列从中间劈成两半，各自递归排序。<br>
+  ② <b>合</b>：把两个排好序的子序列，合并成一个有序序列（就是第 2 章讲的“两个有序表合并”）。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  两队人各自已经按身高排好了，现在要合成一队：<br>
+  <b>两个队首各出一个人比，矮的先走</b>，然后下一个再比……一遍走完，合并完成。
+</div>
+
+<pre><code><span class="k">void</span> Merge(<span class="ty">int</span> a[], <span class="ty">int</span> tmp[], <span class="ty">int</span> l, <span class="ty">int</span> mid, <span class="ty">int</span> r){
+    <span class="ty">int</span> i = l, j = mid + <span class="st">1</span>, k = l;
+    <span class="k">while</span>(i &lt;= mid &amp;&amp; j &lt;= r){
+        <span class="k">if</span>(a[i] &lt;= a[j]) tmp[k++] = a[i++];   <span class="cm">// &lt;= 保证稳定</span>
+        <span class="k">else</span>              tmp[k++] = a[j++];
+    }
+    <span class="k">while</span>(i &lt;= mid) tmp[k++] = a[i++];
+    <span class="k">while</span>(j &lt;= r)   tmp[k++] = a[j++];
+    <span class="k">for</span>(<span class="ty">int</span> t = l; t &lt;= r; t++) a[t] = tmp[t];
+}
+
+<span class="k">void</span> MergeSort(<span class="ty">int</span> a[], <span class="ty">int</span> tmp[], <span class="ty">int</span> l, <span class="ty">int</span> r){
+    <span class="k">if</span>(l &gt;= r) <span class="k">return</span>;
+    <span class="ty">int</span> mid = (l + r) / <span class="st">2</span>;
+    MergeSort(a, tmp, l, mid);        <span class="cm">// 左半</span>
+    MergeSort(a, tmp, mid + <span class="st">1</span>, r);  <span class="cm">// 右半</span>
+    Merge(a, tmp, l, mid, r);         <span class="cm">// 合并</span>
+}</code></pre>
+
+<table>
+  <tr><th style="width:170px">指标</th><th>结果</th></tr>
+  <tr><td>时间</td><td><b>O(n log n)</b>，<b>最好最坏平均都一样</b>（这点很稳）</td></tr>
+  <tr><td>空间</td><td><b>O(n)</b>（要一个临时数组，这是它的代价）</td></tr>
+  <tr><td>稳定性</td><td><b>稳定</b></td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">归并的三个特点</span>
+  ① <b>唯一的“稳定 + O(nlogn)”</b>的组合（在内排序里）。<br>
+  ② <b>空间 O(n)</b>，用空间换时间。<br>
+  ③ <b>特别适合链表排序</b>（链表合并不用额外空间）和<b>外部排序</b>（大文件）。
+</div>
+
+<h3>10.6 基数排序</h3>
+
+<div class="box tip">
+  <span class="bt">思路：按位分桶，从低位到高位</span>
+  不比较关键字大小，而是<b>一位一位地分配和收集</b>。<br>
+  例：{278, 109, 63, 930, 589, 184, 505, 269, 8, 83}<br>
+  ① 按个位分到 0～9 十个桶，按顺序收集；<br>
+  ② 按十位分桶，收集；<br>
+  ③ 按百位分桶，收集 → 有序。
+</div>
+
+<table>
+  <tr><th style="width:170px">指标</th><th>结果</th></tr>
+  <tr><td>时间</td><td><b>O(d × (n + r))</b>，d = 位数，r = 基数（十进制是 10）</td></tr>
+  <tr><td>空间</td><td>O(n + r)</td></tr>
+  <tr><td>稳定性</td><td><b>稳定</b>（必须稳定，否则高位排完低位就乱了）</td></tr>
+</table>
+
+<div class="box warn">
+  <span class="bt">基数排序的关键</span>
+  <b>必须从低位开始排（LSD）</b>，而且每一趟分配收集<b>必须稳定</b>。<br>
+  因为高位是“主要”的，低位是“次要”的。先排次要的，再排主要的，主要的不动次要的——这正是“稳定”在起作用。
+</div>
+
+<h3 id="ch10-table">10.7 八种排序总对比（这张表必须背下来）</h3>
+
+<table>
+  <tr>
+    <th style="width:120px">算法</th><th>最好</th><th>平均</th><th>最坏</th><th>空间</th><th>稳定</th><th>特点一句话</th>
+  </tr>
+  <tr><td><b>直接插入</b></td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td style="color:#0f7b52">✔</td><td>近乎有序时飞快</td></tr>
+  <tr><td><b>折半插入</b></td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td style="color:#0f7b52">✔</td><td>只减少比较，不减少移动</td></tr>
+  <tr><td><b>希尔</b></td><td>—</td><td>~O(n^1.3)</td><td>O(n²)</td><td>O(1)</td><td style="color:#b42318">✘</td><td>取决于增量序列</td></tr>
+  <tr><td><b>冒泡</b></td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td style="color:#0f7b52">✔</td><td>每趟至少定一个位置</td></tr>
+  <tr><td><b>快速</b></td><td>O(nlogn)</td><td>O(nlogn)</td><td><b>O(n²)</b></td><td>O(logn)</td><td style="color:#b42318">✘</td><td>平均最快，已有序时最慢</td></tr>
+  <tr><td><b>简单选择</b></td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td style="color:#b42318">✘</td><td>交换次数最少</td></tr>
+  <tr><td><b>堆排序</b></td><td>O(nlogn)</td><td>O(nlogn)</td><td>O(nlogn)</td><td><b>O(1)</b></td><td style="color:#b42318">✘</td><td>唯一 O(nlogn)+O(1)</td></tr>
+  <tr><td><b>归并</b></td><td>O(nlogn)</td><td>O(nlogn)</td><td>O(nlogn)</td><td>O(n)</td><td style="color:#0f7b52">✔</td><td>唯一稳定 + nlogn</td></tr>
+  <tr><td><b>基数</b></td><td>O(d(n+r))</td><td>同左</td><td>同左</td><td>O(n+r)</td><td style="color:#0f7b52">✔</td><td>不比较，按位分桶</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">这张表的 5 个“唯一”，是选择题最爱考的</span>
+  ① <b>唯一不稳定 + O(nlogn) + O(1)</b>：堆排序<br>
+  ② <b>唯一稳定 + O(nlogn)</b>：归并排序<br>
+  ③ <b>最坏 O(n²) 的 nlogn 算法</b>：快速排序<br>
+  ④ <b>交换次数最少</b>：简单选择排序<br>
+  ⑤ <b>时间复杂度取决于增量</b>：希尔排序
+</div>
+
+<div class="box tip">
+  <span class="bt">背口诀</span>
+  <b>稳定：</b>插入、冒泡、归并、基数 —— 记“<b>插冒归基</b>”。<br>
+  <b>不稳定：</b>希尔、快排、选择、堆 —— 记“<b>希快选堆</b>”。<br>
+  <b>O(nlogn)：</b>快排、堆、归并 —— 记“<b>快堆归</b>”。
+</div>
+
+<h4>怎么选排序算法（简答题模板）</h4>
+
+<ul>
+  <li><b>n 很小（&lt;50）</b>：直接插入排序。简单，常数小。</li>
+  <li><b>n 很大，要求稳定</b>：归并排序。</li>
+  <li><b>n 很大，内存紧张</b>：堆排序（空间 O(1)）。</li>
+  <li><b>n 很大，一般情况</b>：快速排序（平均最快）。</li>
+  <li><b>基本有序</b>：直接插入或冒泡，接近 O(n)。</li>
+  <li><b>关键字是整数且位数不多</b>：基数排序，能到线性。</li>
+</ul>
+
+<div class="check">
+  <div class="ch">第 10 章自测</div>
+  <ol>
+    <li>哪几个排序是稳定的？</li>
+    <li>快速排序最坏情况是什么？为什么？</li>
+    <li>堆排序的空间复杂度为什么是 O(1)？</li>
+    <li>归并排序的空间复杂度为什么是 O(n)？</li>
+    <li>基数排序为什么必须从低位开始？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 直接插入、折半插入、冒泡、归并、基数。<br>
+    2. 序列已经有序或逆序时，退化成 O(n²)，因为每次划分都一边空、一边 n-1 个。<br>
+    3. 它在原数组上就地交换，不需要额外数组。<br>
+    4. 合并两个有序段时需要一个和原数组等长的临时数组。<br>
+    5. 因为高位是主要关键字、低位是次要的；从低位开始，靠“稳定”保住上一次的结果。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch11">第 11 章 经典算法设计方法</h2>
+
+<p>最后一章不教数据结构，教<b>思路</b>。四种套路：分治、贪心、动态规划、搜索。学会这四种，见到新题也知道从哪儿下手。</p>
+
+<h3>11.1 分治法（Divide and Conquer）</h3>
+
+<div class="box tip">
+  <span class="bt">三步走</span>
+  <b>① 分（Divide）</b>：把大问题拆成几个规模更小的同类子问题。<br>
+  <b>② 治（Conquer）</b>：递归地解决这些子问题。<br>
+  <b>③ 合（Combine）</b>：把子问题的解合并成原问题的解。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  要数清一箱硬币：<br>
+  一个人数要数一小时；<br>
+  <b>把硬币分成 4 堆，4 个人各数一堆，最后加起来</b>——这就是分治。
+</div>
+
+<p><b>你已经见过很多分治了：</b></p>
+
+<table>
+  <tr><th style="width:200px">算法</th><th>怎么分的</th><th>怎么合的</th></tr>
+  <tr><td>二分查找</td><td>砍掉一半</td><td>不用合（直接返回）</td></tr>
+  <tr><td>归并排序</td><td>从中间劈开</td><td>合并两个有序段</td></tr>
+  <tr><td>快速排序</td><td>按基准划分</td><td>不用合（原地就排好了）</td></tr>
+  <tr><td>汉诺塔</td><td>n-1 个盘子</td><td>依次移动</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">分治法能用的前提（三个条件）</span>
+  ① <b>可分解</b>：问题能拆成规模更小的同类问题；<br>
+  ② <b>可合并</b>：子问题的解能合并成原问题的解（<b>这条件最容易不满足</b>）；<br>
+  ③ <b>子问题独立</b>：子问题之间不重叠、不互相依赖。<br>
+  <span style="color:#b42318">第 ③ 条最关键：如果子问题大量重复，分治就退化成指数级，这时候要用<b>动态规划</b>。</span>
+</div>
+
+<h4>经典例子：大整数乘法</h4>
+
+<p>普通乘法算两个 n 位数要 O(n²)。分治的思路：把每个数拆成“高位 + 低位”：</p>
+
+<pre><code>X = A × 10^(n/2) + B
+Y = C × 10^(n/2) + D
+
+XY = AC × 10ⁿ + (AD + BC) × 10^(n/2) + BD</code></pre>
+
+<p>看起来要算 4 次乘法（AC、AD、BC、BD），复杂度 T(n) = 4T(n/2) + O(n) = <b>O(n²)</b>，没变好。</p>
+
+<p><b>关键技巧</b>：用 (A+B)(C+D) = AC + AD + BC + BD 这个恒等式，把 AD+BC 换成 (A+B)(C+D) − AC − BD。这样只要算 <b>3 次</b>乘法：</p>
+
+<div class="formula">
+T(n) = 3T(n/2) + O(n) → <b>O(n<sup>log₂3</sup>) ≈ O(n<sup>1.585</sup>)</b>
+</div>
+
+<div class="box tip">
+  <span class="bt">这件事的意义</span>
+  从 n² 降到 n^1.585，看着不多，但 n 很大时差好几个数量级。<br>
+  <b>分治的威力常常来自“减少子问题的个数”</b>，而不是简单的拆开。
+</div>
+
+<h3>11.2 贪心法（Greedy）</h3>
+
+<div class="box tip">
+  <span class="bt">核心思想</span>
+  <b>每一步都选“当前看起来最好”的那个，选了就不后悔、不回头。</b><br>
+  特点是<b>局部最优 → 期望全局最优</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  找零钱：要凑 66 块，你肯定先拿最大面额的 50，再拿 10，再拿 5，再拿 1。<br>
+  <b>每次都拿“不超过剩余金额的最大面额”</b>——这就是贪心。<br>
+  对人民币（1、5、10、20、50、100）这个策略是对的；但如果面额是 1、3、4，凑 6 块，贪心会拿 4+1+1（3 枚），而最优是 3+3（2 枚）。<b>贪心就错了。</b>
+</div>
+
+<div class="box exam">
+  <span class="bt">贪心能用的两个前提（必考）</span>
+  <b>① 贪心选择性质</b>：每一步的局部最优选择，能导致全局最优。<br>
+  <b>② 最优子结构</b>：一个问题的最优解包含其子问题的最优解。<br>
+  <span style="color:#b42318">注意：<b>满足最优子结构不代表能用贪心</b>（动态规划也满足）。贪心还额外要求“贪心选择性质”。</span>
+</div>
+
+<h4>经典例子 ①：活动安排问题</h4>
+
+<p>有一堆活动，每个有开始时间和结束时间，同一时间只能参加一个，问最多能参加几个。</p>
+
+<div class="box exam">
+  <span class="bt">贪心策略：按“结束时间最早”排序，能参加就参加</span>
+  为什么不是“开始最早”或“持续时间最短”？<br>
+  <b>因为结束越早，剩下的时间越多</b>，给后面的活动留的余地越大。<br>
+  这个策略可以严格证明是最优的。
+</div>
+
+<pre><code><span class="cm">// 按结束时间升序排好之后</span>
+<span class="ty">int</span> count = <span class="st">1</span>;
+<span class="ty">int</span> lastEnd = a[<span class="st">0</span>].end;
+<span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt; n; i++){
+    <span class="k">if</span>(a[i].start &gt;= lastEnd){    <span class="cm">// 和上一个不冲突</span>
+        count++;
+        lastEnd = a[i].end;
+    }
+}</code></pre>
+
+<h4>经典例子 ②：分数背包</h4>
+
+<p>背包容量有限，物品可以切开带走（比如装沙子、装油），求最大价值。</p>
+
+<p><b>贪心策略：按“单位重量价值”从高到低装，装不下就切一块。</b>这个是对的。</p>
+
+<div class="box warn">
+  <span class="bt">重要区分</span>
+  <b>分数背包 → 贪心可解</b>（能切）。<br>
+  <b>0-1 背包 → 贪心不行</b>（不能切，只能整件拿或不拿），必须用<b>动态规划</b>。<br>
+  这是考试最爱的对比题。
+</div>
+
+<h4>其他贪心算法（都学过）</h4>
+
+<ul>
+  <li><b>哈夫曼编码</b>：每次合并最小的两个 → 全局 WPL 最小。</li>
+  <li><b>Prim / Kruskal</b>：最小生成树，每次选最小的边。</li>
+  <li><b>Dijkstra</b>：每次选当前距离最小的点。</li>
+</ul>
+
+<h3 id="ch11-dp">11.3 动态规划（DP）</h3>
+
+<div class="box tip">
+  <span class="bt">核心思想</span>
+  <b>把大问题拆成子问题，但记住每个子问题的答案，避免重复计算。</b><br>
+  两句话概括：<b>① 状态转移方程；② 用表格存中间结果。</b>
+</div>
+
+<div class="box analogy">
+  <span class="bt">分治 vs 动态规划（一句话分清）</span>
+  <b>分治</b>：把问题拆开，子问题<b>互不相干</b>，各算各的，最后合并。<br>
+  <b>动态规划</b>：把问题拆开，子问题<b>大量重复</b>，所以算一次就存起来，下次直接用。<br>
+  例子：算斐波那契 f(5) 要 f(4) 和 f(3)，算 f(4) 又要 f(3)——<b>f(3) 被算了两次</b>。分治会重复算，DP 会存起来。
+</div>
+
+<h4>入门：斐波那契数列</h4>
+
+<pre><code><span class="cm">// 递归版：O(2ⁿ)，慢到没法用</span>
+<span class="ty">int</span> fib(<span class="ty">int</span> n){
+    <span class="k">if</span>(n &lt;= <span class="st">1</span>) <span class="k">return</span> n;
+    <span class="k">return</span> fib(n-<span class="st">1</span>) + fib(n-<span class="st">2</span>);
+}
+
+<span class="cm">// 动态规划版：O(n)</span>
+<span class="ty">int</span> fib(<span class="ty">int</span> n){
+    <span class="k">if</span>(n &lt;= <span class="st">1</span>) <span class="k">return</span> n;
+    <span class="ty">int</span> a = <span class="st">0</span>, b = <span class="st">1</span>;
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">2</span>; i &lt;= n; i++){
+        <span class="ty">int</span> c = a + b;    <span class="cm">// 状态转移：f(i) = f(i-1) + f(i-2)</span>
+        a = b; b = c;
+    }
+    <span class="k">return</span> b;
+}</code></pre>
+
+<h4>动态规划的四个步骤（做题模板）</h4>
+
+<div class="box exam">
+  <span class="bt">四步走，照着填就行</span>
+  <b>① 定义状态</b>：dp[i] 或 dp[i][j] 表示什么？（最关键的一步）<br>
+  <b>② 写状态转移方程</b>：dp[i] 怎么从更小的状态推出来？<br>
+  <b>③ 确定初始值（边界）</b>：dp[0]、dp[1] 等于多少？<br>
+  <b>④ 确定计算顺序</b>：从小到大还是从大到小？保证用到的值已经算好了。
+</div>
+
+<h4>经典例子 ①：0-1 背包</h4>
+
+<p>n 件物品，每件有重量 w[i] 和价值 v[i]，背包容量 C，每件<b>要么拿要么不拿</b>，求最大价值。</p>
+
+<p><b>状态定义：</b>dp[i][j] = 只考虑前 i 件物品、容量为 j 时的最大价值。</p>
+
+<p><b>状态转移（核心，就这一句）：</b></p>
+
+<div class="formula">
+dp[i][j] = max( dp[i-1][j], &nbsp; dp[i-1][j-w[i]] + v[i] )<br>
+<span style="font-size:14px;color:#6b7280">（不拿第 i 件 &nbsp;&nbsp;vs&nbsp;&nbsp; 拿第 i 件，容量减 w[i]、价值加 v[i]）</span>
+</div>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt;= n; i++)
+    <span class="k">for</span>(<span class="ty">int</span> j = <span class="st">0</span>; j &lt;= C; j++){
+        dp[i][j] = dp[i-<span class="st">1</span>][j];                     <span class="cm">// 不拿</span>
+        <span class="k">if</span>(j &gt;= w[i])                              <span class="cm">// 装得下才考虑拿</span>
+            dp[i][j] = max(dp[i][j], dp[i-<span class="st">1</span>][j-w[i]] + v[i]);
+    }
+<span class="cm">// 答案：dp[n][C]</span></code></pre>
+
+<div class="box analogy">
+  <span class="bt">怎么理解这个方程</span>
+  你现在站在“前 i 件物品、容量 j”这个位置上，只有两个选择：<br>
+  <b>不拿第 i 件</b> → 那问题就退回“前 i-1 件、容量还是 j”。<br>
+  <b>拿第 i 件</b> → 容量少了 w[i]，价值多了 v[i]，问题变成“前 i-1 件、容量 j-w[i]”。<br>
+  两条路取大的。<b>DP 的本质就是：把“所有选择的组合”变成“每一步二选一”</b>，从指数级降到多项式级。
+</div>
+
+<p>复杂度：时间 <b>O(nC)</b>，空间 O(nC)（可以优化成一维数组 O(C)）。</p>
+
+<h4>经典例子 ②：最长公共子序列（LCS）</h4>
+
+<p>两个字符串，求它们最长的公共子序列（可以不连续）。</p>
+
+<p><b>状态：</b>dp[i][j] = A 的前 i 个字符 和 B 的前 j 个字符 的 LCS 长度。</p>
+
+<div class="formula">
+若 A[i] == B[j]：dp[i][j] = dp[i-1][j-1] + 1<br>
+否则：dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+</div>
+
+<div class="box tip">
+  <span class="bt">为什么这个方程对</span>
+  如果两个末字符相同，那它俩一定能配成一对，答案就是“去掉这俩之后”的答案 +1。<br>
+  如果不同，那至少有一个末字符用不上——要么放弃 A 的末尾，要么放弃 B 的末尾，取好的那个。
+</div>
+
+<h4>动态规划的三个性质（考点）</h4>
+
+<table>
+  <tr><th style="width:180px">性质</th><th>意思</th></tr>
+  <tr><td><b>最优子结构</b></td><td>最优解包含子问题的最优解</td></tr>
+  <tr><td><b>重叠子问题</b></td><td>子问题会被重复计算很多次（这才值得“存起来”）</td></tr>
+  <tr><td><b>无后效性</b></td><td>一旦状态确定，后面的决策不受“怎么走到这个状态”的影响</td></tr>
+</table>
+
+<div class="box warn">
+  <span class="bt">三种方法的分界（最容易被问）</span>
+  <b>分治</b>：子问题<b>独立不重叠</b>。<br>
+  <b>动态规划</b>：子问题<b>重叠</b>，且满足最优子结构 + 无后效性。<br>
+  <b>贪心</b>：每一步只看眼前，<b>不回头、不存表</b>，且能证明局部最优 = 全局最优。<br>
+  一句话：<b>分治是“拆开各算”，DP 是“算过就存”，贪心是“只看眼前”。</b>
+</div>
+
+<h3>11.4 搜索算法</h3>
+
+<h4>① 回溯法（深度优先搜索 + 剪枝）</h4>
+
+<div class="box tip">
+  <span class="bt">核心思想</span>
+  <b>一条路走到底，走不通就退回来，换一条再试。</b><br>
+  本质就是 DFS，但加了“<b>发现这条路不可能成功就立刻回头</b>”这个动作，叫<b>剪枝</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  走迷宫：一路走下去，遇到死胡同就退回上一个路口，换一个方向。<br>
+  <b>你已经知道前面是墙了，就不用走到底再退</b>——这就是剪枝，能省大量时间。
+</div>
+
+<p><b>经典例子：N 皇后问题</b>（在 n×n 棋盘上放 n 个皇后，任意两个不能同行、同列、同斜线）</p>
+
+<pre><code><span class="k">void</span> solve(<span class="ty">int</span> row){                 <span class="cm">// 正在决定第 row 行放哪一列</span>
+    <span class="k">if</span>(row == n){                    <span class="cm">// n 行都放好了</span>
+        count++;                     <span class="cm">// 找到一个解</span>
+        <span class="k">return</span>;
+    }
+    <span class="k">for</span>(<span class="ty">int</span> col = <span class="st">0</span>; col &lt; n; col++){
+        <span class="k">if</span>(check(row, col)){         <span class="cm">// 剪枝：这个位置合法吗？</span>
+            place(row, col);
+            solve(row + <span class="st">1</span>);           <span class="cm">// 递归下一行</span>
+            remove(row, col);        <span class="cm">// 回溯：撤销，试下一个位置</span>
+        }
+    }
+}</code></pre>
+
+<p>复杂度：最坏 O(n!)（每种排列都试），但剪枝之后实际快得多。</p>
+
+<div class="box exam">
+  <span class="bt">回溯法的三个要素</span>
+  ① <b>解空间</b>：所有可能的解组成的树；<br>
+  ② <b>约束函数</b>：判断“当前选择是否合法”（用于剪枝）；<br>
+  ③ <b>限界函数</b>：判断“继续下去还有没有希望”（用于剪枝）。<br>
+  <b>回溯 = DFS + 剪枝 + 撤销操作。</b>
+</div>
+
+<h4>② 分支限界法（BFS + 剪枝）</h4>
+
+<table>
+  <tr><th style="width:150px">对比项</th><th>回溯法</th><th>分支限界法</th></tr>
+  <tr><td>搜索方式</td><td>深度优先（DFS）</td><td>广度优先 / 优先队列（BFS）</td></tr>
+  <tr><td>目标</td><td>找出<b>所有解</b>（或一个解）</td><td>找<b>最优解</b></td></tr>
+  <tr><td>数据结构</td><td>栈（递归）</td><td>队列 / 堆</td></tr>
+  <tr><td>剪枝依据</td><td>可行性约束</td><td>用“上界/下界”估计，超过当前最优就砍掉</td></tr>
+</table>
+
+<div class="box analogy">
+  <span class="bt">怎么选</span>
+  <b>问“有多少种走法” → 回溯</b>（要遍历所有可能）。<br>
+  <b>问“最短/最省/最优是多少” → 分支限界</b>（可以提前砍掉没希望的分支）。
+</div>
+
+<h4>③ 四大算法思想总对比（终极大表）</h4>
+
+<table>
+  <tr><th style="width:130px">方法</th><th style="width:200px">一句话</th><th>典型题</th><th style="width:120px">效率</th></tr>
+  <tr><td><b>分治</b></td><td>拆成独立子问题，分别解决再合并</td><td>归并排序、二分查找、大整数乘法</td><td>O(nlogn) 级</td></tr>
+  <tr><td><b>贪心</b></td><td>每步选眼前最好，不回头</td><td>活动安排、哈夫曼、最小生成树</td><td>通常最快</td></tr>
+  <tr><td><b>动态规划</b></td><td>拆成重叠子问题，存表避免重算</td><td>背包、LCS、Floyd</td><td>O(n²)、O(nC)</td></tr>
+  <tr><td><b>回溯</b></td><td>DFS 试错，不行就退</td><td>N 皇后、迷宫、数独</td><td>指数级，靠剪枝救</td></tr>
+</table>
+
+<div class="check">
+  <div class="ch">第 11 章自测</div>
+  <ol>
+    <li>分治法的三个步骤是什么？用它的前提是什么？</li>
+    <li>贪心法一定能得到最优解吗？举一个贪心失败的例子。</li>
+    <li>动态规划和分治最大的区别是什么？</li>
+    <li>0-1 背包为什么不能用贪心？</li>
+    <li>回溯法和分支限界法的搜索方式有什么不同？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 分、治、合；前提是子问题可分解、解可合并、子问题相互独立。<br>
+    2. 不一定。面额 1、3、4 凑 6，贪心得 4+1+1（3 枚），最优是 3+3（2 枚）。<br>
+    3. 分治的子问题互不重叠；DP 的子问题大量重叠，所以要把结果存起来。<br>
+    4. 因为物品不能切分，按单位价值贪心可能选了一个“占地方但价值不算最高”的组合，得不到最优。<br>
+    5. 回溯用深度优先（栈），找所有解；分支限界用广度优先或优先队列，找最优解。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="appendix">附录 A · 全书复杂度总表</h2>
+
+<p>这张表建议抄下来。考试前 10 分钟就看它。</p>
+
+<h3>A.1 各数据结构的基本操作复杂度</h3>
+
+<table>
+  <tr><th style="width:150px">结构</th><th style="width:110px">查找</th><th style="width:110px">插入</th><th style="width:110px">删除</th><th>说明</th></tr>
+  <tr><td><b>顺序表</b></td><td>O(1) 按位<br>O(n) 按值</td><td>O(n)</td><td>O(n)</td><td>随机存取，但一动就要挪</td></tr>
+  <tr><td><b>单链表</b></td><td>O(n)</td><td>O(1)*</td><td>O(1)*</td><td>*已定位时；按位序找还是 O(n)</td></tr>
+  <tr><td><b>双向链表</b></td><td>O(n)</td><td>O(1)*</td><td><b>O(1)</b>*</td><td>能直接拿到前驱</td></tr>
+  <tr><td><b>顺序栈</b></td><td>—</td><td>O(1)</td><td>O(1)</td><td>只在栈顶动</td></tr>
+  <tr><td><b>链栈</b></td><td>—</td><td>O(1)</td><td>O(1)</td><td>头插/删头</td></tr>
+  <tr><td><b>循环队列</b></td><td>—</td><td>O(1)</td><td>O(1)</td><td>取余绕圈</td></tr>
+  <tr><td><b>二叉排序树</b></td><td>O(log n)~O(n)</td><td>O(log n)~O(n)</td><td>O(log n)~O(n)</td><td>取决于树高，会退化</td></tr>
+  <tr><td><b>AVL 树</b></td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>严格平衡</td></tr>
+  <tr><td><b>红黑树</b></td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>近似平衡，插删更快</td></tr>
+  <tr><td><b>B / B+ 树</b></td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>树矮，硬盘 IO 少</td></tr>
+  <tr><td><b>堆</b></td><td>O(1) 取顶<br>O(n) 查任意</td><td>O(log n)</td><td>O(log n)</td><td>只关心最值</td></tr>
+  <tr><td><b>哈希表</b></td><td><b>O(1)</b> 平均</td><td>O(1) 平均</td><td>O(1) 平均</td><td>最坏 O(n)（全冲突）</td></tr>
+</table>
+
+<h3>A.2 各算法复杂度与稳定性</h3>
+
+<table>
+  <tr><th style="width:130px">算法</th><th style="width:100px">最好</th><th style="width:100px">平均</th><th style="width:100px">最坏</th><th style="width:90px">空间</th><th style="width:80px">稳定</th></tr>
+  <tr><td>直接插入排序</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td style="color:#0f7b52">✔</td></tr>
+  <tr><td>折半插入排序</td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td style="color:#0f7b52">✔</td></tr>
+  <tr><td>希尔排序</td><td>—</td><td>~O(n^1.3)</td><td>O(n²)</td><td>O(1)</td><td style="color:#b42318">✘</td></tr>
+  <tr><td>冒泡排序</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td style="color:#0f7b52">✔</td></tr>
+  <tr><td>快速排序</td><td>O(nlogn)</td><td>O(nlogn)</td><td>O(n²)</td><td>O(logn)</td><td style="color:#b42318">✘</td></tr>
+  <tr><td>简单选择排序</td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td style="color:#b42318">✘</td></tr>
+  <tr><td>堆排序</td><td>O(nlogn)</td><td>O(nlogn)</td><td>O(nlogn)</td><td>O(1)</td><td style="color:#b42318">✘</td></tr>
+  <tr><td>归并排序</td><td>O(nlogn)</td><td>O(nlogn)</td><td>O(nlogn)</td><td>O(n)</td><td style="color:#0f7b52">✔</td></tr>
+  <tr><td>基数排序</td><td>O(d(n+r))</td><td>同左</td><td>同左</td><td>O(n+r)</td><td style="color:#0f7b52">✔</td></tr>
+</table>
+
+<h3>A.3 各查找方法的 ASL</h3>
+
+<table>
+  <tr><th style="width:150px">查找方法</th><th style="width:180px">ASL成功</th><th>前提</th></tr>
+  <tr><td>顺序查找</td><td>(n+1)/2</td><td>无</td></tr>
+  <tr><td>折半查找</td><td>≈ log₂(n+1) − 1</td><td>有序 + 顺序存储</td></tr>
+  <tr><td>分块查找</td><td>≈ √n</td><td>块间有序，最佳块长 √n</td></tr>
+  <tr><td>哈希表</td><td>≈ 1 + α/2（链地址法）</td><td>只取决于装填因子 α</td></tr>
+</table>
+
+<h3>A.4 图算法复杂度</h3>
+
+<table>
+  <tr><th style="width:150px">算法</th><th style="width:170px">复杂度</th><th>适用</th></tr>
+  <tr><td>DFS / BFS（邻接表）</td><td>O(n+e)</td><td>稀疏图</td></tr>
+  <tr><td>DFS / BFS（邻接矩阵）</td><td>O(n²)</td><td>稠密图</td></tr>
+  <tr><td>Prim</td><td>O(n²)</td><td>稠密图的最小生成树</td></tr>
+  <tr><td>Kruskal</td><td>O(e log e)</td><td>稀疏图的最小生成树</td></tr>
+  <tr><td>Dijkstra</td><td>O(n²)</td><td>单源最短路，无负权</td></tr>
+  <tr><td>Floyd</td><td>O(n³)</td><td>多源最短路，可有负权</td></tr>
+  <tr><td>拓扑排序</td><td>O(n+e)</td><td>有向无环图</td></tr>
+  <tr><td>关键路径</td><td>O(n+e)</td><td>AOE 网</td></tr>
+</table>
+
+<div class="hr"></div>
+
+<h2 id="appendix-b">附录 B · 30 条必背结论</h2>
+
+<p>这些是“一句话就能拿分”的东西，考前一晚过一遍。</p>
+
+<ol>
+  <li><b>逻辑结构与存储结构无关</b>；存储结构是逻辑结构的映像。</li>
+  <li>算法五特性：<b>有穷性、确定性、可行性、输入、输出</b>；输入 0 个或多个，输出至少 1 个。</li>
+  <li>大 O 三步：<b>去常数 → 留最高阶 → 去系数</b>。</li>
+  <li>复杂度排序：<b>O(1) &lt; O(logn) &lt; O(n) &lt; O(nlogn) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ) &lt; O(n!)</b>。</li>
+  <li><b>递归深度 = 空间复杂度</b>。</li>
+  <li>顺序表：<b>查 O(1)，插删 O(n)</b>；链表反过来。</li>
+  <li>顺序表插入必须<b>从后往前</b>挪；删除必须<b>从前往后</b>补。</li>
+  <li><b>头插法建表 = 逆序</b>；尾插法建表要记得收尾置 NULL。</li>
+  <li>链表插入口诀：<b>先接线，后剪线</b>。</li>
+  <li>双向链表删结点是 <b>O(1)</b>，因为能直接拿到前驱。</li>
+  <li>循环队列：<b>队空 front==rear；队满 (rear+1)%M==front；长度 (rear-front+M)%M</b>。</li>
+  <li>循环队列<b>牺牲一个单元</b>来区分空和满。</li>
+  <li>栈：<b>后进先出</b>；队列：<b>先进先出</b>。DFS 用栈，BFS 用队列。</li>
+  <li>二叉树性质：第 i 层最多 <b>2^(i-1)</b>；深度 k 最多 <b>2^k−1</b>；<b>n₀ = n₂+1</b>。</li>
+  <li>完全二叉树深度 = <b>⌊log₂n⌋+1</b>；左孩子 2i，右孩子 2i+1，父 ⌊i/2⌋。</li>
+  <li>n 个结点的二叉链表有 <b>n+1</b> 个空指针。</li>
+  <li>遍历：<b>先序 NLR、中序 LNR、后序 LRN</b>；<b>先序+中序</b>或<b>后序+中序</b>能唯一确定树，<b>先序+后序不能</b>。</li>
+  <li>BST 的<b>中序遍历是递增序列</b>。</li>
+  <li>哈夫曼树<b>没有度为 1 的结点</b>；n 个叶子共 <b>2n−1</b> 个结点。</li>
+  <li>AVL：<b>BF ∈ {−1,0,1}</b>；LL→右旋，RR→左旋，LR→先左后右，RL→先右后左。</li>
+  <li>堆是<b>完全二叉树</b>，只保证父子关系，兄弟无序。</li>
+  <li>建堆是 <b>O(n)</b>，插删是 O(log n)。</li>
+  <li>B 树插入靠<b>分裂</b>（往上冒），删除靠<b>借和合并</b>（往下塌）。</li>
+  <li>B+ 树<b>叶子有链表</b>，所以范围查询快；<b>非叶结点不存数据</b>，所以树矮。</li>
+  <li>无向图<b>度数和 = 2×边数</b>；n 个顶点连通图至少 <b>n−1</b> 条边。</li>
+  <li><b>邻接矩阵表示唯一，邻接表不唯一</b>。</li>
+  <li>最小生成树 <b>n−1 条边</b>，可能不唯一，但权值和唯一。</li>
+  <li><b>Dijkstra 不能有负权</b>；<b>Floyd 的 k 在最外层</b>。</li>
+  <li>拓扑排序排不完 → <b>有环</b>；关键路径 = <b>最长路径</b> = 最短工期。</li>
+  <li>稳定排序：<b>插冒归基</b>；不稳定：<b>希快选堆</b>。</li>
+</ol>
+
+<div class="hr"></div>
+
+<h2 id="appendix-c">附录 C · 20 个高频易错点</h2>
+
+<p>这些都是“明明会，但一写就错”的地方。做错的题，十有八九中在这儿。</p>
+
+<table>
+  <tr><th style="width:50px">#</th><th style="width:250px">易错点</th><th>正确做法</th></tr>
+  <tr><td>1</td><td>顺序表 <code>data[i] = e</code></td><td>应该是 <code>data[i-1] = e</code>（位序 vs 下标差 1）</td></tr>
+  <tr><td>2</td><td>顺序表插入从前往后挪</td><td>必须<b>从后往前</b>，否则元素被覆盖</td></tr>
+  <tr><td>3</td><td>链表插入先写 <code>p-&gt;next = s</code></td><td>必须<b>先</b> <code>s-&gt;next = p-&gt;next</code>，否则断链</td></tr>
+  <tr><td>4</td><td>链表删除忘了 <code>delete q</code></td><td>不释放 → 内存泄漏</td></tr>
+  <tr><td>5</td><td>入栈写成 <code>S.data[S.top++] = x</code></td><td>应该是 <b><code>++S.top</code></b>（先加后用）</td></tr>
+  <tr><td>6</td><td>出栈写成 <code>x = S.data[--S.top]</code></td><td>应该是 <b><code>S.top--</code></b>（先用后减）</td></tr>
+  <tr><td>7</td><td>循环队满判断写成 <code>rear == front</code></td><td>那是<b>队空</b>；队满是 <code>(rear+1)%M == front</code></td></tr>
+  <tr><td>8</td><td>BFS 在出队时才标记 visited</td><td>必须<b>入队时就标记</b>，否则重复入队</td></tr>
+  <tr><td>9</td><td>折半查找写成 <code>low &lt; high</code></td><td>应该 <code>low &lt;= high</code>，否则最后一个查不到</td></tr>
+  <tr><td>10</td><td><code>high = mid</code> / <code>low = mid</code></td><td>必须 <code>mid-1</code> / <code>mid+1</code>，否则死循环</td></tr>
+  <tr><td>11</td><td>认为“折半插入是 O(nlogn)”</td><td>只减少比较，<b>移动没减少</b>，仍是 O(n²)</td></tr>
+  <tr><td>12</td><td>认为快排最坏是“乱序”</td><td>最坏是<b>已有序/逆序</b>，退化成 O(n²)</td></tr>
+  <tr><td>13</td><td>快排不稳定却说稳定</td><td>快排、堆排、选择、希尔<b>都不稳定</b></td></tr>
+  <tr><td>14</td><td>堆删除时和“任意孩子”交换</td><td>必须和<b>较大的那个孩子</b>交换</td></tr>
+  <tr><td>15</td><td>说“堆是有序的”</td><td>堆只是<b>局部有序</b>（父子之间），兄弟无序</td></tr>
+  <tr><td>16</td><td>认为“先序+后序能确定二叉树”</td><td><b>不能</b>，分不清左右子树</td></tr>
+  <tr><td>17</td><td>AVL 的 LL 型做左旋</td><td>LL 型做<b>右旋</b>（往反方向掰）</td></tr>
+  <tr><td>18</td><td>Floyd 把 i 放最外层</td><td>必须 <b>k 在最外层</b></td></tr>
+  <tr><td>19</td><td>Dijkstra 用于负权图</td><td><b>不能用</b>，改用 Bellman-Ford</td></tr>
+  <tr><td>20</td><td>哈希表 ASL 说“跟表长有关”</td><td>只跟<b>装填因子 α</b> 有关</td></tr>
+</table>
+
+<div class="hr"></div>
+
+<h2 id="appendix-d">附录 D · 期末冲刺：三天怎么过</h2>
+
+<div class="box tip">
+  <span class="bt">先说结论</span>
+  这门课<b>不需要天赋，需要熟练度</b>。所有大题都是“照着套路推一遍”，推够 20 道就条件反射了。<br>
+  所以冲刺阶段的重点<b>不是再看书，而是动手推</b>。
+</div>
+
+<h3>第一天：把“算”的部分吃透（拿稳 40 分）</h3>
+
+<table>
+  <tr><th style="width:110px">时段</th><th>干什么</th><th style="width:150px">对应章节</th></tr>
+  <tr><td>上午</td><td>复杂度计算：把第 1 章的 6 类循环全手算一遍</td><td>1.5、1.6</td></tr>
+  <tr><td>下午</td><td>手画：链表插入删除图、循环队列入队出队图</td><td>2.3、3.5</td></tr>
+  <tr><td>晚上</td><td>二叉树：画 5 棵树，每棵写出 4 种遍历序列</td><td>5.3</td></tr>
+</table>
+
+<h3>第二天：四大手算大题（拿稳 30 分）</h3>
+
+<table>
+  <tr><th style="width:110px">时段</th><th>干什么</th><th style="width:150px">对应章节</th></tr>
+  <tr><td>上午</td><td>哈夫曼树构造 3 道 + AVL 四种旋转各画 2 遍</td><td>5.4、5.6</td></tr>
+  <tr><td>下午</td><td>Prim / Kruskal / Dijkstra / Floyd 各手推 2 道</td><td>8.1、8.2</td></tr>
+  <tr><td>晚上</td><td>拓扑排序 + 关键路径各 2 道（关键路径画 ve/vl 表）</td><td>8.3、8.4</td></tr>
+</table>
+
+<h3>第三天：排序 + 查找 + 背结论（拿稳 30 分）</h3>
+
+<table>
+  <tr><th style="width:110px">时段</th><th>干什么</th><th style="width:150px">对应章节</th></tr>
+  <tr><td>上午</td><td>快排一趟划分手推 3 道、堆排序建堆 3 道、希尔排序 3 道</td><td>10.2～10.4</td></tr>
+  <tr><td>下午</td><td>折半查找判定树 2 道、哈希表线性探测 2 道</td><td>9.3、9.5</td></tr>
+  <tr><td>晚上</td><td>背附录 A 的复杂度表 + 附录 B 的 30 条结论</td><td>附录</td></tr>
+</table>
+
+<div class="box warn">
+  <span class="bt">三个“千万别”</span>
+  1. <b>别看视频不动笔。</b>看懂 ≠ 会写，大题只认笔头。<br>
+  2. <b>别背代码全文。</b>考试让你写的是<b>思路和关键步骤</b>，写对指针顺序比背完整函数重要。<br>
+  3. <b>别跳过第 1 章。</b>复杂度的分最好拿，也是最容易因为“觉得简单”而丢的。
+</div>
+
+<div class="hr"></div>
+
+<h2 id="appendix-e">附录 E · 术语中英对照</h2>
+
+<p>考试有时会给英文缩写，认识就行，不用背拼写。</p>
+
+<table>
+  <tr><th style="width:150px">中文</th><th style="width:180px">英文 / 缩写</th><th>一句话</th></tr>
+  <tr><td>抽象数据类型</td><td>ADT (Abstract Data Type)</td><td>只定义“能干什么”，不管“怎么干”</td></tr>
+  <tr><td>时间复杂度</td><td>Time Complexity</td><td>步数随 n 增长的量级</td></tr>
+  <tr><td>空间复杂度</td><td>Space Complexity</td><td>额外占用空间的量级</td></tr>
+  <tr><td>后进先出</td><td>LIFO</td><td>栈的特性</td></tr>
+  <tr><td>先进先出</td><td>FIFO</td><td>队列的特性</td></tr>
+  <tr><td>二叉排序树</td><td>BST (Binary Search Tree)</td><td>左小右大</td></tr>
+  <tr><td>平衡二叉树</td><td>AVL Tree</td><td>高度差不超过 1</td></tr>
+  <tr><td>平衡因子</td><td>BF (Balance Factor)</td><td>左高 − 右高</td></tr>
+  <tr><td>最小生成树</td><td>MST (Minimum Spanning Tree)</td><td>连所有点花最少钱</td></tr>
+  <tr><td>深度优先搜索</td><td>DFS</td><td>一条道走到黑</td></tr>
+  <tr><td>广度优先搜索</td><td>BFS</td><td>一圈圈往外扩</td></tr>
+  <tr><td>有向无环图</td><td>DAG</td><td>能做拓扑排序</td></tr>
+  <tr><td>平均查找长度</td><td>ASL</td><td>平均比几次才找到</td></tr>
+  <tr><td>最长公共子序列</td><td>LCS</td><td>动态规划经典题</td></tr>
+  <tr><td>动态规划</td><td>DP (Dynamic Programming)</td><td>算过就存，不重复算</td></tr>
+  <tr><td>并查集</td><td>Union-Find / DSU</td><td>查是否同组、合并两组</td></tr>
+</table>
+
+<div class="hr"></div>
+
+<h2 id="appendix-f">最后说两句</h2>
+
+<p>这门课有个很奇怪的特点：<b>学的时候觉得抽象得要命，考完一学期回头看，全是“就那么回事”。</b></p>
+
+<p>原因很简单——它讲的全是“别人已经想好的办法”。你不需要发明，只需要<b>看懂 + 记住 + 会推</b>。这三件事里，最难的是“看懂”，最花时间的是“会推”，最容易的是“记住”。</p>
+
+<div class="box tip">
+  <span class="bt">给你一个自检清单，学完对着打勾</span>
+  ☐ 能不看书画出单链表插入的两步指针<br>
+  ☐ 能说出循环队列的三个公式<br>
+  ☐ 能对任意一棵树写出四种遍历序列<br>
+  ☐ 能徒手构造哈夫曼树并算 WPL<br>
+  ☐ 能说出 AVL 四种失衡对应的旋转方向<br>
+  ☐ 能手推 Dijkstra 的 dist 表格<br>
+  ☐ 能说出八个排序的复杂度和稳定性<br>
+  ☐ 能手算哈希表的 ASL<br>
+  ☐ 能说清贪心、分治、动态规划的区别
+</div>
+
+<p>全打上勾，这门课就过关了。<b>没打上的，回去翻对应那一节——不用从头看，就看那一节。</b></p>
+
+<p style="color:#6b7280;font-size:14px;margin-top:40px">
+本讲义依据周建涛等主编《数据结构与算法（C++微课版）》（清华大学出版社）的知识体系编写，按 11 章顺序组织，覆盖三大结构（线性、树、图）、查找排序与四类经典算法。<br>
+各版教材章节编号或小节划分可能略有出入，按内容标题对照即可；代码为讲解用示例，风格贴近 C++，考试以老师课堂要求为准。
+</p>
+
+</div>
+</main>
+<button id="top">↑</button>
+<script>
+const items=[...document.querySelectorAll('.nav-item')];
+const secs=[...document.querySelectorAll('h2[id]')];
+function onScroll(){
+  const st=window.scrollY||document.documentElement.scrollTop;
+  const h=document.documentElement.scrollHeight-window.innerHeight;
+  document.getElementById('progress').style.width=(h>0?st/h*100:0)+'%';
+  let cur=secs[0];
+  for(const s of secs){ if(s.getBoundingClientRect().top<=120) cur=s; }
+  items.forEach(a=>a.classList.toggle('active', a.getAttribute('href')==='#'+(cur&&cur.id)));
+  document.getElementById('top').style.display= st>600?'block':'none';
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+window.addEventListener('load',onScroll);
+document.getElementById('top').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+document.getElementById('search').addEventListener('input',e=>{
+  const q=e.target.value.trim();
+  items.forEach(a=>{a.style.display=(!q||a.textContent.includes(q))?'':'none'});
+});
+document.getElementById('menu').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
+document.querySelectorAll('.nav-item').forEach(a=>a.onclick=()=>{
+  if(window.innerWidth<=1100) document.getElementById('sidebar').classList.remove('open');
+});
+</script>
+</body>
+</html>

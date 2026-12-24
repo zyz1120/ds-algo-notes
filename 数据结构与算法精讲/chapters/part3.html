@@ -1,0 +1,970 @@
+<h2 id="ch4">第 4 章 扩展线性表——数组与广义表</h2>
+
+<p>前两章的线性表，元素都是“一个一个的”。这一章要处理两种“元素本身还是结构”的情况：<b>数组是“多维的排队”，广义表是“表里套表”</b>。</p>
+
+<h3>4.1 数组</h3>
+
+<h4>数组和线性表什么关系</h4>
+
+<div class="box tip">
+  <span class="bt">一句话</span>
+  <b>一维数组就是线性表；二维数组可以看成“每个元素又是一个线性表”的线性表。</b><br>
+  所以数组是线性表的推广（扩展），不是新东西。
+</div>
+
+<p>数组的特点：一旦定义了维度，<b>元素个数就固定了</b>，一般不做插入删除（因为一动就全乱），所以数组的操作主要就两种：<b>存</b>和<b>取</b>。</p>
+
+<h4>存储方式：行优先 vs 列优先</h4>
+
+<p>内存是一条“直线”，二维数组得“拉直”才能塞进去。拉直有两种顺序：</p>
+
+<div class="card-grid">
+  <div class="mini"><b>行优先（Row-major）</b><span>一行一行地放完。<br>C/C++、Java、Python 都用这个。<br>a[0][0], a[0][1], …, a[0][n-1], a[1][0], …</span></div>
+  <div class="mini"><b>列优先（Column-major）</b><span>一列一列地放完。<br>Fortran、MATLAB 用这个。<br>a[0][0], a[1][0], …, a[m-1][0], a[0][1], …</span></div>
+</div>
+
+<div class="box exam">
+  <span class="bt">这是必考计算题</span>
+  <b>行优先公式</b>（数组 m 行 n 列，下标从 0 开始，每个元素占 L 个字节）：<br>
+  <div class="formula" style="margin:8px 0">LOC(i, j) = LOC(0, 0) + (i × n + j) × L</div>
+  <b>列优先公式：</b><br>
+  <div class="formula" style="margin:8px 0">LOC(i, j) = LOC(0, 0) + (j × m + i) × L</div>
+  如果下标从 1 开始，就把 i 换成 (i-1)，j 换成 (j-1)。
+</div>
+
+<p><b>做一道：</b>二维数组 A[10][20]（下标从 0 开始），每个元素占 4 字节，A[0][0] 的地址是 1000。求 A[5][8] 的地址（行优先）。</p>
+
+<p>解：(5 × 20 + 8) × 4 = 108 × 4 = 432，所以地址 = 1000 + 432 = <b>1432</b>。</p>
+
+<div class="box warn">
+  <span class="bt">做题小窍门</span>
+  别急着套公式，先问自己三个问题：<br>
+  ① 行优先还是列优先？② 下标从 0 还是从 1 开始？③ 每行有多少个元素（是 n 不是 m，这里最容易错）？<br>
+  把这三个确认了，公式闭着眼都对。
+</div>
+
+<h4>矩阵的压缩存储</h4>
+
+<p>矩阵里有很多“用不上的值”（比如对称矩阵有一半是重复的，稀疏矩阵一大堆 0）。<b>压缩存储 = 只存有用的，用公式算出“第 i 行第 j 列的值存在哪”。</b></p>
+
+<h4>① 对称矩阵</h4>
+
+<p>特点：a[i][j] = a[j][i]。所以<b>只存下三角（含对角线）就够了</b>，能省掉近一半空间。</p>
+
+<p>n×n 的对称矩阵，下三角有几个元素？1+2+…+n = <b>n(n+1)/2</b> 个。</p>
+
+<p>一维数组 sa 的下标 k（从 0 开始）：</p>
+
+<div class="formula">
+当 i ≥ j（在下三角）：k = i(i+1)/2 + j<br>
+当 i &lt; j（在上三角）：k = j(j+1)/2 + i &nbsp;&nbsp;← 利用对称性换成 j,i
+</div>
+
+<p><b>验证：</b>a[3][2]（下标从 0 开始，i=3, j=2），k = 3×4/2 + 2 = 6+2 = 8。也就是说它存在 sa[8]。</p>
+
+<h4>② 三角矩阵</h4>
+
+<p>下三角矩阵：上三角全是同一个常数 c。存法同上，<b>最后多开一格存那个常数 c</b>。</p>
+<p>上三角矩阵：下三角全是常数 c。存法：</p>
+
+<div class="formula">
+当 i ≤ j（上三角）：k = i(2n-i+1)/2 + (j-i)
+</div>
+
+<h4>③ 对角矩阵（带状矩阵）</h4>
+
+<p>只有主对角线附近几条“带”上有非零值。以三对角矩阵（主对角线 + 上下各一条）为例：</p>
+
+<div class="formula">
+k = 2i + j &nbsp;&nbsp;（i、j 从 0 开始，且 |i - j| ≤ 1）
+</div>
+
+<h4>④ 稀疏矩阵</h4>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>非零元素极少（一般少于 5%），且分布没有规律</b>的矩阵。<br>
+  注意“没有规律”这个条件：如果非零元素都挤在对角线上，那叫“带状矩阵”，不叫稀疏矩阵。
+</div>
+
+<p><b>存法一：三元组表</b>——只存 (行号, 列号, 值)。</p>
+
+<pre><code><span class="cm">// 稀疏矩阵</span>
+0  0  3  0
+0  5  0  0
+0  0  0  7
+
+<span class="cm">// 三元组表（顺序存）</span>
+(0, 2, 3)
+(1, 1, 5)
+(2, 3, 7)
+<span class="cm">// 外加三个信息：总行数 3、总列数 4、非零个数 3</span></code></pre>
+
+<div class="box warn">
+  <span class="bt">三元组表的最大毛病</span>
+  <b>失去了随机存取的特性。</b>想找 a[2][3]？只能从头到尾翻一遍，看有没有 (2,3)。<br>
+  而且做矩阵加法/乘法时，得先按行（或列）排好序才好处理。
+</div>
+
+<p><b>存法二：十字链表</b>——每个非零元素是一个结点，同时挂在“行链”和“列链”上，像十字路口：</p>
+
+<pre><code><span class="k">struct</span> OLNode{
+    <span class="ty">int</span> i, j;             <span class="cm">// 行号、列号</span>
+    <span class="ty">int</span> value;
+    OLNode *right;       <span class="cm">// 同一行的下一个</span>
+    OLNode *down;        <span class="cm">// 同一列的下一个</span>
+};</code></pre>
+
+<p>好处：插入删除方便，不会因为加一个非零元素就整表挪动。适合“非零元素个数经常变”的场景。</p>
+
+<h3>4.2 广义表</h3>
+
+<h4>它是什么</h4>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>广义表（LS）= n 个元素的有限序列，其中每个元素<b>可以是一个原子（单个数据），也可以又是一个广义表</b>。</b><br>
+  说白了：<b>列表里可以套列表</b>，像俄罗斯套娃。
+</div>
+
+<p>例子：<code>LS = (a, (b, c), ((d), e))</code></p>
+
+<ul>
+  <li><b>a</b> 是原子（不能再拆）</li>
+  <li><b>(b, c)</b> 是子表</li>
+  <li><b>((d), e)</b> 也是子表，它里面又套了一个 (d)</li>
+</ul>
+
+<h4>两个必须分清的概念：长度 和 深度</h4>
+
+<div class="box exam">
+  <span class="bt">最常考的两个计算</span>
+  <b>长度</b>：<b>最外层</b>有几个元素（只数第一层，不管里面套了几层）。<br>
+  <b>深度</b>：括号<b>最多套了几层</b>。原子的深度算 0，空表 () 的深度算 1。
+</div>
+
+<p>拿 <code>LS = (a, (b, c), ((d), e))</code> 算：</p>
+
+<table>
+  <tr><th style="width:130px">量</th><th>怎么数</th><th style="width:90px">答案</th></tr>
+  <tr><td><b>长度</b></td><td>最外层：a、(b,c)、((d),e) — 三个</td><td>3</td></tr>
+  <tr><td><b>深度</b></td><td>看最深的括号：(d) 外面还有一层 ( ), (d) 套了 3 层括号，所以深度 3</td><td>3</td></tr>
+</table>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  <b>长度</b> = 你打开最外面那个箱子，里面有几个包裹。<br>
+  <b>深度</b> = 你得拆几层包装才能拿到最里面的东西。
+</div>
+
+<h4>表头（head）和表尾（tail）</h4>
+
+<div class="box warn">
+  <span class="bt">定义很坑，务必看清</span>
+  <b>表头 head(LS)</b> = 第一个元素（<b>可以是原子，也可以是子表</b>）。<br>
+  <b>表尾 tail(LS)</b> = <b>除了第一个之外剩下所有元素组成的表</b>——注意，<b>表尾一定是个广义表（一定带括号）</b>，哪怕只剩一个元素。
+</div>
+
+<p>对 <code>LS = (a, (b, c))</code>：</p>
+
+<div class="kv"><span class="kk">head</span><span>a（原子）</span></div>
+<div class="kv"><span class="kk">tail</span><span>((b, c))——注意外面又套了一层括号，因为“表尾必须是表”</span></div>
+
+<div class="box exam">
+  <span class="bt">经典小题</span>
+  已知 <code>LS = (a, (b, c))</code>，求 <code>head(tail(LS))</code>。<br>
+  tail(LS) = ((b,c))，head 取第一个 = <b>(b, c)</b>。<br>
+  这个题年年出，考的就是“表尾要加括号”这个细节。
+</div>
+
+<h4>广义表的存储结构</h4>
+
+<p>因为元素“有的原子、有的是表”，没法用统一的结构，所以用<b>带标志位的结点</b>：</p>
+
+<pre><code><span class="k">typedef</span> <span class="k">struct</span> GLNode{
+    <span class="ty">int</span> tag;              <span class="cm">// 0 = 原子，1 = 子表</span>
+    <span class="k">union</span>{
+        <span class="ty">int</span> atom;          <span class="cm">// tag=0 时用这个，存值</span>
+        <span class="k">struct</span>{
+            GLNode *hp;    <span class="cm">// 表头指针</span>
+            GLNode *tp;    <span class="cm">// 表尾指针</span>
+        } ptr;
+    };
+} GLNode, *GList;</code></pre>
+
+<div class="box tip">
+  <span class="bt">为什么用 union</span>
+  因为一个结点<b>要么是原子要么是子表，不可能同时是</b>。用 union 让两种情况共用一块内存，省空间。<br>
+  这个结构叫“<b>头尾链表存储</b>”，还有一种是“孩子兄弟表示法”，本质和树的孩子兄弟一样（第 5 章会讲）。
+</div>
+
+<h4>广义表的递归操作</h4>
+
+<p>因为广义表是“表里套表”，所以<b>所有操作都天然是递归的</b>：求深度、求长度、复制、遍历，全是一个套路。</p>
+
+<pre><code><span class="cm">// 求广义表的深度（递归）</span>
+<span class="ty">int</span> Depth(GList L){
+    <span class="k">if</span>(L == <span class="k">NULL</span>) <span class="k">return</span> <span class="st">1</span>;                <span class="cm">// 空表，深度 1</span>
+    <span class="k">if</span>(L-&gt;tag == <span class="st">0</span>) <span class="k">return</span> <span class="st">0</span>;              <span class="cm">// 原子，深度 0</span>
+
+    <span class="ty">int</span> max = <span class="st">0</span>;
+    <span class="k">for</span>(GList p = L; p != <span class="k">NULL</span>; p = p-&gt;ptr.tp){   <span class="cm">// 遍历同一层的每个元素</span>
+        <span class="ty">int</span> d = Depth(p-&gt;ptr.hp);
+        <span class="k">if</span>(d &gt; max) max = d;
+    }
+    <span class="k">return</span> max + <span class="st">1</span>;                          <span class="cm">// 自己这层括号算 1 层</span>
+}</code></pre>
+
+<div class="check">
+  <div class="ch">第 4 章自测</div>
+  <ol>
+    <li>行优先和列优先的公式差在哪？</li>
+    <li>n 阶对称矩阵压缩后要存多少个元素？</li>
+    <li>广义表 (a, (b, (c, d))) 的长度和深度分别是多少？</li>
+    <li>head 和 tail 哪个一定带括号？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 行优先乘的是“列数 n”，列优先乘的是“行数 m”。<br>
+    2. n(n+1)/2 个。<br>
+    3. 长度 2（a 和 (b,(c,d))），深度 3。<br>
+    4. tail 一定带括号（表尾一定是表）。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch5">第 5 章 树和二叉树</h2>
+
+<p>从这一章开始，数据结构从“一条线”变成了“一棵树”。这是全书难度上升的转折点，也是最容易出大题的地方。</p>
+
+<h3>5.1 树的定义与基本术语</h3>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>树 = n（n≥0）个结点的有限集合。</b> n=0 叫空树。n&gt;0 时：<br>
+  ① 有且仅有一个<b>根</b>结点；<br>
+  ② 其余结点可以分成若干个互不相交的子集，每个子集又是一棵树，叫根的<b>子树</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  公司的组织架构：一个总经理（根），下面几个部门经理，每个经理下面几个员工。<br>
+  你会发现：<b>每个员工只有一个直接上级</b>（除了总经理），但可以有多个下属。这就是“一对多”。<br>
+  而且部门之间不能互相隶属（子树不相交），否则就乱套了。
+</div>
+
+<h4>一堆术语，一次记清</h4>
+
+<table>
+  <tr><th style="width:130px">术语</th><th>意思</th><th style="width:230px">举例（用家谱想）</th></tr>
+  <tr><td><b>结点的度</b></td><td>这个结点有几个孩子（几棵子树）</td><td>生了 3 个孩子 → 度为 3</td></tr>
+  <tr><td><b>树的度</b></td><td>所有结点里最大的那个度</td><td>家里最能生的那个的度数</td></tr>
+  <tr><td><b>叶子（终端结点）</b></td><td>度为 0 的结点，没孩子</td><td>最年轻一代</td></tr>
+  <tr><td><b>分支结点</b></td><td>度不为 0 的结点</td><td>有后代的人</td></tr>
+  <tr><td><b>孩子 / 双亲</b></td><td>下一层是孩子，上一层是双亲（父）</td><td>父子关系</td></tr>
+  <tr><td><b>兄弟</b></td><td>同一个双亲的结点</td><td>亲兄弟姐妹</td></tr>
+  <tr><td><b>层次</b></td><td>根是第 1 层，往下递增</td><td>第几代</td></tr>
+  <tr><td><b>深度（高度）</b></td><td>树中结点的<b>最大层次</b></td><td>家族传了几代</td></tr>
+  <tr><td><b>森林</b></td><td>m 棵互不相交的树的集合</td><td>一片林子（把根砍掉就是森林）</td></tr>
+  <tr><td><b>有序树 / 无序树</b></td><td>孩子的左右次序是否有意义</td><td>老大老二有区别 → 有序树</td></tr>
+</table>
+
+<div class="box warn">
+  <span class="bt">两个容易混的</span>
+  <b>深度</b>和<b>高度</b>：本书都指“最大层数”，从 1 开始数。<br>
+  <b>度</b>和<b>层次</b>：完全没关系，一个是“有几个孩子”，一个是“在第几代”。
+</div>
+
+<h3>5.2 二叉树的定义、性质和存储</h3>
+
+<h4>定义</h4>
+
+<div class="box tip">
+  <span class="bt">二叉树</span>
+  <b>每个结点最多有 2 棵子树，且子树有左右之分（不能颠倒）。</b>
+</div>
+
+<div class="box exam">
+  <span class="bt">二叉树 ≠ 度为 2 的树（考点）</span>
+  区别有两条：<br>
+  ① <b>二叉树的度可以小于 2</b>（可以有只有一个孩子的，甚至可以没有孩子），而“度为2的树”要求每个结点恰好 2 个孩子；<br>
+  ② <b>二叉树必须分左右</b>，只有一个孩子时，是左孩子还是右孩子，是两棵不同的树。而普通树不分左右。
+</div>
+
+<h4>五个性质（必背，考试直接套）</h4>
+
+<div class="box exam">
+  <span class="bt">性质 1</span>
+  二叉树第 i 层上最多有 <b>2<sup>i-1</sup></b> 个结点（i ≥ 1）。<br>
+  <span style="color:#6b7280">推导：第1层1个，每往下一层翻倍 → 1, 2, 4, 8…</span>
+</div>
+
+<div class="box exam">
+  <span class="bt">性质 2</span>
+  深度为 k 的二叉树，最多有 <b>2<sup>k</sup> - 1</b> 个结点（k ≥ 1）。<br>
+  <span style="color:#6b7280">推导：1+2+4+…+2<sup>k-1</sup> = 2<sup>k</sup>-1（等比数列求和）</span>
+</div>
+
+<div class="box exam">
+  <span class="bt">性质 3（最重要）</span>
+  对任何一棵二叉树，若叶子数为 n₀，度为 2 的结点数为 n₂，则 <b>n₀ = n₂ + 1</b>。<br>
+  <span style="color:#6b7280">证明：结点总数 n = n₀+n₁+n₂；边数 = n-1 = n₁+2n₂（每个度为1的带1条边，度为2的带2条）；两式相减得 n₀ = n₂+1。</span>
+</div>
+
+<div class="box exam">
+  <span class="bt">性质 4</span>
+  具有 n 个结点的<b>完全二叉树</b>，深度为 <b>⌊log₂n⌋ + 1</b>（⌊ ⌋ 表示向下取整）。
+</div>
+
+<div class="box exam">
+  <span class="bt">性质 5（做题神器）</span>
+  完全二叉树按层序从 1 开始编号，对编号为 i 的结点：<br>
+  • 双亲是 <b>⌊i/2⌋</b>（i&gt;1）<br>
+  • 左孩子是 <b>2i</b>（若 2i ≤ n）<br>
+  • 右孩子是 <b>2i+1</b>（若 2i+1 ≤ n）<br>
+  • 若 i &gt; ⌊n/2⌋，则 i 是叶子
+</div>
+
+<div class="box analogy">
+  <span class="bt">性质 5 怎么理解</span>
+  想象一栋楼，每层住满，按顺序编号 1、2、3……<br>
+  1 号住 2、3 号；2 号住 4、5 号；3 号住 6、7 号。<br>
+  规律：<b>第 i 户的孩子是 2i 和 2i+1，父母是 i/2（取整）</b>。<br>
+  这个规律让“完全二叉树”可以直接用数组存，不用指针（堆排序就靠这个）。
+</div>
+
+<h4>两种特殊的二叉树</h4>
+
+<table>
+  <tr><th style="width:150px">类型</th><th>要求</th><th>特点</th></tr>
+  <tr><td><b>满二叉树</b></td><td>每一层都排满，没有空缺</td><td>n 个结点，深度 = log₂(n+1)，叶子全在最底层</td></tr>
+  <tr><td><b>完全二叉树</b></td><td>只有<b>最下面一层</b>可以不满，且空缺<b>只在右边</b></td><td>可以用数组连续存；深度最小</td></tr>
+</table>
+
+<div class="box warn">
+  <span class="bt">满二叉树一定是完全二叉树，反之不成立</span>
+  完全二叉树允许最后一层缺几个（缺在最右边），满二叉树一个都不能缺。<br>
+  判断方法：<b>从上到下、从左到右编号，中间不能有“空号”。有 → 不是完全二叉树。</b>
+</div>
+
+<h4>二叉树的存储结构</h4>
+
+<p><b>① 顺序存储</b>——用数组，按完全二叉树的编号放。</p>
+
+<pre><code><span class="ty">int</span> tree[MAXSIZE];      <span class="cm">// tree[i] 存编号 i 的结点，0 表示空</span>
+<span class="cm">// i 的左孩子 tree[2i]，右孩子 tree[2i+1]</span></code></pre>
+
+<div class="box warn">
+  <span class="bt">顺序存储的致命缺陷</span>
+  只适合<b>完全二叉树</b>。如果是一棵“歪脖子树”（每个结点只有右孩子），为了保持编号关系，就得开 2ⁿ 那么大的数组，<b>空间浪费极其严重</b>。<br>
+  所以一般二叉树都用链式存储。
+</div>
+
+<p><b>② 二叉链表（最常用）</b></p>
+
+<pre><code><span class="k">typedef</span> <span class="k">struct</span> BiTNode{
+    <span class="ty">int</span> data;                    <span class="cm">// 数据</span>
+    <span class="k">struct</span> BiTNode *lchild;      <span class="cm">// 左孩子</span>
+    <span class="k">struct</span> BiTNode *rchild;      <span class="cm">// 右孩子</span>
+} BiTNode, *BiTree;</code></pre>
+
+<p>n 个结点的二叉链表，一共有 <b>2n</b> 个指针域，其中只有 <b>n-1</b> 个用来指孩子（除根外每个结点被指一次），剩下 <b>n+1</b> 个是空的。</p>
+
+<div class="box exam">
+  <span class="bt">常考填空</span>
+  “n 个结点的二叉链表中有 <b>n+1</b> 个空指针域。”<br>
+  这个 n+1 在后面“线索二叉树”里会被拿来利用（把空指针改成指向前驱/后继）。
+</div>
+
+<p>还有<b>三叉链表</b>（多一个指向双亲的指针），方便找父结点，但更占空间。</p>
+
+<h3 id="ch5-3">5.3 二叉树的遍历（全书核心）</h3>
+
+<p>遍历 = 按某种顺序，把每个结点<b>不多不少访问一次</b>。二叉树有 4 种基本遍历方式。</p>
+
+<div class="box tip">
+  <span class="bt">先记住这三个字母</span>
+  <b>N</b> = Node（根）、<b>L</b> = Left（左子树）、<b>R</b> = Right（右子树）。<br>
+  所谓“先序/中序/后序”，就是看 <b>N 排在第几个</b>：<br>
+  <b>先序 = N L R</b>（根最先）<br>
+  <b>中序 = L N R</b>（根在中间）<br>
+  <b>后序 = L R N</b>（根最后）
+</div>
+
+<h4>① 先序遍历（NLR）</h4>
+
+<pre><code><span class="k">void</span> PreOrder(BiTree T){
+    <span class="k">if</span>(T == <span class="k">NULL</span>) <span class="k">return</span>;
+    visit(T);              <span class="cm">// 先访问根</span>
+    PreOrder(T-&gt;lchild);    <span class="cm">// 再左</span>
+    PreOrder(T-&gt;rchild);    <span class="cm">// 再右</span>
+}</code></pre>
+
+<h4>② 中序遍历（LNR）</h4>
+
+<pre><code><span class="k">void</span> InOrder(BiTree T){
+    <span class="k">if</span>(T == <span class="k">NULL</span>) <span class="k">return</span>;
+    InOrder(T-&gt;lchild);    <span class="cm">// 先左</span>
+    visit(T);              <span class="cm">// 中间访问根</span>
+    InOrder(T-&gt;rchild);    <span class="cm">// 再右</span>
+}</code></pre>
+
+<h4>③ 后序遍历（LRN）</h4>
+
+<pre><code><span class="k">void</span> PostOrder(BiTree T){
+    <span class="k">if</span>(T == <span class="k">NULL</span>) <span class="k">return</span>;
+    PostOrder(T-&gt;lchild);
+    PostOrder(T-&gt;rchild);
+    visit(T);              <span class="cm">// 最后访问根</span>
+}</code></pre>
+
+<div class="box tip">
+  <span class="bt">代码长得一模一样，只有三行的顺序不同</span>
+  这就是递归的美感。<b>你只要想清楚“根什么时候访问”，代码就出来了。</b><br>
+  三种遍历的时间复杂度都是 <b>O(n)</b>（每个结点访问一次），空间复杂度 <b>O(h)</b>（h 是树高，即递归栈深度）。
+</div>
+
+<h4>手工遍历的技巧（考试必备）</h4>
+
+<div class="box analogy">
+  <span class="bt">“绕圈法”——最不容易出错的手算方法</span>
+  从根出发，沿树的<b>外轮廓逆时针画一圈</b>，每个结点会被经过 3 次（左边下去、底下、右边上来）：<br>
+  • 第一次经过就输出 → <b>先序</b><br>
+  • 第二次经过就输出 → <b>中序</b><br>
+  • 第三次经过就输出 → <b>后序</b><br>
+  这个方法对任何二叉树都灵，比死记“根左右”靠谱得多。
+</div>
+
+<p><b>举个具体的树：</b></p>
+
+<pre><code>        A
+       / \
+      B   C
+     / \   \
+    D   E   F</code></pre>
+
+<table>
+  <tr><th style="width:110px">遍历</th><th>结果</th></tr>
+  <tr><td><b>先序</b> NLR</td><td>A B D E C F</td></tr>
+  <tr><td><b>中序</b> LNR</td><td>D B E A C F</td></tr>
+  <tr><td><b>后序</b> LRN</td><td>D E B F C A</td></tr>
+  <tr><td><b>层序</b></td><td>A B C D E F</td></tr>
+</table>
+
+<h4>④ 层序遍历（用队列）</h4>
+
+<p>一层一层往下，从左到右。这里就要用到第 3 章的队列了：</p>
+
+<pre><code><span class="k">void</span> LevelOrder(BiTree T){
+    <span class="k">if</span>(T == <span class="k">NULL</span>) <span class="k">return</span>;
+    Queue Q; InitQueue(Q);
+    EnQueue(Q, T);
+    <span class="k">while</span>(!IsEmpty(Q)){
+        BiTree p;
+        DeQueue(Q, p);
+        visit(p);                    <span class="cm">// 出队就访问</span>
+        <span class="k">if</span>(p-&gt;lchild) EnQueue(Q, p-&gt;lchild);   <span class="cm">// 左孩子入队</span>
+        <span class="k">if</span>(p-&gt;rchild) EnQueue(Q, p-&gt;rchild);   <span class="cm">// 右孩子入队</span>
+    }
+}</code></pre>
+
+<div class="box tip">
+  <span class="bt">记住这个套路</span>
+  <b>“先把起点入队 → 循环：出队一个、访问它、把它的孩子们入队”</b>。<br>
+  图的广度优先搜索（第 7 章）用的是<b>一模一样</b>的代码，只是把“左右孩子”换成“所有邻接点”。
+</div>
+
+<h4>由遍历序列反推二叉树（超高频大题）</h4>
+
+<div class="box exam">
+  <span class="bt">核心口诀</span>
+  <b>先序序列的第一个 = 根；后序序列的最后一个 = 根。</b><br>
+  在中序序列里找到这个根，<b>它左边就是左子树的所有结点，右边就是右子树的所有结点</b>。<br>
+  然后对左右子树递归地做同样的事。
+</div>
+
+<p><b>例题：</b>先序 ABDEC，中序 DBEAC，求这棵树。</p>
+
+<ol>
+  <li>先序第一个是 A → <b>根是 A</b>。</li>
+  <li>中序里 A 在中间：D B E | A | C → 左边 {D,B,E} 是左子树，右边 {C} 是右子树。</li>
+  <li>左子树的先序 = B D E（先序中去掉 A 后前 3 个），中序 = D B E → 根是 B；中序里 B 左边是 D，右边是 E。</li>
+  <li>所以 B 的左孩子 D，右孩子 E。C 是 A 的右孩子。</li>
+</ol>
+
+<pre><code>      A
+     / \
+    B   C
+   / \
+  D   E</code></pre>
+
+<div class="box warn">
+  <span class="bt">重要结论（必考判断）</span>
+  <b>先序 + 中序 → 能唯一确定</b>一棵二叉树 ✔<br>
+  <b>后序 + 中序 → 能唯一确定</b> ✔<br>
+  <b>先序 + 后序 → 不能确定！</b> ✘<br>
+  原因：先序和后序都能告诉你“谁是根”，但<b>分不清左右子树各有哪些结点</b>。比如 A 只有一个孩子 B，无论 B 是左还是右，先序都是 AB，后序都是 BA，无法区分。
+</div>
+
+<h3>5.3 补充：非递归遍历（用栈实现）</h3>
+
+<p>递归写起来爽，但系统栈有限，树很深时会爆。所以要知道怎么<b>自己用栈模拟递归</b>。思路就一句：<b>把“待处理的结点”压进栈，出栈时处理。</b></p>
+
+<pre><code><span class="cm">// 中序遍历的非递归版（最常用）</span>
+<span class="k">void</span> InOrder2(BiTree T){
+    stack&lt;BiTree&gt; S;
+    BiTree p = T;
+    <span class="k">while</span>(p != <span class="k">NULL</span> || !S.empty()){
+        <span class="k">if</span>(p != <span class="k">NULL</span>){
+            S.push(p);          <span class="cm">// 一路往左走，边走边压栈</span>
+            p = p-&gt;lchild;
+        } <span class="k">else</span> {
+            p = S.top(); S.pop();   <span class="cm">// 左边走完了，弹出来访问</span>
+            visit(p);
+            p = p-&gt;rchild;          <span class="cm">// 转向右子树</span>
+        }
+    }
+}</code></pre>
+
+<div class="box tip">
+  <span class="bt">三种非递归的统一套路</span>
+  <b>先序</b>：压栈时就访问（入栈即输出）。<br>
+  <b>中序</b>：出栈时才访问（左走到底，弹出来输出）。<br>
+  <b>后序</b>：最麻烦，要判断“右子树是否已访问”，一般用一个 last 指针记录上一个访问的结点。<br>
+  <b>考试只考中序和先序的非递归，后序知道思路即可。</b>
+</div>
+
+<h3 id="ch5-thread">5.3 补充：线索二叉树</h3>
+
+<p>还记得上一节那个结论吗：<b>n 个结点的二叉链表有 n+1 个空指针</b>。空着太浪费了，能不能利用起来？</p>
+
+<div class="box tip">
+  <span class="bt">想法</span>
+  把空的左指针改成指向<b>前驱</b>，空的右指针改成指向<b>后继</b>（这里的“前驱/后继”指某种遍历序列里的前后）。<br>
+  这样不用递归、不用栈，就能<b>顺着线索一路走完</b>整棵树。这就叫<b>线索二叉树</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  普通二叉树像一条只能往下的楼梯，上去容易下来难。<br>
+  线索化就是<b>在每一级台阶旁边加一个“上一级/下一级”的标记</b>，让你不用重新爬就能前后走。
+</div>
+
+<p><b>结点结构要多两个标志位</b>，用来区分“这个指针指孩子还是指线索”：</p>
+
+<pre><code><span class="k">typedef</span> <span class="k">struct</span> ThreadNode{
+    <span class="ty">int</span> data;
+    <span class="k">struct</span> ThreadNode *lchild, *rchild;
+    <span class="ty">int</span> ltag, rtag;      <span class="cm">// 0 = 指孩子，1 = 指线索（前驱/后继）</span>
+} ThreadNode, *ThreadTree;</code></pre>
+
+<div class="box exam">
+  <span class="bt">必考判断</span>
+  <b>ltag = 0</b> 表示 lchild 指<b>左孩子</b>；<b>ltag = 1</b> 表示 lchild 指<b>前驱</b>。<br>
+  反过来 rtag = 1 表示 rchild 指<b>后继</b>。<br>
+  <b>记住“0 是亲生的（孩子），1 是线索”。</b>
+</div>
+
+<p><b>中序线索化（递归，用一个 pre 指针记住上一个访问的结点）：</b></p>
+
+<pre><code><span class="k">void</span> InThread(ThreadTree p, ThreadTree &amp;pre){
+    <span class="k">if</span>(p == <span class="k">NULL</span>) <span class="k">return</span>;
+
+    InThread(p-&gt;lchild, pre);          <span class="cm">// ① 递归左子树</span>
+
+    <span class="k">if</span>(p-&gt;lchild == <span class="k">NULL</span>){            <span class="cm">// ② 左空 → 指向前驱</span>
+        p-&gt;lchild = pre;
+        p-&gt;ltag = <span class="st">1</span>;
+    }
+    <span class="k">if</span>(pre != <span class="k">NULL</span> &amp;&amp; pre-&gt;rchild == <span class="k">NULL</span>){   <span class="cm">// ③ 前驱的右空 → 指向当前</span>
+        pre-&gt;rchild = p;
+        pre-&gt;rtag = <span class="st">1</span>;
+    }
+    pre = p;                          <span class="cm">// ④ 更新 pre</span>
+
+    InThread(p-&gt;rchild, pre);         <span class="cm">// ⑤ 递归右子树</span>
+}</code></pre>
+
+<div class="box tip">
+  <span class="bt">为什么要用引用 <code>&amp;pre</code></span>
+  因为 pre 要在递归过程中<b>一直被更新</b>，而且更新结果要保留下来给下一层用。不加 <code>&amp;</code> 的话每层都是复制的，改不动外面。
+</div>
+
+<p><b>在线索树上找“中序后继”（不用栈）：</b></p>
+
+<pre><code>ThreadNode* NextNode(ThreadNode *p){
+    <span class="k">if</span>(p-&gt;rtag == <span class="st">1</span>) <span class="k">return</span> p-&gt;rchild;   <span class="cm">// 有线索，直接跟</span>
+    <span class="k">else</span> {                               <span class="cm">// 没有线索 → 后继是右子树最左下的结点</span>
+        p = p-&gt;rchild;
+        <span class="k">while</span>(p-&gt;ltag == <span class="st">0</span>) p = p-&gt;lchild;
+        <span class="k">return</span> p;
+    }
+}</code></pre>
+
+<div class="box warn">
+  <span class="bt">线索二叉树最容易考的两个点</span>
+  ① <b>n 个结点的中序线索树，有多少条线索？</b> 答：<b>n+1 条</b>（就是原来空指针的个数）。<br>
+  ② <b>线索化不改变树的形状</b>，只是把空指针改了用途，所以<b>原来的遍历顺序不变</b>。
+</div>
+
+<h3>5.4 哈夫曼树（最优二叉树）</h3>
+
+<h4>先理解“带权路径长度”</h4>
+
+<div class="kv"><span class="kk">路径长度</span><span>从一个结点到另一个结点经过的<b>边数</b></span></div>
+<div class="kv"><span class="kk">结点的权</span><span>给结点标的一个数值（比如出现频率）</span></div>
+<div class="kv"><span class="kk">带权路径长度 WPL</span><span>每个叶子的（权 × 到根的路径长度）加起来</span></div>
+
+<div class="formula">
+WPL = Σ (wᵢ × lᵢ) &nbsp;&nbsp;（wᵢ 是第 i 个叶子的权，lᵢ 是它到根的边数）
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  你要给 4 个朋友送快递，他们住得远近不同（权 = 送几趟，路径长度 = 距离）。<br>
+  <b>让“送得最多的”住得最近</b>，总里程就最小。<br>
+  哈夫曼树干的就是这件事：<b>把权大的放上面（离根近），权小的放下面。</b>
+</div>
+
+<h4>构造方法（四步，务必会手算）</h4>
+
+<div class="box exam">
+  <span class="bt">哈夫曼算法</span>
+  ① 把每个权值看成一棵只有根的树，放进一个集合。<br>
+  ② <b>从集合里挑出两个权最小的</b>，合并成一棵新树，新根的权 = 两者之和。<br>
+  ③ 把这棵新树放回集合（删掉原来那两棵）。<br>
+  ④ 重复 ②③，直到集合里只剩一棵树。
+</div>
+
+<p><b>例题：</b>权值 {2, 3, 5, 7}，构造哈夫曼树并求 WPL。</p>
+
+<pre><code>第1步：挑 2 和 3 → 合并成 5        集合：{5(新), 5, 7}
+第2步：挑 5(新) 和 5 → 合并成 10    集合：{7, 10}
+第3步：挑 7 和 10 → 合并成 17       集合：{17}  完成
+
+        17
+       /  \
+      7   10
+          / \
+         5   5
+            / \
+           2   3
+
+WPL = 7×1 + 5×2 + 2×3 + 3×3 = 7 + 10 + 6 + 9 = 32</code></pre>
+
+<div class="box warn">
+  <span class="bt">哈夫曼树不唯一，但 WPL 一定唯一</span>
+  因为“挑两个最小的”时，如果有并列，选哪两个都行，画出来的树形状可能不同。<br>
+  但<b>最小的 WPL 值是唯一的</b>。考试问“WPL 是多少”，答案是确定的；问“树长什么样”，可能有好几种都对。
+</div>
+
+<h4>哈夫曼编码（它到底有啥用）</h4>
+
+<p>计算机存字符要用二进制。如果所有字符都用一样长的编码（定长），很浪费。频率高的字符用短码、频率低的用长码，总长度就能降下来——<b>这就是哈夫曼编码。</b></p>
+
+<p>做法：把字符的出现频率当权值，构造哈夫曼树，然后<b>左分支标 0，右分支标 1</b>，从根走到叶子的路径就是该字符的编码。</p>
+
+<div class="box tip">
+  <span class="bt">前缀编码（关键性质）</span>
+  哈夫曼编码一定是<b>前缀码</b>：<b>任何一个编码都不是另一个编码的前缀。</b><br>
+  为什么重要？因为这样解码时不会歧义。比如有 "0" 又有 "01"，那读到 0 时你就不知道是结束了还是刚开始。<br>
+  哈夫曼树里字符都在<b>叶子上</b>，所以天然满足前缀性质。
+</div>
+
+<div class="box exam">
+  <span class="bt">常考结论</span>
+  ① 哈夫曼树<b>没有度为 1 的结点</b>（每次都是两两合并，所以 n 个叶子对应 n-1 个内部结点，总共 2n-1 个结点）。<br>
+  ② n 个叶子构造的哈夫曼树，共有 <b>2n-1</b> 个结点。<br>
+  ③ 权值越大，编码越短。
+</div>
+
+<h3 id="ch5-bst">5.5 二叉排序树（BST）</h3>
+
+<div class="box tip">
+  <span class="bt">定义（三条，缺一不可）</span>
+  ① 若左子树非空，<b>左子树上所有结点</b>的值都<b>小于</b>根；<br>
+  ② 若右子树非空，<b>右子树上所有结点</b>的值都<b>大于</b>根；<br>
+  ③ 左右子树本身也各是一棵二叉排序树。<br>
+  <span style="color:#b42318"><b>注意是“所有结点”，不是“左右孩子”。</b>这是最容易写错的地方。</span>
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  一本字典：中间翻开是 M，要找 P 就往右半边翻，要找 C 就往左半边翻。<br>
+  <b>每次比较都能砍掉一半</b>——这就是二叉排序树的价值。
+</div>
+
+<p><b>一个重要性质：</b>对二叉排序树做<b>中序遍历，得到的一定是递增有序序列</b>。这条经常用来判断“这棵树是不是 BST”。</p>
+
+<h4>查找</h4>
+
+<pre><code>BiTree Search(BiTree T, <span class="ty">int</span> key){
+    <span class="k">while</span>(T != <span class="k">NULL</span> &amp;&amp; T-&gt;data != key){
+        <span class="k">if</span>(key &lt; T-&gt;data) T = T-&gt;lchild;   <span class="cm">// 小就往左</span>
+        <span class="k">else</span>              T = T-&gt;rchild;   <span class="cm">// 大就往右</span>
+    }
+    <span class="k">return</span> T;      <span class="cm">// 找到返回结点，没找到返回 NULL</span>
+}</code></pre>
+
+<p>复杂度：<b>最好 O(log n)</b>（树比较平衡），<b>最坏 O(n)</b>（树退化成一条链）。</p>
+
+<div class="box warn">
+  <span class="bt">BST 最大的坑：会退化</span>
+  如果按 1,2,3,4,5 的顺序插入，得到的是一条“只有右孩子的链”，查找就变成 O(n) 了，跟链表一样慢。<br>
+  <b>这就是为什么要学“平衡二叉树”（下一节）。</b>
+</div>
+
+<h4>插入</h4>
+
+<p>思路：从根开始比，小的往左走，大的往右走，<b>走到空位置就插在那儿</b>。</p>
+
+<pre><code><span class="k">bool</span> Insert(BiTree &amp;T, <span class="ty">int</span> key){
+    <span class="k">if</span>(T == <span class="k">NULL</span>){                 <span class="cm">// 找到空位了</span>
+        T = <span class="k">new</span> BiTNode;
+        T-&gt;data = key;
+        T-&gt;lchild = T-&gt;rchild = <span class="k">NULL</span>;
+        <span class="k">return</span> <span class="k">true</span>;
+    }
+    <span class="k">if</span>(key == T-&gt;data) <span class="k">return</span> <span class="k">false</span>;   <span class="cm">// 已存在，不插重复的</span>
+    <span class="k">if</span>(key &lt; T-&gt;data) <span class="k">return</span> Insert(T-&gt;lchild, key);
+    <span class="k">else</span>              <span class="k">return</span> Insert(T-&gt;rchild, key);
+}</code></pre>
+
+<div class="box tip">
+  <span class="bt">重要结论</span>
+  <b>插入的结点一定是叶子。</b>因为只有空位置（叶子的孩子）才能插。<br>
+  而且<b>插入顺序不同，建出来的树不同</b>，但<b>中序序列都一样</b>（都是排好序的）。
+</div>
+
+<h4>删除（三种情况，考试必考）</h4>
+
+<table>
+  <tr><th style="width:170px">情况</th><th>怎么处理</th></tr>
+  <tr><td><b>① 是叶子</b></td><td>直接删掉，把父结点的对应指针置空</td></tr>
+  <tr><td><b>② 只有一个孩子</b></td><td>用这个孩子<b>顶替</b>它的位置（让爷爷直接指向孙子）</td></tr>
+  <tr><td><b>③ 有两个孩子</b></td><td>用它的<b>直接前驱</b>（左子树里最大的）或<b>直接后继</b>（右子树里最小的）<b>替代它</b>，然后把这个前驱/后继删掉</td></tr>
+</table>
+
+<div class="box analogy">
+  <span class="bt">情况③ 怎么理解</span>
+  一个部门经理要离职，手下有两个团队。怎么办？<b>从下面提一个人上来顶替</b>，然后原来那个位置就空了，再按前两种情况处理。<br>
+  提谁？提“最接近他级别”的那个——左子树里最大的（前驱），或者右子树里最小的（后继）。这样 BST 的性质不会被破坏。
+</div>
+
+<h3 id="ch5-avl">5.6 平衡二叉树（AVL 树）</h3>
+
+<h4>为什么要它</h4>
+
+<p>上一节说了，BST 会退化成链。AVL 的思路：<b>给每个结点加一条规矩——左右两边的高度差不能超过 1</b>，一旦超了就自动“转”一下。</p>
+
+<div class="box tip">
+  <span class="bt">平衡因子 BF</span>
+  <b>BF = 左子树高度 - 右子树高度</b><br>
+  AVL 树要求<b>所有结点的 BF 只能是 -1、0、1</b>。<br>
+  如果某个结点 BF 变成 2 或 -2，就说明失衡了，要旋转。
+</div>
+
+<h4>四种旋转（背图就行，不用背代码）</h4>
+
+<p>失衡有四种情况，对应四种修法。<b>关键在于“往哪边歪，就往反方向掰回来”。</b></p>
+
+<div class="box exam">
+  <span class="bt">四种情况速记</span>
+  <b>LL 型</b>（在左孩子的左子树插入 → 整棵树往左歪）→ 做一次 <b>右旋</b><br>
+  <b>RR 型</b>（在右孩子的右子树插入 → 往右歪）→ 做一次 <b>左旋</b><br>
+  <b>LR 型</b>（在左孩子的右子树插入 → 先左歪再右拐）→ <b>先左旋后右旋</b><br>
+  <b>RL 型</b>（在右孩子的左子树插入 → 先右歪再左拐）→ <b>先右旋后左旋</b>
+</div>
+
+<pre><code>【RR 型：左旋】           【LL 型：右旋】
+    A (BF=-2)                A (BF=+2)
+     \                      /
+      B                    B
+       \                  /
+        C                C
+   ↓ 左旋 A            ↓ 右旋 A
+      B                    B
+     / \                  / \
+    A   C                C   A</code></pre>
+
+<div class="box analogy">
+  <span class="bt">旋转的本质</span>
+  把“歪掉的那个结点”降一级，让它孩子升上来当新的根。<b>中间那个“夹在中间”的子树，换到另一边去挂</b>。<br>
+  就像拔河：你往左歪了，就把左边那个人往上提、你往下挪，绳子才不会断。
+</div>
+
+<div class="box warn">
+  <span class="bt">名字容易记反</span>
+  <b>LL 型做“右旋”，RR 型做“左旋”。</b> 因为你要“往反方向掰”。<br>
+  记法：<b>名字说的是“歪的方向”，动作是“反方向”。</b>
+</div>
+
+<p>AVL 的查找、插入、删除都是 <b>O(log n)</b>，因为树高被限制在 O(log n)。</p>
+
+<h3 id="ch5-heap">5.7 堆与优先队列</h3>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>堆是一棵完全二叉树，且每个结点都 ≥（或 ≤）它的所有孩子。</b><br>
+  • <b>大根堆</b>：每个结点都 ≥ 孩子 → <b>根是最大值</b><br>
+  • <b>小根堆</b>：每个结点都 ≤ 孩子 → <b>根是最小值</b>
+</div>
+
+<div class="box warn">
+  <span class="bt">注意：堆只保证“父子之间”的大小关系</span>
+  兄弟之间没规定谁大谁小！<b>左孩子不一定比右孩子小。</b><br>
+  “堆是有序的”这种说法是<b>错的</b>，堆只是“部分有序”（局部有序）。
+</div>
+
+<p>堆的存储：因为是完全二叉树，<b>直接用数组存</b>，编号从 1 开始，利用性质 5：</p>
+
+<pre><code><span class="ty">int</span> heap[MAXSIZE];
+<span class="ty">int</span> n;          <span class="cm">// 当前元素个数</span>
+
+<span class="cm">// 结点 i 的父 = i/2，左孩子 = 2i，右孩子 = 2i+1</span></code></pre>
+
+<h4>插入（向上调整 / 上浮）</h4>
+
+<p>把新元素放到数组末尾（树的最后一个位置），然后<b>不断和父结点比，比父大就交换</b>，一直到不用换为止。</p>
+
+<pre><code><span class="k">void</span> Insert(<span class="ty">int</span> x){
+    heap[++n] = x;            <span class="cm">// 先放最后</span>
+    <span class="ty">int</span> i = n;
+    <span class="k">while</span>(i &gt; <span class="st">1</span> &amp;&amp; heap[i] &gt; heap[i/<span class="st">2</span>]){   <span class="cm">// 比父大</span>
+        swap(heap[i], heap[i/<span class="st">2</span>]);
+        i = i / <span class="st">2</span>;                        <span class="cm">// 往上走一层</span>
+    }
+}</code></pre>
+
+<p>复杂度 <b>O(log n)</b>——最多爬到根，也就是树高那么多层。</p>
+
+<h4>删除堆顶（向下调整 / 下沉）</h4>
+
+<p>思路：<b>把最后一个元素搬到堆顶</b>，然后不断<b>和较大的那个孩子比</b>，比孩子小就交换，一直到不用换。</p>
+
+<pre><code><span class="ty">int</span> DeleteMax(){
+    <span class="ty">int</span> ans = heap[<span class="st">1</span>];        <span class="cm">// 堆顶就是最大值</span>
+    heap[<span class="st">1</span>] = heap[n--];     <span class="cm">// 把最后一个搬上来，长度减 1</span>
+
+    <span class="ty">int</span> i = <span class="st">1</span>;
+    <span class="k">while</span>(<span class="k">true</span>){
+        <span class="ty">int</span> l = <span class="st">2</span>*i, r = <span class="st">2</span>*i+<span class="st">1</span>, big = i;
+        <span class="k">if</span>(l &lt;= n &amp;&amp; heap[l] &gt; heap[big]) big = l;
+        <span class="k">if</span>(r &lt;= n &amp;&amp; heap[r] &gt; heap[big]) big = r;
+        <span class="k">if</span>(big == i) <span class="k">break</span>;         <span class="cm">// 已经比孩子都大了，停</span>
+        swap(heap[i], heap[big]);
+        i = big;
+    }
+    <span class="k">return</span> ans;
+}</code></pre>
+
+<div class="box exam">
+  <span class="bt">易错点</span>
+  <b>必须和“较大的那个孩子”换</b>，不能随便挑一个。否则换完可能还是不满足大根堆。<br>
+  这是判卷时最爱扣分的地方。
+</div>
+
+<h4>建堆：为什么是 O(n) 而不是 O(n log n)</h4>
+
+<p>建堆的做法：<b>从最后一个非叶结点（n/2）开始，往前一个个做“下沉”</b>，做到根。</p>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = n/<span class="st">2</span>; i &gt;= <span class="st">1</span>; i--) SiftDown(i);</code></pre>
+
+<p>粗看是 n/2 次下沉，每次 O(log n)，应该是 O(n log n)。<b>但实际是 O(n)</b>，因为：</p>
+
+<ul>
+  <li>越往下的结点越多，但它们下沉的距离越短（叶子根本不用下沉）。</li>
+  <li>准确算下来总代价 Σ(n/2<sup>h+1</sup>)·h 收敛到 <b>O(n)</b>。</li>
+</ul>
+
+<div class="box tip">
+  <span class="bt">结论直接用</span>
+  <b>建堆 O(n)，单次插入/删除 O(log n)，取堆顶 O(1)。</b><br>
+  这个知识点在堆排序（第 10 章）里还会再用一次。
+</div>
+
+<h3>5.8 树与森林</h3>
+
+<h4>普通树怎么存</h4>
+
+<p>普通树“一个结点可能有任意多个孩子”，不好用二叉链表。三种存法：</p>
+
+<div class="card-grid">
+  <div class="mini"><b>双亲表示法</b><span>用数组，每个结点记“我爸是谁（下标）”。<br>找父 O(1)，找孩子 O(n)。</span></div>
+  <div class="mini"><b>孩子表示法</b><span>每个结点挂一个链表，串起所有孩子。<br>找孩子方便，找父难。</span></div>
+  <div class="mini"><b>孩子兄弟表示法</b><span>每个结点只留两个指针：<b>第一个孩子</b>和<b>下一个兄弟</b>。<br>最常用，因为它把树变成了二叉树。</span></div>
+</div>
+
+<h4>孩子兄弟表示法（重点）</h4>
+
+<pre><code><span class="k">struct</span> CSNode{
+    <span class="ty">int</span> data;
+    CSNode *firstchild;    <span class="cm">// 指向第一个孩子</span>
+    CSNode *nextsibling;   <span class="cm">// 指向右边的兄弟</span>
+};</code></pre>
+
+<div class="box tip">
+  <span class="bt">这个法子妙在哪</span>
+  它只有两个指针，<b>结构上和二叉链表一模一样</b>。所以：<br>
+  <b>任何一棵树 / 森林，都能唯一地转换成一棵二叉树。</b><br>
+  转换规则就一句话：<b>左指针指第一个孩子，右指针指下一个兄弟。</b>
+</div>
+
+<h4>树 → 二叉树的转换（三步）</h4>
+
+<ol>
+  <li><b>加线</b>：在所有兄弟之间连一条线。</li>
+  <li><b>抹线</b>：每个结点只保留“和第一个孩子”的连线，其余父子连线抹掉。</li>
+  <li><b>旋转</b>：把图转 45°，让它看起来像二叉树。</li>
+</ol>
+
+<div class="box warn">
+  <span class="bt">转换后的结论（考点）</span>
+  树的<b>先序遍历</b> = 对应二叉树的<b>先序遍历</b><br>
+  树的<b>后序遍历</b> = 对应二叉树的<b>中序遍历</b><br>
+  <span style="color:#b42318">注意：树没有“中序遍历”这个概念</span>（因为孩子不分左右，没有“中间”）。
+</div>
+
+<h4>森林 → 二叉树</h4>
+
+<p>规则和树差不多，只多一句：<b>把每棵树的根都当成“兄弟”</b>（因为它们处在同一层、互不隶属）。</p>
+
+<ol>
+  <li>先把<b>每棵树各自转</b>成二叉树。</li>
+  <li>再把第一棵树的根作为总根，<b>其余每棵树的根，依次挂在上一棵树的根的右孩子位置</b>（当成右兄弟串起来）。</li>
+</ol>
+
+<div class="box tip">
+  <span class="bt">一句话记住</span>
+  <b>左指针管“孩子”，右指针管“兄弟”。</b><br>
+  所以转换后的二叉树，<b>从根一路往右走，经过的就是森林里各棵树的根</b>。
+</div>
+
+<h4>森林的遍历</h4>
+
+<ul>
+  <li><b>森林的先序</b>：依次对每棵树做先序。</li>
+  <li><b>森林的后序</b>：依次对每棵树做后序。</li>
+</ul>
+
+<div class="check">
+  <div class="ch">第 5 章自测</div>
+  <ol>
+    <li>二叉树第 5 层最多几个结点？深度为 5 的二叉树最多几个结点？</li>
+    <li>一棵二叉树有 10 个叶子，度为 1 的结点有 5 个，总共有几个结点？</li>
+    <li>先序 ABDEC，中序 DBEAC，画出这棵树。</li>
+    <li>权值 {1,2,3,4} 构造哈夫曼树，WPL 是多少？</li>
+    <li>为什么 AVL 树要做旋转？LL 型做什么旋转？</li>
+    <li>大根堆 {50,30,40,10,20} 插入 60 后，堆长什么样？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 第5层最多 2⁴=16 个；深度5最多 2⁵-1=31 个。<br>
+    2. n₀=n₂+1 → n₂=9；总数 = 10+5+9 = 24 个。<br>
+    3. 根 A，左子树 B（左 D 右 E），右子树 C。<br>
+    4. 1+2=3，3+3=6，4+6=10；WPL = 4×1 + 3×2 + 1×3 + 2×3 = 4+6+3+6 = 19。<br>
+    5. 因为插入/删除可能让左右高度差超过 1（BF 变 ±2），旋转是为了恢复平衡、保证 O(log n)。LL 型做右旋。<br>
+    6. 60 放到末尾（下标 6），和父 40 比 → 换；再和父 50 比 → 换。结果根是 60，下面 30 和 50，50 的孩子是 40 和 20。</p>
+  </details>
+</div>
+
+<div class="hr"></div>

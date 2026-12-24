@@ -1,0 +1,588 @@
+<h2 id="ch8">第 8 章 图的应用——四大经典算法</h2>
+
+<p>这一章是全书<b>最容易出大题</b>的地方。四个算法，每个都考“给你一张图，手算一遍”。所以重点不是背代码，而是<b>会照着表格一步步推</b>。</p>
+
+<table>
+  <tr><th style="width:150px">算法</th><th style="width:200px">解决什么问题</th><th style="width:130px">用在哪</th></tr>
+  <tr><td><b>Prim / Kruskal</b></td><td>用最少的钱把所有点连起来（最小生成树）</td><td>修路、拉网线、布线</td></tr>
+  <tr><td><b>Dijkstra / Floyd</b></td><td>两点之间最短怎么走</td><td>导航、路由</td></tr>
+  <tr><td><b>拓扑排序</b></td><td>这些事该按什么顺序做（不能有先后矛盾）</td><td>课程安排、编译依赖</td></tr>
+  <tr><td><b>关键路径</b></td><td>整个工程最快多久能完工，哪些环节不能拖</td><td>项目管理、施工排期</td></tr>
+</table>
+
+<h3 id="ch8-mst">8.1 最小生成树</h3>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>最小生成树（MST）= 权值之和最小的生成树。</b><br>
+  三个前提：图必须<b>连通</b>（否则只能生成森林）、必须<b>带权</b>、结果一定是 <b>n-1 条边</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  要给 5 个村子拉电线，任意两个村子之间拉线的成本不同。<br>
+  目标：<b>让 5 个村子都通上电，但总花费最少。</b><br>
+  显然不能拉成环（拉环纯属浪费钱），所以最后一定是一棵“树”，n 个村子 n-1 条线。
+</div>
+
+<h4>Prim 算法（加点法）</h4>
+
+<div class="box exam">
+  <span class="bt">思路：从一个点开始“滚雪球”</span>
+  ① 随便选一个顶点，放进“已选集合”。<br>
+  ② 在<b>所有“一端已选、一端未选”的边</b>里，挑<b>权值最小</b>的那条，把新顶点拉进来。<br>
+  ③ 重复 ②，直到所有顶点都被拉进来。
+</div>
+
+<p><b>手算示范：</b>顶点 A B C D，边 A-B=1, A-C=3, B-C=2, B-D=4, C-D=5。从 A 开始。</p>
+
+<table>
+  <tr><th style="width:80px">步骤</th><th style="width:160px">已选集合</th><th>候选边（一端在内一端在外）</th><th style="width:130px">选中的边</th></tr>
+  <tr><td>1</td><td>{A}</td><td>A-B(1), A-C(3)</td><td><b>A-B (1)</b></td></tr>
+  <tr><td>2</td><td>{A,B}</td><td>A-C(3), B-C(2), B-D(4)</td><td><b>B-C (2)</b></td></tr>
+  <tr><td>3</td><td>{A,B,C}</td><td>A-C(3)✗内部, B-D(4), C-D(5)</td><td><b>B-D (4)</b></td></tr>
+  <tr><td>4</td><td>全部</td><td>—</td><td>结束</td></tr>
+</table>
+
+<p>总权值 = 1 + 2 + 4 = <b>7</b>。</p>
+
+<p>复杂度：<b>O(n²)</b>（用邻接矩阵）。因为要 n 次，每次扫一遍所有顶点找最小值。<b>适合稠密图</b>（边多的）。</p>
+
+<div class="box warn">
+  <span class="bt">Prim 只看“离已选集合最近”，不看全局</span>
+  所以它可能先选了一条看起来小的边，但整体最后仍是最优——这是可以证明的（贪心选择性质）。<br>
+  但如果你自己手算时随便乱选，就会选错。记住：<b>每次必须选“当前候选边里最小的”</b>。
+</div>
+
+<h4>Kruskal 算法（加边法）</h4>
+
+<div class="box exam">
+  <span class="bt">思路：把所有边排序，从小到大捡，不成就跳过</span>
+  ① 把<b>所有边按权值从小到大排序</b>。<br>
+  ② 依次看每条边：如果它的两个端点<b>不在同一个连通块里</b>，就选它（合并两块）；否则（会成环）跳过。<br>
+  ③ 选够 n-1 条就停。
+</div>
+
+<p><b>同一张图，用 Kruskal：</b>边排序 A-B(1), B-C(2), A-C(3), B-D(4), C-D(5)。</p>
+
+<table>
+  <tr><th style="width:80px">边</th><th style="width:90px">权</th><th>两端是否已连通</th><th style="width:110px">决定</th></tr>
+  <tr><td>A-B</td><td>1</td><td>否</td><td><b>选</b></td></tr>
+  <tr><td>B-C</td><td>2</td><td>否</td><td><b>选</b></td></tr>
+  <tr><td>A-C</td><td>3</td><td>是（A-B-C 已连通）</td><td>跳过（会成环）</td></tr>
+  <tr><td>B-D</td><td>4</td><td>否</td><td><b>选</b></td></tr>
+</table>
+
+<p>结果一样：总权值 7。</p>
+
+<div class="box tip">
+  <span class="bt">Kruskal 的关键配套</span>
+  “判断两个点是否已经在同一个连通块” → <b>用并查集</b>（第 6 章）！<br>
+  这就是并查集最经典的用途，一句话：<b>Kruskal = 排序 + 并查集</b>。
+</div>
+
+<p>复杂度：排序 O(e log e) + 并查集 O(e α(n))，总共 <b>O(e log e)</b>。<b>适合稀疏图</b>（边少的）。</p>
+
+<table>
+  <tr><th style="width:150px">对比项</th><th>Prim</th><th>Kruskal</th></tr>
+  <tr><td>思路</td><td>加点（从点长出去）</td><td>加边（挑最小的边）</td></tr>
+  <tr><td>复杂度</td><td>O(n²)</td><td>O(e log e)</td></tr>
+  <tr><td>适合</td><td><b>稠密图</b>（边多）</td><td><b>稀疏图</b>（边少）</td></tr>
+  <tr><td>依赖</td><td>邻接矩阵</td><td>边表 + 并查集</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">必考结论</span>
+  <b>最小生成树可能不唯一，但最小权值和唯一。</b><br>
+  什么情况下不唯一？<b>图里有权值相同的边</b>时，可能有多种选法。
+</div>
+
+<h3 id="ch8-sp">8.2 最短路径</h3>
+
+<p>注意区分：<b>最小生成树是“让所有点连通的最小代价”；最短路径是“从 A 到 B 最少花多少”。两者完全不是一回事。</b></p>
+
+<h4>Dijkstra 算法（单源最短路径）</h4>
+
+<div class="box tip">
+  <span class="bt">它解决什么</span>
+  <b>从某一个起点出发，到其他所有点的最短距离。</b><br>
+  要求：<b>边权不能是负数</b>（这是它的死穴）。
+</div>
+
+<div class="box exam">
+  <span class="bt">思路：贪心 + 松弛</span>
+  维护一个 dist 数组，dist[i] = 目前已知的“起点到 i”的最短距离。<br>
+  ① 起点 dist = 0，其他全设成 ∞。<br>
+  ② 从未确定的点里，挑 <b>dist 最小</b> 的那个，<b>宣布它确定了</b>（这个值不会再变小）。<br>
+  ③ <b>松弛</b>：用这个刚确定的点去更新它的邻居——如果“绕道它”更近，就更新。<br>
+  ④ 重复 ②③ 直到所有点确定。
+</div>
+
+<div class="box analogy">
+  <span class="bt">“松弛”这个词的意思</span>
+  本来你觉得去 C 要走 10 公里，后来发现“先到 B 再拐过去”只要 6 公里，于是把 10 改成 6。<br>
+  <b>把原来绷得紧的估计值放松一点——这就叫松弛（relax）。</b>这名字起得挺莫名的，理解成“更新更优值”就行。
+</div>
+
+<p><b>手算示范：</b>起点 A。边：A-B=2, A-C=5, B-C=1, B-D=6, C-D=2。</p>
+
+<table>
+  <tr><th style="width:70px">步骤</th><th style="width:130px">确定的点</th><th style="width:90px">dist[B]</th><th style="width:90px">dist[C]</th><th style="width:90px">dist[D]</th><th>说明</th></tr>
+  <tr><td>初始</td><td>{A}</td><td>2</td><td>5</td><td>∞</td><td>dist[A]=0</td></tr>
+  <tr><td>1</td><td>选 B（dist=2 最小）</td><td><b>2✓</b></td><td>min(5, 2+1)=<b>3</b></td><td>min(∞, 2+6)=<b>8</b></td><td>通过 B 松弛</td></tr>
+  <tr><td>2</td><td>选 C（dist=3 最小）</td><td>2✓</td><td><b>3✓</b></td><td>min(8, 3+2)=<b>5</b></td><td>通过 C 松弛</td></tr>
+  <tr><td>3</td><td>选 D（dist=5）</td><td>2✓</td><td>3✓</td><td><b>5✓</b></td><td>完成</td></tr>
+</table>
+
+<p>结果：A→B=2，A→C=3（走 A-B-C），A→D=5（走 A-B-C-D）。</p>
+
+<p>复杂度：<b>O(n²)</b>（邻接矩阵 + 每次扫一遍找最小值）。用优先队列（堆）优化后是 <b>O((n+e)log n)</b>。</p>
+
+<div class="box warn">
+  <span class="bt">Dijkstra 为什么不能有负权边</span>
+  因为它的核心假设是“<b>已经确定的点，距离不会再变小</b>”。<br>
+  但如果有负权边，绕一大圈反而可能更短，那这个假设就崩了。<br>
+  有负权时要用 <b>Bellman-Ford</b>（O(n·e)）或 <b>SPFA</b>。
+</div>
+
+<h4>Floyd 算法（多源最短路径）</h4>
+
+<div class="box tip">
+  <span class="bt">它解决什么</span>
+  <b>任意两点之间的最短距离</b>（一次算出全部）。<br>
+  优点：<b>能处理负权边</b>（但不能有负环）。代码只有五行。
+</div>
+
+<div class="box exam">
+  <span class="bt">核心思想：动态规划</span>
+  允许“只能经过前 k 个点中转”，问 i 到 j 最短多少。<br>
+  状态转移一句话：<b>“从 i 到 j，要么不经过 k，要么经过 k，取小的那个。”</b>
+</div>
+
+<pre><code><span class="cm">// dist[i][j] 初始为边权，无边为 INF，自己到自己为 0</span>
+<span class="k">for</span>(<span class="ty">int</span> k = <span class="st">0</span>; k &lt; n; k++)              <span class="cm">// 中转点必须放最外层！</span>
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++)
+        <span class="k">for</span>(<span class="ty">int</span> j = <span class="st">0</span>; j &lt; n; j++)
+            <span class="k">if</span>(dist[i][k] + dist[k][j] &lt; dist[i][j])
+                dist[i][j] = dist[i][k] + dist[k][j];</code></pre>
+
+<div class="box warn">
+  <span class="bt">三层循环的顺序不能换</span>
+  <b>k 必须在最外层。</b>因为 k 表示“允许用哪些点中转”，这是一层一层加上去的。<br>
+  如果写成 i 在最外层，含义就变成了“i 到 j 只允许经过 i”，逻辑完全错了。这是经典坑。
+</div>
+
+<p>复杂度：<b>O(n³)</b>，空间 O(n²)。n 小（几百以内）时很好用。</p>
+
+<table>
+  <tr><th style="width:150px">对比</th><th>Dijkstra</th><th>Floyd</th></tr>
+  <tr><td>求什么</td><td>单源 → 所有点</td><td>所有点 → 所有点</td></tr>
+  <tr><td>复杂度</td><td>O(n²)</td><td>O(n³)</td></tr>
+  <tr><td>负权</td><td><b>不支持</b></td><td>支持（不能有负环）</td></tr>
+  <tr><td>用贪心还是 DP</td><td>贪心</td><td>动态规划</td></tr>
+</table>
+
+<h3 id="ch8-topo">8.3 拓扑排序（AOV 网）</h3>
+
+<div class="box tip">
+  <span class="bt">AOV 网是什么</span>
+  <b>用顶点表示活动，用有向边表示“先后关系”</b>的有向图。<br>
+  比如：学“数据结构”之前必须先学“C语言”→ 画一条 C语言 → 数据结构 的边。
+</div>
+
+<p><b>拓扑排序 = 把 AOV 网里所有活动排成一个线性序列，保证每个活动都在它的所有前驱之后。</b></p>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  穿衣服：内裤 → 裤子 → 鞋；袜子 → 鞋。<br>
+  你不能先穿鞋再穿袜子。拓扑排序就是给你一个合法的穿衣顺序。<br>
+  而且答案往往<b>不唯一</b>（先穿袜子还是先穿裤子都行）。
+</div>
+
+<div class="box exam">
+  <span class="bt">算法：反复找“入度为 0”的点</span>
+  ① 统计所有顶点的<b>入度</b>。<br>
+  ② 把<b>入度为 0</b> 的顶点放进队列（这些是“没有前置任务、现在就能做”的）。<br>
+  ③ 出队一个，输出它，然后把它的所有出边删掉（也就是让邻居的入度 -1）。<br>
+  ④ 如果邻居的入度变成 0 了，就入队。<br>
+  ⑤ 重复 ③④，直到队列空。<br>
+  ⑥ <b>如果输出的顶点数 &lt; 总顶点数 → 图里有环，无法拓扑排序。</b>
+</div>
+
+<p><b>手算示范：</b>A→B, A→C, B→D, C→D。</p>
+
+<table>
+  <tr><th style="width:90px">初始入度</th><th style="width:170px">队列</th><th style="width:120px">输出</th><th>动作</th></tr>
+  <tr><td>A:0, B:1, C:1, D:2</td><td>[A]</td><td>—</td><td>—</td></tr>
+  <tr><td>—</td><td>[]</td><td><b>A</b></td><td>A 出队，B→0, C→0，都入队</td></tr>
+  <tr><td>—</td><td>[B, C]</td><td><b>A</b></td><td>B 出队，D 入度 2→1</td></tr>
+  <tr><td>—</td><td>[C]</td><td><b>A B</b></td><td>C 出队，D 入度 1→0，入队</td></tr>
+  <tr><td>—</td><td>[D]</td><td><b>A B C</b></td><td>D 出队</td></tr>
+</table>
+
+<p>结果：<b>A B C D</b>（也可以是 A C B D，不唯一）。</p>
+
+<p>复杂度：<b>O(n+e)</b>（每个顶点进队一次，每条边被删一次）。</p>
+
+<div class="box exam">
+  <span class="bt">两个必考结论</span>
+  ① <b>拓扑序列不唯一</b>（除非图是一条链）。<br>
+  ② <b>能用拓扑排序 ⟺ 图是有向无环图（DAG）</b>。有环就一定排不出来，这是判断“有没有环”的标准方法。
+</div>
+
+<h3 id="ch8-cp">8.4 关键路径（AOE 网）</h3>
+
+<div class="box tip">
+  <span class="bt">AOE 网是什么</span>
+  <b>用边表示活动，用顶点表示“事件”</b>（活动的开始或结束），边上的权是活动持续时间。<br>
+  和 AOV 的区别：<b>AOV 顶点是活动，AOE 边是活动。</b>
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  装修房子：水电 → 铺砖 → 刷墙 → 装门。<br>
+  但“买沙发”和“刷墙”可以同时进行。<br>
+  <b>整个工程要多久？</b>取决于<b>最长的那条链</b>——其他短的分支干完了也得等最长的那条。<br>
+  这条最长的链，就叫<b>关键路径</b>。
+</div>
+
+<h4>四个量，两组推</h4>
+
+<table>
+  <tr><th style="width:170px">量</th><th style="width:110px">含义</th><th>怎么算</th></tr>
+  <tr><td><b>ve(i)</b> 事件最早</td><td>事件 i 最早什么时候能发生</td><td><b>正推</b>：从源点开始，ve(i) = max{ ve(前驱) + 边权 }</td></tr>
+  <tr><td><b>vl(i)</b> 事件最迟</td><td>事件 i 最晚什么时候发生而不拖工期</td><td><b>逆推</b>：从汇点开始（vl=ve），vl(i) = min{ vl(后继) - 边权 }</td></tr>
+  <tr><td><b>e(a)</b> 活动最早开始</td><td>活动 a 最早能开始</td><td>= 它<b>起点事件</b>的 ve</td></tr>
+  <tr><td><b>l(a)</b> 活动最迟开始</td><td>活动 a 最晚必须开始</td><td>= 它<b>终点事件</b>的 vl − 该活动的持续时间</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">找关键活动</span>
+  <b>关键活动 = e(a) == l(a) 的活动</b>（没有一秒钟的松动余地）。<br>
+  所有关键活动连起来就是<b>关键路径</b>，它的总长度 = <b>整个工程的最短工期</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">“最早”和“最迟”的直觉</span>
+  <b>ve</b>：这件事<b>最早</b>能什么时候开始（前提都干完了）。<br>
+  <b>vl</b>：这件事<b>最晚</b>能什么时候开始（再晚就拖累整个项目）。<br>
+  两者之差，就是这个活动<b>可以偷懒的余地</b>（时间余量）。<br>
+  <b>余量为 0 的活动就是关键活动</b>——一点都不能拖。
+</div>
+
+<p><b>手算示范：</b>A→B(3), A→C(2), B→D(2), C→D(3)。</p>
+
+<ol>
+  <li><b>正推 ve</b>：ve(A)=0；ve(B)=3；ve(C)=2；ve(D)=max(3+2, 2+3)=<b>5</b>。</li>
+  <li><b>逆推 vl</b>：vl(D)=5；vl(B)=5-2=3；vl(C)=5-3=2；vl(A)=min(3-3, 2-2)=0。</li>
+  <li><b>算活动</b>：
+    <table>
+      <tr><th>活动</th><th>e = 起点 ve</th><th>l = 终点 vl − 时长</th><th>是否关键</th></tr>
+      <tr><td>A→B (3)</td><td>0</td><td>3−3=0</td><td>✔ 关键</td></tr>
+      <tr><td>A→C (2)</td><td>0</td><td>2−2=0</td><td>✔ 关键</td></tr>
+      <tr><td>B→D (2)</td><td>3</td><td>5−2=3</td><td>✔ 关键</td></tr>
+      <tr><td>C→D (3)</td><td>2</td><td>5−3=2</td><td>✔ 关键</td></tr>
+    </table>
+  </li>
+</ol>
+
+<p>这里所有活动都关键，工期 5。如果 C→D 的时长改成 1，那 C 这条就有 1 的余量，不再是关键路径了。</p>
+
+<div class="box exam">
+  <span class="bt">三个必考结论</span>
+  ① <b>关键路径 = 从源点到汇点的最长路径</b>，它的长度就是最短工期。<br>
+  ② <b>关键路径可能不止一条。</b><br>
+  ③ <b>缩短工期只能缩短关键活动</b>；但缩得太狠，关键路径会“转移”到别的链上去，那时候再缩这条就没用了。
+</div>
+
+<div class="check">
+  <div class="ch">第 8 章自测</div>
+  <ol>
+    <li>最小生成树的边数是多少？Prim 和 Kruskal 分别适合什么图？</li>
+    <li>Dijkstra 为什么不能有负权边？</li>
+    <li>Floyd 三层循环的 k 为什么必须在最外层？</li>
+    <li>拓扑排序怎么判断图里有环？</li>
+    <li>关键路径的长度代表什么？关键活动的判断条件是什么？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. n-1 条；Prim 适合稠密图，Kruskal 适合稀疏图。<br>
+    2. 它假设“已确定的点距离不会再变小”，有负权时绕远路可能更短，假设被破坏。<br>
+    3. k 表示“允许经过哪些点中转”，必须一层层加上去；放内层含义就错了。<br>
+    4. 排完后输出的顶点数少于总顶点数，说明有环。<br>
+    5. 代表完成整个工程的最短时间；活动满足 e(a) == l(a) 就是关键活动。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch9">第 9 章 查找</h2>
+
+<p>查找是全书最“套路化”的一章：几种方法，每种都有固定的 ASL 算法。会算 ASL，这章就稳了。</p>
+
+<h3>9.1 基本概念</h3>
+
+<div class="kv"><span class="kk">查找表</span><span>同一类型数据元素的集合，查找就是“在里面找一个关键字等于给定值的元素”</span></div>
+<div class="kv"><span class="kk">静态查找</span><span>只查，不改结构（顺序查找、折半查找、分块查找）</span></div>
+<div class="kv"><span class="kk">动态查找</span><span>边查边插边删（二叉排序树、AVL、B树、哈希表）</span></div>
+<div class="kv"><span class="kk">关键字</span><span>能唯一标识一个元素的那个数据项（比如学号）</span></div>
+
+<div class="box tip">
+  <span class="bt">ASL：本章唯一的核心指标</span>
+  <b>ASL（Average Search Length，平均查找长度）= 查找过程中“比较关键字”的平均次数。</b><br>
+  <div class="formula" style="margin:10px 0">
+  ASL = Σ (Pᵢ × Cᵢ) &nbsp;&nbsp;（Pᵢ = 查第 i 个元素的概率，Cᵢ = 找到它要比较的次数）
+  </div>
+  如果<b>每个元素被查概率相等</b>（考试默认这个），那 Pᵢ = 1/n，ASL = (1/n)·ΣCᵢ，<b>就是把“每个元素的比较次数”加起来除以 n</b>。
+</div>
+
+<div class="box warn">
+  <span class="bt">注意区分“成功”和“失败”</span>
+  <b>ASL成功</b>：查的元素在表里，平均比几次。<br>
+  <b>ASL失败</b>：查的元素不在表里，平均比几次才能确定“没有”。<br>
+  两者算法不同，题目问哪个要看清。
+</div>
+
+<h3>9.2 顺序查找</h3>
+
+<p>从第一个开始，一个个比。最简单，也最慢。</p>
+
+<p><b>ASL成功</b>（n 个元素等概率）：</p>
+<div class="formula">
+ASL成功 = (1/n)(1+2+…+n) = <b>(n+1)/2</b>
+</div>
+
+<p><b>ASL失败</b>：要跟 n 个都比起，所以 = <b>n</b>（如果带哨兵，是 n+1）。</p>
+
+<div class="box tip">
+  <span class="bt">优缺点</span>
+  ✅ 什么表都能用（有序无序都行，数组链表都行）；<br>
+  ❌ 慢，O(n)。<br>
+  <b>适用：表很小，或者表经常变（没法排序）的时候。</b>
+</div>
+
+<h3>9.3 折半查找（二分查找）</h3>
+
+<div class="box warn">
+  <span class="bt">前提条件（必考）</span>
+  <b>① 必须是顺序存储（数组）；② 必须已经排好序。</b><br>
+  两条缺一不可。链表不能用折半查找，因为“取中间那个”要 O(n)。
+</div>
+
+<div class="box exam">
+  <span class="bt">思路</span>
+  每次取中间的元素比：<br>
+  • 相等 → 找到了<br>
+  • 目标比中间小 → 只在<b>左半边</b>找<br>
+  • 目标比中间大 → 只在<b>右半边</b>找<br>
+  每次砍掉一半，所以是 O(log n)。
+</div>
+
+<pre><code><span class="ty">int</span> BinarySearch(<span class="ty">int</span> a[], <span class="ty">int</span> n, <span class="ty">int</span> key){
+    <span class="ty">int</span> low = <span class="st">0</span>, high = n - <span class="st">1</span>;
+    <span class="k">while</span>(low &lt;= high){              <span class="cm">// 注意是 &lt;=，不是 &lt;</span>
+        <span class="ty">int</span> mid = (low + high) / <span class="st">2</span>;
+        <span class="k">if</span>(a[mid] == key) <span class="k">return</span> mid;
+        <span class="k">else if</span>(a[mid] &gt; key) high = mid - <span class="st">1</span>;   <span class="cm">// 去左边</span>
+        <span class="k">else</span>                  low = mid + <span class="st">1</span>;   <span class="cm">// 去右边</span>
+    }
+    <span class="k">return</span> -<span class="st">1</span>;    <span class="cm">// 没找到</span>
+}</code></pre>
+
+<div class="box exam">
+  <span class="bt">两个必须记的细节</span>
+  ① 循环条件是 <b>low &lt;= high</b>（不是 &lt;），否则最后一个元素永远比不到。<br>
+  ② 是 <b>high = mid - 1</b> 和 <b>low = mid + 1</b>（不是 mid），否则会死循环。
+</div>
+
+<h4>判定树：算 ASL 的工具</h4>
+
+<p>把折半查找的比较过程画成一棵二叉树（叫<b>判定树</b>），每个结点是“某次比较的中间元素”。</p>
+
+<div class="box tip">
+  <span class="bt">判定树的性质</span>
+  ① 是一棵<b>平衡二叉树</b>（左右子树高度差不超过 1）；<br>
+  ② <b>只有最下面一层可能不满</b>，且不满的部分靠左；<br>
+  ③ <b>比较次数 = 这个结点在树里的层数</b>。
+</div>
+
+<p><b>例题：</b>对 11 个元素的有序表折半查找，求 ASL成功。</p>
+
+<p>11 个元素 → 判定树深度 h = ⌈log₂(11+1)⌉ = 4。树形是：</p>
+
+<pre><code>第1层：1 个结点（比 1 次）
+第2层：2 个结点（比 2 次）
+第3层：4 个结点（比 3 次）
+第4层：4 个结点（比 4 次）  ← 11-7=4 个，不满</code></pre>
+
+<div class="formula">
+ASL成功 = (1×1 + 2×2 + 3×4 + 4×4) / 11 = (1+4+12+16)/11 = 33/11 = <b>3</b>
+</div>
+
+<div class="box exam">
+  <span class="bt">通用公式</span>
+  当 n = 2<sup>h</sup>-1（满二叉树）时：<br>
+  <div class="formula">ASL成功 = log₂(n+1) - 1</div>
+  一般情况近似为 <b>log₂(n+1) - 1</b>，数量级就是 <b>O(log n)</b>。<br>
+  所以折半查找比顺序查找快得多：100 万个元素，顺序查找平均比 50 万次，折半只比 20 次。<b>差 2.5 万倍。</b>
+</div>
+
+<h3>9.4 分块查找（索引顺序查找）</h3>
+
+<p>折中方案：把表分成若干块，<b>块内可以无序，但块间必须有序</b>（第一块的最大值 &lt; 第二块的最小值）。</p>
+
+<p>再建一个<b>索引表</b>，记录每块的“最大关键字”和“起始位置”。</p>
+
+<div class="box exam">
+  <span class="bt">两步走</span>
+  ① 在<b>索引表</b>里找目标可能在哪块（索引表有序，可以折半）；<br>
+  ② 到那一块里<b>顺序查找</b>。
+</div>
+
+<p>ASL = 索引查找的 ASL + 块内查找的 ASL。</p>
+
+<p>如果分成 b 块，每块 s 个元素（n = b×s）：用折半查索引 + 顺序查块内：</p>
+
+<div class="formula">
+ASL ≈ log₂b + (s+1)/2 &nbsp;&nbsp;→&nbsp;&nbsp; 当 s = √n 时最小，约 <b>√n</b>
+</div>
+
+<div class="box tip">
+  <span class="bt">一句话</span>
+  <b>分块查找的性能介于顺序查找和折半查找之间</b>，好处是“插入删除比折半查找容易”（只需在块内调整）。<b>最佳块大小是 √n。</b>
+</div>
+
+<h3 id="ch9-hash">9.5 哈希表（散列表）</h3>
+
+<div class="box tip">
+  <span class="bt">核心思想</span>
+  <b>不比较，直接算地址。</b><br>
+  用哈希函数 H(key) 把关键字直接算成数组下标，一步跳到位置。<br>
+  理想情况查找是 <b>O(1)</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  图书馆不按书名排序，而是<b>按“书名首字母”直接分书架</b>。找《数据结构》直接去 S 架。<br>
+  不用从头一个个看——<b>算一下就知道在哪</b>。这就是哈希。
+</div>
+
+<h4>哈希函数怎么设计</h4>
+
+<p><b>最常用：除留余数法</b></p>
+
+<div class="formula">
+H(key) = key % p
+</div>
+
+<p>p 一般取<b>小于等于表长 m 的最大质数</b>。为什么用质数？因为质数能减少“关键字有规律时扎堆”的情况。</p>
+
+<p>其他方法（了解）：直接定址法、数字分析法、平方取中法、折叠法。</p>
+
+<h4>冲突：绕不开的问题</h4>
+
+<div class="box warn">
+  <span class="bt">什么是冲突</span>
+  两个不同的 key 算出了同一个地址（H(key1) == H(key2)）。<br>
+  因为“关键字可能有无穷多个，地址只有 m 个”，<b>冲突必然存在，只能减少，不能消灭。</b>
+</div>
+
+<p><b>处理冲突的方法一：开放定址法</b></p>
+
+<p>算出冲突了，就按某个规则往后找空位：</p>
+
+<table>
+  <tr><th style="width:170px">方法</th><th>探测公式</th><th>特点</th></tr>
+  <tr><td><b>线性探测</b></td><td>Hᵢ = (H(key) + i) % m</td><td>简单，但会产生“堆积”（连续占满一片，后面越来越慢）</td></tr>
+  <tr><td><b>二次探测</b></td><td>Hᵢ = (H(key) ± i²) % m</td><td>减少堆积，但可能找不到空位</td></tr>
+  <tr><td><b>再散列</b></td><td>换个哈希函数再算</td><td>要准备多个函数</td></tr>
+</table>
+
+<p><b>处理冲突的方法二：链地址法（拉链法）</b></p>
+
+<p>每个地址挂一个链表，冲突的全挂在同一条链上。查找时先算地址，再在链上找。</p>
+
+<div class="box tip">
+  <span class="bt">链地址法 vs 开放定址法</span>
+  <b>链地址法</b>：不会堆积，删除方便，装填因子可以大于 1；<br>
+  <b>开放定址法</b>：不用额外指针，但删除麻烦（要留“删除标记”），装填因子必须 &lt; 1。
+</div>
+
+<h4>装填因子 α：哈希表的核心参数</h4>
+
+<div class="formula">
+α = 表中已存元素个数 n / 哈希表长度 m
+</div>
+
+<div class="box exam">
+  <span class="bt">必考结论</span>
+  <b>ASL 只取决于装填因子 α，与表长 m 无关。</b><br>
+  这是哈希表一个非常漂亮的性质：<b>α 越大 → 冲突越多 → ASL 越大</b>。<br>
+  α 一般控制在 <b>0.7～0.8</b> 以下，性能才好。
+</div>
+
+<p><b>线性探测的近似公式</b>（考的概率低，但记着有用）：</p>
+
+<div class="formula">
+ASL成功 ≈ ½(1 + 1/(1-α)) &nbsp;&nbsp;&nbsp; ASL失败 ≈ ½(1 + 1/(1-α)²)
+</div>
+
+<p><b>链地址法：</b>ASL成功 ≈ 1 + α/2。</p>
+
+<h4>手算例题（这种题必考）</h4>
+
+<p>关键字 {19, 14, 23, 1, 68, 20, 84, 27, 55, 11}，表长 13，H(key) = key % 13，用<b>线性探测</b>。</p>
+
+<table>
+  <tr><th style="width:80px">key</th><th style="width:90px">H(key)</th><th>探测过程</th><th style="width:100px">最终位置</th><th style="width:100px">比较次数</th></tr>
+  <tr><td>19</td><td>6</td><td>6 空</td><td>6</td><td>1</td></tr>
+  <tr><td>14</td><td>1</td><td>1 空</td><td>1</td><td>1</td></tr>
+  <tr><td>23</td><td>10</td><td>10 空</td><td>10</td><td>1</td></tr>
+  <tr><td>1</td><td>1</td><td>1 被占 → 2 空</td><td>2</td><td>2</td></tr>
+  <tr><td>68</td><td>3</td><td>3 空</td><td>3</td><td>1</td></tr>
+  <tr><td>20</td><td>7</td><td>7 空</td><td>7</td><td>1</td></tr>
+  <tr><td>84</td><td>6</td><td>6,7,8（6、7 被占）→ 8 空</td><td>8</td><td>3</td></tr>
+  <tr><td>27</td><td>1</td><td>1,2,3,4（占）→ 4 空</td><td>4</td><td>4</td></tr>
+  <tr><td>55</td><td>3</td><td>3,4,5 → 5 空</td><td>5</td><td>3</td></tr>
+  <tr><td>11</td><td>11</td><td>11 空</td><td>11</td><td>1</td></tr>
+</table>
+
+<div class="formula">
+ASL成功 = (1+1+1+2+1+1+3+4+3+1)/10 = 18/10 = <b>1.8</b>
+</div>
+
+<div class="box warn">
+  <span class="bt">手算时最容易错的地方</span>
+  <b>“比较次数”包含最后成功的那一次。</b>比如 27：比了 1、2、3、4 四个位置，第 4 个才成功，算 <b>4 次</b>，不是 3 次。<br>
+  另外探测是<b>从 H(key) 开始</b>算第一次的，别从下一个开始数。
+</div>
+
+<h4>几种查找方法总对比</h4>
+
+<table>
+  <tr><th style="width:130px">方法</th><th style="width:130px">ASL成功</th><th style="width:120px">前提</th><th>适合</th></tr>
+  <tr><td>顺序查找</td><td>(n+1)/2</td><td>无</td><td>小表、无序、常变</td></tr>
+  <tr><td>折半查找</td><td>≈ log₂(n+1)-1</td><td>有序 + 顺序存储</td><td>静态表（不常改）</td></tr>
+  <tr><td>分块查找</td><td>≈ √n</td><td>块间有序</td><td>既要查又要改</td></tr>
+  <tr><td>二叉排序树</td><td>O(log n)～O(n)</td><td>—</td><td>动态表</td></tr>
+  <tr><td>哈希表</td><td>≈ 1（与 α 有关）</td><td>—</td><td>只按关键字查，不管顺序</td></tr>
+</table>
+
+<div class="check">
+  <div class="ch">第 9 章自测</div>
+  <ol>
+    <li>顺序查找的 ASL成功 是多少？</li>
+    <li>折半查找的两个前提是什么？链表能用吗？</li>
+    <li>11 个元素折半查找，ASL成功 是多少？</li>
+    <li>哈希表里 ASL 取决于什么？跟表长有没有关系？</li>
+    <li>线性探测法最大的毛病是什么？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. (n+1)/2。<br>
+    2. 必须有序、必须顺序存储（数组）；链表不能用。<br>
+    3. 3（(1×1+2×2+3×4+4×4)/11 = 33/11）。<br>
+    4. 只取决于装填因子 α，与表长 m 无关。<br>
+    5. 会产生“堆积”（连续占用一片区域），导致后面的元素查找越来越慢。</p>
+  </details>
+</div>
+
+<div class="hr"></div>

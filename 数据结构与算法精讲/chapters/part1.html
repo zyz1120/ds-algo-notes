@@ -1,0 +1,572 @@
+<h2 id="ch1">第 1 章 基础知识</h2>
+
+<p>这一章是“名词课 + 数学课”。名词部分靠记，数学部分靠练。别怕，全书最难的数学就到这儿为止了——后面所有的复杂度，都是套这一章的公式。</p>
+
+<h3>1.1 数据结构的基本概念</h3>
+
+<h4>先把四个“数据”分清楚</h4>
+
+<p>书上会连着给你四个词，长得都差不多，很多人第一遍就混了。用一层层缩小的办法记：</p>
+
+<table>
+  <tr><th style="width:130px">名词</th><th style="width:170px">大白话</th><th>书上的例子</th></tr>
+  <tr><td><b>数据</b></td><td>一切能塞进电脑的东西</td><td>数字、文字、图像、声音，全算</td></tr>
+  <tr><td><b>数据元素</b></td><td>数据里<b>一个一个的个体</b>，是整体处理的最小单位</td><td>一个学生记录、一个结点</td></tr>
+  <tr><td><b>数据项</b></td><td>元素里<b>再拆开的一小格</b>，不可再分</td><td>学生记录里的“姓名”“学号”</td></tr>
+  <tr><td><b>数据对象</b></td><td>一堆<b>同类</b>数据元素的集合</td><td>全校所有学生</td></tr>
+</table>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  <b>数据</b> = 整个班级的档案柜；<br>
+  <b>数据对象</b> = 柜子里所有学生的档案袋（都是同一类）；<br>
+  <b>数据元素</b> = 一个学生的档案袋；<br>
+  <b>数据项</b> = 档案袋里的“姓名”那一栏。<br>
+  一层套一层，越往后越碎。
+</div>
+
+<h4>那“数据结构”是什么</h4>
+
+<div class="box tip">
+  <span class="bt">定义（背这句就够）</span>
+  <b>数据结构 = 相互之间存在一种或多种特定关系的数据元素的集合。</b><br>
+  说人话：<b>一堆数据 + 它们之间的摆放关系</b>。光有一堆数不叫结构，得说清楚“谁挨着谁、谁是谁的上级”。
+</div>
+
+<p>所以讨论任何一个数据结构，都要从三个层面看（这是本章最重要的一个框架，后面每章都在用）：</p>
+
+<div class="card-grid">
+  <div class="mini"><b>① 逻辑结构</b><span>数据之间“看起来”是什么关系。跟电脑无关，画在纸上就能看。分四类：集合、线性、树、图。</span></div>
+  <div class="mini"><b>② 存储结构</b><span>这个关系“在内存里”怎么落地。分四类：顺序、链式、索引、散列。</span></div>
+  <div class="mini"><b>③ 数据的运算</b><span>能对它干啥：插入、删除、查找、排序、遍历……定义在逻辑结构上，实现在存储结构上。</span></div>
+</div>
+
+<h4>逻辑结构：只有四种，别想多</h4>
+
+<table>
+  <tr><th style="width:110px">类型</th><th style="width:150px">关系长啥样</th><th>生活例子</th><th style="width:120px">本书在哪</th></tr>
+  <tr><td><b>集合</b></td><td>谁也不挨着谁，只是“同属一堆”</td><td>抽屉里的一把钥匙</td><td>不单独讲</td></tr>
+  <tr><td><b>线性结构</b></td><td>一对一，排成一条队，有头有尾</td><td>排队打饭</td><td>第 2、3、4 章</td></tr>
+  <tr><td><b>树形结构</b></td><td>一对多，一个上面挂好几个</td><td>家谱、文件夹</td><td>第 5、6 章</td></tr>
+  <tr><td><b>图状结构</b></td><td>多对多，谁都能连谁</td><td>地铁线路图、微信好友</td><td>第 7、8 章</td></tr>
+</table>
+
+<p>记忆口诀：<b>集合没关系，线性一对一，树是一对多，图是多对多。</b></p>
+
+<h4>存储结构：四种“落地姿势”</h4>
+
+<p>逻辑结构是“图纸”，存储结构是“真盖出来的房子”。同一张图纸，可以盖成不同的房子。</p>
+
+<table>
+  <tr><th style="width:100px">方式</th><th style="width:200px">怎么存</th><th>优点 / 缺点</th></tr>
+  <tr>
+    <td><b>顺序存储</b></td>
+    <td>找一块<b>连续</b>的内存，一个挨一个放</td>
+    <td>✅ 找第 i 个一秒到位（算地址就行）<br>❌ 中间插一个，后面全得往后挪</td>
+  </tr>
+  <tr>
+    <td><b>链式存储</b></td>
+    <td>内存里<b>随便放</b>，每个元素额外存一个“下一个在哪”的地址</td>
+    <td>✅ 插入删除不动别人，改两根线就行<br>❌ 找第 i 个得从头数过去</td>
+  </tr>
+  <tr>
+    <td><b>索引存储</b></td>
+    <td>数据放一堆，另建一张“目录表”记谁在哪</td>
+    <td>✅ 查得快<br>❌ 目录本身要占空间，还得同步维护</td>
+  </tr>
+  <tr>
+    <td><b>散列存储</b></td>
+    <td>用个公式直接算出地址，不找不数</td>
+    <td>✅ 查得极快（几乎一步）<br>❌ 可能撞车（冲突），浪费空间</td>
+  </tr>
+</table>
+
+<div class="box warn">
+  <span class="bt">最容易考的一句话</span>
+  <b>逻辑结构与存储结构无关。</b>同一个线性表，既可以用数组存，也可以用链表存；存法变了，逻辑上它还是“一排”。<br>
+  反过来，<b>存储结构是逻辑结构在计算机里的映像（实现）</b>。这句几乎每年都考判断题。
+</div>
+
+<h3>1.2 抽象数据类型（ADT）</h3>
+
+<p>这个词听着吓人，其实特别朴素。</p>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  你会开车，但你不需要知道发动机里活塞怎么动。<b>你会踩油门、刹车、打方向</b>——这就够了。<br>
+  “油门/刹车/方向盘” = 对外提供的<b>操作</b>；<br>
+  “活塞怎么动” = 内部<b>实现细节</b>，藏起来。<br>
+  把“能干什么”和“怎么干”分开，这就是抽象。
+</div>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>抽象数据类型（ADT）= 一个数学模型 + 定义在该模型上的一组操作。</b><br>
+  关键点：<b>只关心“能做什么”，不关心“怎么做”</b>。
+</div>
+
+<p>书上写 ADT 有个固定格式，考试会让你照着写，记住这三段：</p>
+
+<pre><code><span class="k">ADT</span> 抽象数据类型名{
+    数据对象: &lt;数据对象的定义&gt;
+    数据关系: &lt;数据关系的定义&gt;
+    基本操作: &lt;基本操作的声明&gt;
+} <span class="k">ADT</span> 抽象数据类型名</code></pre>
+
+<p>例如线性表的 ADT（第 2 章会正式用）：</p>
+
+<pre><code><span class="k">ADT</span> List{
+    数据对象: D = {a<sub>i</sub> | a<sub>i</sub> ∈ ElemSet, i=1,2,...,n, n≥0}
+    数据关系: R = {&lt;a<sub>i-1</sub>, a<sub>i</sub>&gt; | a<sub>i-1</sub>, a<sub>i</sub> ∈ D, i=2,...,n}
+    基本操作:
+        InitList(&amp;L)       <span class="cm">// 初始化，造一个空表</span>
+        DestroyList(&amp;L)    <span class="cm">// 销毁</span>
+        ListInsert(&amp;L,i,e)  <span class="cm">// 在第 i 个位置插入 e</span>
+        ListDelete(&amp;L,i,&amp;e) <span class="cm">// 删掉第 i 个，用 e 带回来</span>
+        GetElem(L,i,&amp;e)     <span class="cm">// 取第 i 个</span>
+        ListLength(L)      <span class="cm">// 求长度</span>
+} <span class="k">ADT</span> List</code></pre>
+
+<div class="box warn">
+  <span class="bt">小细节，别丢分</span>
+  <code>&amp;L</code> 里的 <code>&amp;</code> 是 C++ 的<b>引用</b>，意思是“这个参数能被函数改掉，改的是外面那个真身”。<br>
+  带 <code>&amp;</code> 的叫<b>引用型参数</b>（会被修改），不带的叫<b>值参数</b>（复制一份，改了外面不变）。<br>
+  考试写算法题，只要函数里要改这个变量，就必须加 <code>&amp;</code>，漏了直接扣分。
+</div>
+
+<h3>1.3 问题、算法和程序</h3>
+
+<p>这三者是“想 → 说 → 做”的关系：</p>
+
+<div class="kv"><span class="kk">问题</span><span>要解决什么（输入什么，要输出什么）</span></div>
+<div class="kv"><span class="kk">算法</span><span>解决的<b>步骤和思路</b>，可以用人话、流程图、伪代码写</span></div>
+<div class="kv"><span class="kk">程序</span><span>用某种语言（这里是 C++）写出来、<b>能跑</b>的算法</span></div>
+
+<p>一句话：<b>算法是程序的灵魂，程序是算法的躯体。</b>（这句是教材原话的意思，考试爱考填空）</p>
+
+<h4>算法的五个特性（必背，年年考）</h4>
+
+<table>
+  <tr><th style="width:110px">特性</th><th style="width:200px">意思</th><th>反面例子（不满足会怎样）</th></tr>
+  <tr><td><b>有穷性</b></td><td>必须在<b>有限步</b>之内结束，而且每一步都能在合理时间内做完</td><td>死循环——不叫算法</td></tr>
+  <tr><td><b>确定性</b></td><td>每条指令含义<b>唯一</b>，不能“看情况”</td><td>“把大的放前面”——多大算大？不行</td></tr>
+  <tr><td><b>可行性</b></td><td>每一步都能<b>真的执行</b>，且有限次完成</td><td>“求 π 的精确值”——做不到</td></tr>
+  <tr><td><b>输入</b></td><td>有 <b>0 个或多个</b>输入</td><td>可以没有输入（比如直接输出 1+1）</td></tr>
+  <tr><td><b>输出</b></td><td>有 <b>1 个或多个</b>输出</td><td>没有输出的不叫算法</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">陷阱题</span>
+  “输入可以是 0 个，输出至少 1 个”——这个不对称是考点，别记成“都要有”。<br>
+  另外：<b>程序不一定满足有穷性</b>（操作系统就是个死循环的程序），<b>算法必须满足</b>。所以“算法一定是程序”错，“程序一定是算法”也错。
+</div>
+
+<h4>好算法的四条标准</h4>
+
+<ol>
+  <li><b>正确性</b>：能跑对，而且对各种合法输入都对（最难的一条，很多算法只对“大部分情况”对）。</li>
+  <li><b>可读性</b>：人看得懂。别写成一坨，三天后自己都看不懂。</li>
+  <li><b>健壮性</b>：输入非法数据时，能优雅地报错，不是直接崩。</li>
+  <li><b>高效率与低存储</b>：跑得快（时间复杂度低）、吃得少（空间复杂度低）。这俩常常打架，要取舍。</li>
+</ol>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  找对象：正确性=人品过关，可读性=能聊得来，健壮性=遇到事不崩，效率与存储=不烧钱。<br>
+  全都要，但现实里常常得妥协——算法也一样，<b>用时间换空间，或用空间换时间</b>，这是全书反复出现的取舍。
+</div>
+
+<h3>1.4 算法分析概述</h3>
+
+<p>怎么判断一个算法“快不快”？两种办法：</p>
+
+<div class="card-grid">
+  <div class="mini"><b>事后统计法</b><span>把程序真跑一遍，掐表看几秒。<br>❌ 缺点：得先写完程序；依赖电脑好坏、语言、编译器；不同规模没法比。</span></div>
+  <div class="mini"><b>事前分析法</b><span>不跑，直接<b>数一数大概要做多少步</b>。<br>✅ 本书用这个。这才是“算法分析”。</span></div>
+</div>
+
+<p>事前分析的核心思想：<b>只数“关键操作的次数”，并且只关心“数据量 n 变大时，它涨得多快”。</b></p>
+
+<p>为什么只关心“涨得多快”？因为 n 小的时候谁都快，看不出差距；n 一旦到十万、百万，差距就是“1 秒”和“3 天”的区别。</p>
+
+<h3 id="ch1-5">1.5 时间复杂度（本章命门）</h3>
+
+<h4>第一步：语句频度</h4>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>语句频度</b>：一条语句在算法里被执行了多少次，记作 f(n)。<br>
+  <b>时间复杂度</b>：把所有语句频度加起来，看它随 n 增长的趋势。
+</div>
+
+<p>看个例子，把每行执行次数标出来：</p>
+
+<pre><code><span class="ty">int</span> sum = <span class="st">0</span>;              <span class="cm">// 执行 1 次</span>
+<span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt;= n; i++)  <span class="cm">// i 判断执行 n+1 次，i++ 执行 n 次</span>
+    sum += i;               <span class="cm">// 执行 n 次</span></code></pre>
+
+<p>总次数 f(n) = 1 + (n+1) + n + n = 3n + 2。</p>
+
+<p>然后关键一步：<b>把 3n+2 砍成 n</b>。为什么要砍？看表就懂了：</p>
+
+<table>
+  <tr><th>n</th><th>3n+2</th><th>n</th><th>差多少</th></tr>
+  <tr><td>10</td><td>32</td><td>10</td><td>3.2 倍</td></tr>
+  <tr><td>1000</td><td>3002</td><td>1000</td><td>3.002 倍</td></tr>
+  <tr><td>1000000</td><td>3000002</td><td>1000000</td><td>3.000002 倍</td></tr>
+</table>
+
+<p>n 越大，那个“3”和“+2”越不重要，两者几乎一样。所以我们说：<b>3n+2 和 n 是同一个量级，记作 O(n)。</b></p>
+
+<h4>第二步：大 O 的推导（三步走，背下来）</h4>
+
+<div class="box tip">
+  <span class="bt">推导大 O 的三步法</span>
+  <b>① 用常数 1 取代运行时间中的所有加法常数。</b>（3n+2 → 3n+1 → 3n）<br>
+  <b>② 只保留最高阶项。</b>（3n²+5n+7 → 3n²）<br>
+  <b>③ 去掉最高阶项的系数。</b>（3n² → n²）<br>
+  结果：O(n²)。
+</div>
+
+<div class="box warn">
+  <span class="bt">为什么能这么粗暴地砍</span>
+  因为大 O 描述的是<b>增长趋势</b>，不是精确步数。常数系数再大，n 足够大时也会被阶数碾压。<br>
+  就像比两个人谁跑得远：一个每小时 3 公里，一个每小时 100 公里，你根本不需要精确到“他鞋带系了几秒”。
+</div>
+
+<h4>第三步：把常见情况全练一遍</h4>
+
+<p><b>① 常数阶 O(1)</b>——没有循环，或者循环次数写死了：</p>
+
+<pre><code><span class="ty">int</span> a = <span class="st">1</span>, b = <span class="st">2</span>;
+<span class="ty">int</span> c = a + b;          <span class="cm">// 不管 n 多大，就跑这几句 → O(1)</span>
+
+<span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; <span class="st">100</span>; i++) x++;   <span class="cm">// 跑 100 次，也是 O(1)（常数）</span></code></pre>
+
+<p><b>② 线性阶 O(n)</b>——一层循环，次数跟 n 成正比：</p>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++) sum += a[i];   <span class="cm">// n 次 → O(n)</span></code></pre>
+
+<p><b>③ 平方阶 O(n²)</b>——两层循环，都跟 n 有关：</p>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++)
+    <span class="k">for</span>(<span class="ty">int</span> j = <span class="st">0</span>; j &lt; n; j++)
+        sum += a[i][j];        <span class="cm">// n × n → O(n²)</span></code></pre>
+
+<p><b>④ 内层跟外层有关：还是 O(n²)</b>（这种最容易数错）：</p>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++)
+    <span class="k">for</span>(<span class="ty">int</span> j = <span class="st">0</span>; j &lt; i; j++)   <span class="cm">// 注意是 j &lt; i</span>
+        sum++;</code></pre>
+
+<p>总次数 = 0+1+2+...+(n-1) = n(n-1)/2 = <b>n²/2 - n/2</b>。去常数、留最高阶、去系数 → <b>O(n²)</b>。</p>
+
+<div class="box exam">
+  <span class="bt">别被 n(n-1)/2 骗了</span>
+  n(n-1)/2 的量级是 n²，不是 n。考试特别爱出这种“看着像 n，其实是 n²”的题。<br>
+  判断方法：<b>内层循环的次数会不会随外层变大而变多？</b>会 → 乘起来还是 n² 级。
+</div>
+
+<p><b>⑤ 对数阶 O(log n)</b>——每次砍一半/翻一倍，这种最容易被低估：</p>
+
+<pre><code><span class="ty">int</span> i = <span class="st">1</span>;
+<span class="k">while</span>(i &lt; n){
+    i = i * <span class="st">2</span>;      <span class="cm">// 1→2→4→8→...→超过 n 停</span>
+}</code></pre>
+
+<p>问：跑几次？设跑 k 次，则 2<sup>k</sup> ≥ n，所以 k = log₂n。<b>复杂度 O(log n)</b>（底数不写，因为换底只差常数）。</p>
+
+<p>再看一个：</p>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt; n; i = i * <span class="st">3</span>) ...   <span class="cm">// O(log₃n) = O(log n)</span>
+
+<span class="k">for</span>(<span class="ty">int</span> i = n; i &gt; <span class="st">1</span>; i = i / <span class="st">2</span>) ...   <span class="cm">// 也是一半一半地缩 → O(log n)</span></code></pre>
+
+<p><b>⑥ 多层嵌套 + 对数：O(n log n)</b></p>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt; n; i *= <span class="st">2</span>)       <span class="cm">// 这层 log n 次</span>
+    <span class="k">for</span>(<span class="ty">int</span> j = <span class="st">0</span>; j &lt; n; j++)       <span class="cm">// 这层 n 次</span>
+        sum++;</code></pre>
+
+<p>相乘 → <b>O(n log n)</b>。归并排序、快速排序（平均）就是这个量级，全书最重要的档次之一。</p>
+
+<h4>复杂度的“大小排名”（必须背）</h4>
+
+<div class="formula">
+O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(n³) &lt; O(2<sup>n</sup>) &lt; O(n!)
+</div>
+
+<p>用具体数字感受一下差距（n = 1000 时的大致步数）：</p>
+
+<table>
+  <tr><th style="width:130px">复杂度</th><th style="width:130px">n=1000 步数</th><th>如果一步 1 纳秒，要多久</th></tr>
+  <tr><td>O(1)</td><td>1</td><td>瞬间</td></tr>
+  <tr><td>O(log n)</td><td>约 10</td><td>瞬间</td></tr>
+  <tr><td>O(n)</td><td>1,000</td><td>0.000001 秒</td></tr>
+  <tr><td>O(n log n)</td><td>约 10,000</td><td>0.00001 秒</td></tr>
+  <tr><td>O(n²)</td><td>1,000,000</td><td>0.001 秒</td></tr>
+  <tr><td>O(n³)</td><td>10<sup>9</sup></td><td>1 秒</td></tr>
+  <tr><td>O(2<sup>n</sup>)</td><td>天文数字</td><td>宇宙毁灭都算不完</td></tr>
+</table>
+
+<div class="box analogy">
+  <span class="bt">一个比方记住这张表</span>
+  O(1) = 翻书直接翻到那一页；<br>
+  O(log n) = 每次把书对折，找那一页；<br>
+  O(n) = 一页一页翻；<br>
+  O(n log n) = 每轮翻一遍，共翻几轮（排序的典型姿势）；<br>
+  O(n²) = 每一页都要和其他所有页对比；<br>
+  O(2<sup>n</sup>) = 把所有可能的组合都试一遍。
+</div>
+
+<h4>几种“特殊情况”的复杂度怎么算</h4>
+
+<p><b>情况一：最好 / 最坏 / 平均</b></p>
+
+<p>在数组里找一个数：</p>
+
+<ul>
+  <li><b>最好情况</b>：第一个就是 → 1 次 → O(1)</li>
+  <li><b>最坏情况</b>：最后一个或不存在 → n 次 → O(n)</li>
+  <li><b>平均情况</b>：大约 n/2 次 → 还是 O(n)</li>
+</ul>
+
+<p>书上默认说的复杂度，<b>如果没有特别说明，指最坏情况</b>。考试问“该算法时间复杂度”，一般答最坏。</p>
+
+<p><b>情况二：两个数据规模</b></p>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++)
+    <span class="k">for</span>(<span class="ty">int</span> j = <span class="st">0</span>; j &lt; m; j++)
+        sum++;</code></pre>
+
+<p>不能写 O(n²)，要写 <b>O(n×m)</b>，因为 n 和 m 是两回事。</p>
+
+<p><b>情况三：只举了个例子的语句也要算进去</b></p>
+
+<pre><code><span class="k">if</span>(x &gt; <span class="st">0</span>){
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++) a[i] = <span class="st">0</span>;
+}</code></pre>
+
+<p>最坏情况（真的进了 if）→ O(n)。别答 O(1)。</p>
+
+<h3>1.6 渐近分析：O、Ω、Θ 三兄弟</h3>
+
+<p>上面说的 O 只是“上限”。严谨一点，一共有三个符号，分别管“上限、下限、上下都卡住”。</p>
+
+<h4>① 上限表示法（大 O）——最常用</h4>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  若存在正常数 c 和 n₀，使得当 n ≥ n₀ 时，<b>f(n) ≤ c·g(n)</b> 恒成立，<br>
+  则记作 <b>f(n) = O(g(n))</b>，读作“f 是 g 的大 O”。<br>
+  人话：<b>f 涨得不会比 g 快</b>（g 是 f 的天花板）。
+</div>
+
+<p>验证一个：证明 3n+2 = O(n)。取 c = 4，n₀ = 2，则 n ≥ 2 时 3n+2 ≤ 4n 恒成立。✔</p>
+
+<div class="box warn">
+  <span class="bt">注意 c 和 n₀ 只要“存在”就行</span>
+  不用找最小的 c，也不用找最小的 n₀。你随便找一组能成立的，就证明完了。这是考试写证明题的得分点：<b>“存在 c = …, n₀ = …”</b> 这句话必须写出来。
+</div>
+
+<h4>② 下限表示法（大 Ω）</h4>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  若存在正常数 c 和 n₀，使得当 n ≥ n₀ 时，<b>f(n) ≥ c·g(n)</b> 恒成立，<br>
+  则记作 <b>f(n) = Ω(g(n))</b>。<br>
+  人话：<b>f 涨得不会比 g 慢</b>（g 是 f 的地板）。
+</div>
+
+<p>例：3n+2 = Ω(n)（取 c = 3，n₀ = 1 即可）。</p>
+
+<h4>③ Θ 表示法（上下都卡住）</h4>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  若存在正常数 c₁、c₂ 和 n₀，使得当 n ≥ n₀ 时，<b>c₁·g(n) ≤ f(n) ≤ c₂·g(n)</b>，<br>
+  则记作 <b>f(n) = Θ(g(n))</b>。<br>
+  人话：<b>f 和 g 涨得一样快</b>（夹在中间，逃不掉）。
+</div>
+
+<div class="box warn">
+  <span class="bt">三者关系（一句话记住）</span>
+  <b>Θ 比 O 和 Ω 都“严格”。</b><br>
+  能用 Θ 的时候，用 Θ 更准确；只说 O 也不算错，只是信息少一点。<br>
+  例：3n+2 既是 O(n)，也是 O(n²)（因为 n² 也是它的天花板），但只有 Θ(n) 才是“刚好”。
+</div>
+
+<h4>④ 化简法则（做题直接用）</h4>
+
+<table>
+  <tr><th style="width:230px">法则</th><th>说明</th></tr>
+  <tr><td><b>常数法则</b></td><td>O(c·f(n)) = O(f(n))，系数直接扔</td></tr>
+  <tr><td><b>加法法则</b></td><td>O(f(n)) + O(g(n)) = O(max(f(n), g(n)))，两段代码拼起来，取大的</td></tr>
+  <tr><td><b>乘法法则</b></td><td>O(f(n)) × O(g(n)) = O(f(n)·g(n))，循环嵌套就是相乘</td></tr>
+  <tr><td><b>传递性</b></td><td>f=O(g) 且 g=O(h) → f=O(h)</td></tr>
+  <tr><td><b>对数无底</b></td><td>log₂n、log₁₀n、ln n 全写成 O(log n)</td></tr>
+  <tr><td><b>幂高于对数</b></td><td>n<sup>k</sup> 增长快于任意 log n</td></tr>
+  <tr><td><b>指数高于幂</b></td><td>2<sup>n</sup> 增长快于任意 n<sup>k</sup></td></tr>
+</table>
+
+<div class="box tip">
+  <span class="bt">加法法则怎么用（很实用）</span>
+  一个算法有两段：一段 O(n²)，一段 O(n)。总的是 <b>O(n²)</b>，因为 n 大了以后第一段完全盖过第二段。<br>
+  就像你月薪 3000，捡到 5 块钱——总收入还是“3000 左右”。
+</div>
+
+<h4>⑤ 递归算法怎么算复杂度（提前埋个坑）</h4>
+
+<p>递归的复杂度要看“递归了几次”×“每次干了多少”。这里先给结论，第 3 章讲递归时再细说：</p>
+
+<pre><code><span class="ty">int</span> f(<span class="ty">int</span> n){
+    <span class="k">if</span>(n &lt;= <span class="st">1</span>) <span class="k">return</span> <span class="st">1</span>;
+    <span class="k">return</span> n * f(n - <span class="st">1</span>);      <span class="cm">// 递归 n 次，每次 O(1) → 总共 O(n)</span>
+}
+
+<span class="ty">int</span> fib(<span class="ty">int</span> n){
+    <span class="k">if</span>(n &lt;= <span class="st">1</span>) <span class="k">return</span> n;
+    <span class="k">return</span> fib(n-<span class="st">1</span>) + fib(n-<span class="st">2</span>);  <span class="cm">// 一分为二 → O(2ⁿ)，慢得离谱</span>
+}</code></pre>
+
+<p>斐波那契这个 O(2<sup>n</sup>)，就是“为什么要学动态规划”的原因（第 11 章）。</p>
+
+<h3>1.7 空间复杂度</h3>
+
+<p>思路和时间为完全一样，只不过数的是“<b>额外占了多少格内存</b>”。</p>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>空间复杂度 S(n)</b> = 算法<b>额外</b>需要的存储空间随 n 增长的量级。<br>
+  注意：<b>不算输入数据本身占的空间</b>，只算“为了干活额外借的”。
+</div>
+
+<p><b>例 1：就地交换，O(1)</b></p>
+
+<pre><code><span class="k">void</span> swap(<span class="ty">int</span> &amp;a, <span class="ty">int</span> &amp;b){
+    <span class="ty">int</span> t = a; a = b; b = t;   <span class="cm">// 只借了 1 个临时变量 → O(1)</span>
+}</code></pre>
+
+<p><b>例 2：复制一个数组，O(n)</b></p>
+
+<pre><code><span class="ty">int</span>* b = <span class="k">new</span> <span class="ty">int</span>[n];      <span class="cm">// 借了 n 格 → O(n)</span>
+<span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++) b[i] = a[i];</code></pre>
+
+<p><b>例 3：递归也要占空间（很多人忘）</b></p>
+
+<p>递归每调用一次，系统就要压一个“栈帧”记住现场。递归 n 层，就占 n 层栈 → <b>空间 O(n)</b>。</p>
+
+<div class="box exam">
+  <span class="bt">易错</span>
+  “递归求阶乘，时间复杂度 O(n)，空间复杂度 O(1)” —— <b>错</b>。空间是 O(n)，因为递归栈有 n 层。<br>
+  这个点考过很多次。记住：<b>递归深度 = 空间开销</b>。
+</div>
+
+<p>还有个常说的说法：<b>“原地工作”</b>（in-place），意思就是额外空间 O(1)。冒泡排序、堆排序都是原地的；归并排序不是（要额外的 n 格）。</p>
+
+<h3>1.8 C++ 语言基础（只挑后面要用的）</h3>
+
+<p>这一节书上是带 * 的选学内容，但后面所有代码都用 C++ 写，所以挑最关键的几样过一遍。会的直接跳。</p>
+
+<h4>① 动态内存：new 和 delete</h4>
+
+<p>普通变量的大小是写死的。想在运行时才决定“要多少个”，就得用 <code>new</code>。</p>
+
+<pre><code><span class="ty">int</span>* p = <span class="k">new</span> <span class="ty">int</span>;          <span class="cm">// 借一个 int 的空间，p 指向它</span>
+*p = <span class="st">100</span>;                    <span class="cm">// 往这块空间里放 100</span>
+<span class="k">delete</span> p;                      <span class="cm">// 用完了还回去（必须还！）</span>
+
+<span class="ty">int</span>* arr = <span class="k">new</span> <span class="ty">int</span>[n];      <span class="cm">// 借 n 个 int 的连续空间（数组）</span>
+<span class="k">delete</span>[] arr;                  <span class="cm">// 数组要用 delete[] 还</span></code></pre>
+
+<div class="box warn">
+  <span class="bt">两个必须记住的坑</span>
+  1. <b>借了不还叫“内存泄漏”</b>，程序跑久了会吃掉所有内存。<br>
+  2. <b>还了还用叫“悬空指针”</b>，程序可能直接崩。<br>
+  3. <code>new</code> 配 <code>delete</code>，<code>new[]</code> 配 <code>delete[]</code>，不能混。
+</div>
+
+<h4>② 值传递 vs 引用传递（考试常考）</h4>
+
+<pre><code><span class="k">void</span> f1(<span class="ty">int</span> x){ x = <span class="st">100</span>; }        <span class="cm">// 值传递：改的是复印件，外面不变</span>
+<span class="k">void</span> f2(<span class="ty">int</span> &amp;x){ x = <span class="st">100</span>; }       <span class="cm">// 引用传递：改的是真身，外面变了</span>
+
+<span class="ty">int</span> a = <span class="st">1</span>;
+f1(a);   <span class="cm">// a 还是 1</span>
+f2(a);   <span class="cm">// a 变成 100</span></code></pre>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  值传递 = 你把文件<b>复印一份</b>给他，他随便涂改，你的原件完好。<br>
+  引用传递 = 你把<b>原件</b>给他，他一改你就变了。<br>
+  写数据结构代码时，凡是“要带回结果”或者“要修改的表”，都用引用 <code>&amp;</code>。
+</div>
+
+<h4>③ 结构体 struct：自己造一种“数据类型”</h4>
+
+<p>这是后面所有链表、树、图的基础，务必看懂：</p>
+
+<pre><code><span class="k">struct</span> Student{
+    <span class="ty">int</span> id;          <span class="cm">// 学号</span>
+    <span class="ty">char</span> name[<span class="st">20</span>];   <span class="cm">// 姓名</span>
+    <span class="ty">double</span> score;     <span class="cm">// 成绩</span>
+};                   <span class="cm">// 注意这个分号，漏了必报错</span>
+
+Student s;
+s.id = <span class="st">2025001</span>;
+s.score = <span class="st">95.5</span>;</code></pre>
+
+<p>链表的结点就是这么造的：</p>
+
+<pre><code><span class="k">struct</span> LNode{
+    <span class="ty">int</span> data;           <span class="cm">// 数据域：存东西</span>
+    LNode* next;        <span class="cm">// 指针域：存“下一个在哪”</span>
+};</code></pre>
+
+<div class="box tip">
+  <span class="bt">这个结构请现在就记住</span>
+  一个链表结点 = <b>一格数据 + 一个箭头</b>。全书第 2 章到第 8 章都在用这个形状，只是箭头指的东西变了（指下一个 / 指左右孩子 / 指邻居）。
+</div>
+
+<h4>④ 模板 template：让代码“什么类型都能用”</h4>
+
+<p>你不希望“存整数的表”和“存字符串的表”写两遍，就把它做成模板：</p>
+
+<pre><code><span class="k">template</span> &lt;<span class="k">typename</span> T&gt;      <span class="cm">// T 是个占位符，用时再填</span>
+<span class="k">struct</span> Node{
+    T data;
+    Node&lt;T&gt;* next;
+};
+
+Node&lt;<span class="ty">int</span>&gt; a;        <span class="cm">// T 换成 int</span>
+Node&lt;<span class="ty">char</span>&gt; b;       <span class="cm">// T 换成 char</span></code></pre>
+
+<p>看到 <code>template&lt;typename T&gt;</code> 别慌，就是“这个类/函数里，T 先空着，用的时候填”。后面书上的顺序表、链表类都这么写。</p>
+
+<h4>⑤ 类 class 的三个小概念</h4>
+
+<div class="kv"><span class="kk">封装</span><span>把数据和操作包在一起，外面只能通过“接口”碰它（像 ATM 只能通过按键取钱）</span></div>
+<div class="kv"><span class="kk">构造/析构</span><span>造对象时自动跑的（构造函数），销毁时自动跑的（析构函数，常用来 delete）</span></div>
+<div class="kv"><span class="kk">public/private</span><span>public 是门窗（外面能碰），private 是抽屉（只有自己能碰）</span></div>
+
+<div class="check">
+  <div class="ch">本章自测（能全答出来就算过关）</div>
+  <ol>
+    <li>数据元素和数据项，哪个更小？</li>
+    <li>逻辑结构有哪四类？存储结构有哪四类？</li>
+    <li>算法的五个特性是什么？“输入”可以有几个？</li>
+    <li>把 <code>2n³ + 5n² + 100</code> 化成大 O，写出过程。</li>
+    <li><code>for(i=1; i&lt;n; i*=2)</code> 跑多少次？复杂度多少？</li>
+    <li>递归求 n! 的时间复杂度和空间复杂度分别是多少？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 数据项更小（数据项⊂数据元素）。<br>
+    2. 逻辑：集合、线性、树、图。存储：顺序、链式、索引、散列。<br>
+    3. 有穷性、确定性、可行性、输入、输出；输入 0 个或多个，输出至少 1 个。<br>
+    4. 去常数 → 2n³+5n²+n；留最高阶 → 2n³；去系数 → O(n³)。<br>
+    5. log₂n 次，O(log n)。<br>
+    6. 时间 O(n)，空间 O(n)（递归栈 n 层）。</p>
+  </details>
+</div>
+
+<div class="hr"></div>

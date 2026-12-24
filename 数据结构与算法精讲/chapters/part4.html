@@ -1,0 +1,428 @@
+<h2 id="ch6">第 6 章 树的应用——索引结构与并查集</h2>
+
+<p>上一章的树都住在内存里。可真实的数据动辄几百万条存在硬盘上，二叉树的“一层一层往下走”就不够用了——<b>每往下一层就是一次硬盘读取</b>，硬盘比内存慢十万倍。所以要把树“压矮”，一次读进更多东西。这一章讲的就是这些“矮胖树”。</p>
+
+<div class="box warn">
+  <span class="bt">说明</span>
+  各版教材对“树的应用”这一章的编排略有差别，有的把二叉排序树/AVL/堆放在上一章，有的放在这一章。本讲按“上一章讲二叉树本身的变形，这一章讲多叉树与集合”来组织。<b>内容一个不少，按标题找就行。</b>
+</div>
+
+<h3>6.1 为什么要多叉树</h3>
+
+<div class="box tip">
+  <span class="bt">核心矛盾</span>
+  二叉树每个结点只有 2 个分支 → 存 100 万条数据，树高约 log₂(100万) ≈ <b>20 层</b>。<br>
+  如果每个结点能存 100 个分支 → 树高只有 log₁₀₀(100万) = <b>3 层</b>。<br>
+  <b>20 次硬盘读取 vs 3 次，差 7 倍时间。</b>这就是多叉树存在的全部理由。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  查一本 1000 页的字典。<br>
+  <b>二叉树式</b>：每次对半翻，翻 10 次找到。<br>
+  <b>多叉树式</b>：字典侧面有 26 个字母的索引标签，直接翻到那一叠，再在里面找，2 次搞定。<br>
+  索引标签就是“一个结点存多个关键字”。
+</div>
+
+<h3 id="ch6-btree">6.2 B 树</h3>
+
+<div class="box tip">
+  <span class="bt">定义：一棵 m 阶 B 树，要满足这几条</span>
+  ① 每个结点<b>最多有 m 棵子树</b>（m-1 个关键字）；<br>
+  ② 根结点至少 <b>2 棵</b>子树（除非它本身就是叶子）；<br>
+  ③ 除根和叶子外，其他结点至少 <b>⌈m/2⌉</b> 棵子树；<br>
+  ④ 所有<b>叶子都在同一层</b>（完全平衡）；<br>
+  ⑤ 有 k 棵子树的结点，恰好有 <b>k-1</b> 个关键字，且关键字<b>从小到大排好序</b>。
+</div>
+
+<p>一个结点长这样（以 5 阶为例，最多 4 个关键字）：</p>
+
+<pre><code>[ 10 | 30 | 50 ]
+  |    |    |    |
+ &lt;10 (10,30) (30,50) &gt;50
+ <span class="cm">// 关键字把区间切成 4 段，每段对应一棵子树</span>
+ <span class="cm">// 子树里的所有值都落在对应区间内</span></code></pre>
+
+<div class="box analogy">
+  <span class="bt">B 树结点 = 一摞抽屉</span>
+  一个柜子有 4 个抽屉，抽屉上标着数字。你要找 35，一看标号：<br>
+  30 &lt; 35 &lt; 50 → 拉开中间那个抽屉，进去继续找。<br>
+  <b>一个结点里能装好几个“分界点”，这就是 B 树比二叉树“胖”的地方。</b>
+</div>
+
+<h4>B 树的查找</h4>
+
+<p>在结点内部用<b>顺序查找或折半查找</b>定位到区间，然后顺指针下到对应的子树，重复，直到找到或者走到叶子。</p>
+
+<p>树高大约是 log<sub>⌈m/2⌉</sub>n，所以查找的<b>硬盘访问次数</b>极少（通常 2～4 次就能覆盖上亿条数据）。</p>
+
+<h4>B 树的插入（会“分裂”，是考点）</h4>
+
+<div class="box exam">
+  <span class="bt">插入流程</span>
+  ① 像查找一样，找到应该插入的<b>最底层结点</b>，把关键字按顺序塞进去。<br>
+  ② 如果塞完这个结点的关键字数还 ≤ m-1，结束。<br>
+  ③ 如果变成了 m 个（超了），就<b>分裂</b>：<br>
+  &nbsp;&nbsp;&nbsp;• 把这 m 个关键字<b>正中间那个提上去</b>，插到父结点里；<br>
+  &nbsp;&nbsp;&nbsp;• 剩下左右两半分两个新结点。<br>
+  ④ 父结点如果也因此超了，<b>继续往上分裂</b>；最坏一直裂到根，根裂了就<b>长高一层</b>——这是 B 树唯一“长高”的方式。
+</div>
+
+<div class="box analogy">
+  <span class="bt">分裂的直觉</span>
+  一个抽屉塞满了塞不下，就把中间那份抽出来放到上面的柜子里当“新标签”，剩下的分成左右两个抽屉。<br>
+  <b>B 树是“从下往上长”的，二叉树是“从上往下长”的。</b>这个方向差异很好记。
+</div>
+
+<h4>B 树的删除（会“借”和“合并”）</h4>
+
+<p>删除比插入麻烦，分几种情况：</p>
+
+<ul>
+  <li>删的是<b>非叶结点</b>的关键字 → 用它的<b>直接前驱或后继</b>顶替，转化成删叶子。</li>
+  <li>删完关键字数还够（≥ ⌈m/2⌉-1） → 直接删，完事。</li>
+  <li>删完不够了 → <b>向兄弟借</b>：兄弟那边宽裕，就“转”一个过来（顺带把父结点的分界关键字换下来）。</li>
+  <li>兄弟也穷 → <b>合并</b>：和兄弟合成一个结点，同时从父结点拉一个关键字下来。父结点因此变少，可能继续往上合并。</li>
+</ul>
+
+<div class="box tip">
+  <span class="bt">一句话记住 B 树的脾气</span>
+  <b>插入靠“分裂”（往上冒），删除靠“借”和“合并”（往下塌）。</b><br>
+  考试一般只考插入分裂，删除能说清思路就行。
+</div>
+
+<h3>6.3 B+ 树</h3>
+
+<p>B 树的改良版，<b>数据库索引（MySQL 的 InnoDB）用的就是它</b>。</p>
+
+<div class="box exam">
+  <span class="bt">B+ 树和 B 树的四点区别（必考）</span>
+  ① <b>有 n 棵子树的结点含 n 个关键字</b>（B 树是 n-1 个）；<br>
+  ② <b>所有关键字都出现在叶子上</b>，非叶结点里的关键字只是“路标”，不存实际数据；<br>
+  ③ <b>叶子结点之间用指针连成一条链表</b>（这是 B+ 树最好用的地方）；<br>
+  ④ 查找<b>一定要走到叶子</b>才算成功（B 树可能中途就找到）。
+</div>
+
+<div class="box analogy">
+  <span class="bt">为什么数据库偏爱 B+ 树</span>
+  想象查“成绩在 80 到 90 之间的所有学生”：<br>
+  <b>B 树</b>：找到 80 之后，得在树里来回跳着找下一个，很麻烦。<br>
+  <b>B+ 树</b>：找到 80 所在的那片叶子，然后<b>顺着叶子链表一直往右扫</b>就行——<b>范围查询是它的杀手锏</b>。<br>
+  另外非叶结点不存数据，同样大小的磁盘块能装更多路标 → 树更矮 → IO 更少。
+</div>
+
+<h3>6.4 红黑树（了解即可）</h3>
+
+<p>AVL 树太严格（高度差不能超过 1），插入删除时经常要转，开销大。红黑树放松了一点要求，用“颜色”来近似平衡，<b>查询稍慢一点点，但插入删除快很多</b>。</p>
+
+<div class="box tip">
+  <span class="bt">五条性质（能背就背）</span>
+  ① 每个结点是红色或黑色；<br>
+  ② 根是黑色；<br>
+  ③ 叶子（NIL 空结点）是黑色；<br>
+  ④ <b>红结点的两个孩子必须都是黑色</b>（不能红红相连）；<br>
+  ⑤ 从任一结点到其所有叶子的路径上，<b>黑结点数目相同</b>。
+</div>
+
+<p>由 ④⑤ 可以推出：<b>最长路径不超过最短路径的 2 倍</b>，所以树高仍是 O(log n)。</p>
+
+<div class="box warn">
+  <span class="bt">考试怎么考</span>
+  红黑树一般只考“性质判断”和“与 AVL 的对比”，<b>不会让你手写旋转调整</b>（那个太复杂）。<br>
+  对比记一句：<b>AVL 更平衡、查得快；红黑树没那么平衡、但插删快，工程上更常用。</b>
+</div>
+
+<table>
+  <tr><th style="width:150px">对比项</th><th>AVL 树</th><th>红黑树</th></tr>
+  <tr><td>平衡程度</td><td>严格（BF 只能 -1/0/1）</td><td>近似（最长 ≤ 2×最短）</td></tr>
+  <tr><td>查找</td><td>略快</td><td>略慢（常数级差异）</td></tr>
+  <tr><td>插入/删除</td><td>旋转多，开销大</td><td>旋转少，开销小</td></tr>
+  <tr><td>实际用途</td><td>查询为主</td><td>C++ STL 的 map/set、Java TreeMap</td></tr>
+</table>
+
+<h3 id="ch6-dsu">6.5 并查集（Union-Find）</h3>
+
+<p>这是图算法里最好用的工具之一（第 8 章 Kruskal 算法要用），考得也多，而且<b>代码极短</b>。</p>
+
+<div class="box tip">
+  <span class="bt">它解决什么问题</span>
+  一堆元素分成若干组，要快速回答两件事：<br>
+  ① <b>查</b>：这两个元素在不在同一组？<br>
+  ② <b>并</b>：把这两个元素所在的组合成一组。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  一群人站队，每个人只记得“我前面是谁”（父结点）。<br>
+  <b>查两人是否一队</b>：各自往前走，看最后是不是走到同一个队长那儿。<br>
+  <b>合并两队</b>：让 A 队的队长站到 B 队队长后面就行。
+</div>
+
+<h4>实现：一个数组就够</h4>
+
+<pre><code><span class="ty">int</span> parent[MAXN];      <span class="cm">// parent[i] = i 的父结点；根结点满足 parent[i] == i</span>
+
+<span class="k">void</span> Init(<span class="ty">int</span> n){
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt;= n; i++) parent[i] = i;   <span class="cm">// 一开始各成一队，自己当队长</span>
+}
+
+<span class="ty">int</span> Find(<span class="ty">int</span> x){              <span class="cm">// 找队长（根）</span>
+    <span class="k">if</span>(parent[x] == x) <span class="k">return</span> x;
+    <span class="k">return</span> parent[x] = Find(parent[x]);   <span class="cm">// 路径压缩：顺手把一路上的人都挂到队长下面</span>
+}
+
+<span class="k">void</span> Union(<span class="ty">int</span> a, <span class="ty">int</span> b){
+    <span class="ty">int</span> ra = Find(a), rb = Find(b);
+    <span class="k">if</span>(ra != rb) parent[ra] = rb;    <span class="cm">// a 的队长认 b 的队长当爹</span>
+}</code></pre>
+
+<div class="box exam">
+  <span class="bt">两个优化，一句话说清</span>
+  <b>路径压缩</b>：查的时候顺手把整条链上的人都直接挂到队长下面，下次查就是一步。<br>
+  <b>按秩合并</b>：合并时把“矮的树”挂到“高的树”下面，别反过来，否则树会越来越长。<br>
+  用了这两个优化之后，单次操作几乎是常数（准确说是 O(α(n))，α 是反阿克曼函数，增长慢到可以当常数）。
+</div>
+
+<h3>6.6 其他常见的树应用</h3>
+
+<div class="card-grid">
+  <div class="mini"><b>Trie 字典树</b><span>按字符一层层往下存单词，查前缀特别快。输入法的联想、搜索提示就是它。</span></div>
+  <div class="mini"><b>线段树 / 树状数组</b><span>解决“区间求和、区间最值”的问题，每次操作 O(log n)。算法竞赛常客。</span></div>
+  <div class="mini"><b>决策树</b><span>机器学习里用树做分类，每个结点问一个问题，叶子给出结论。</span></div>
+  <div class="mini"><b>文件系统目录树</b><span>操作系统里文件夹的嵌套结构，就是一棵标准的多叉树。</span></div>
+</div>
+
+<div class="check">
+  <div class="ch">第 6 章自测</div>
+  <ol>
+    <li>m 阶 B 树，每个结点最多几个关键字？除根和叶外至少几棵子树？</li>
+    <li>B 树的插入，关键字数超过上限时怎么办？</li>
+    <li>B+ 树为什么比 B 树更适合做数据库索引？说出两点。</li>
+    <li>并查集的“路径压缩”压缩的是什么？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 最多 m-1 个关键字；至少 ⌈m/2⌉ 棵子树。<br>
+    2. 分裂：中间关键字上移到父结点，左右两半分成两个结点；父结点满了继续往上裂。<br>
+    3. ① 叶子有链表，范围查询快；② 非叶结点不存数据，同样磁盘块能装更多索引，树更矮、IO 更少。<br>
+    4. 压缩的是“查找根结点时要走的路径长度”——把链上每个结点直接指向根。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch7">第 7 章 图</h2>
+
+<p>树是“一对多”，图是“多对多”。地铁线路图、微信好友关系、课程先修关系，全是图。<b>这一章概念多，但都不难，主要是记和算。</b></p>
+
+<h3>7.1 图的定义和术语</h3>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>图 G = (V, E)</b>：V 是<b>顶点</b>的集合（非空），E 是<b>边</b>的集合。<br>
+  边可以是有方向的（有向图，用箭头 &lt;v,w&gt;），也可以没方向（无向图，用圆括号 (v,w)）。
+</div>
+
+<h4>一堆术语，一张表过</h4>
+
+<table>
+  <tr><th style="width:150px">术语</th><th>意思</th></tr>
+  <tr><td><b>无向图 / 有向图</b></td><td>边有没有箭头。有向图里 &lt;v,w&gt; 和 &lt;w,v&gt; 是两条不同的边</td></tr>
+  <tr><td><b>简单图</b></td><td>没有“自己连自己”的边（自环），也没有重复的边。本书只讨论简单图</td></tr>
+  <tr><td><b>完全图</b></td><td>任意两个顶点之间都有边。无向：<b>n(n-1)/2</b> 条；有向：<b>n(n-1)</b> 条</td></tr>
+  <tr><td><b>度 TD(v)</b></td><td>无向图里，跟这个顶点相连的边数</td></tr>
+  <tr><td><b>入度 / 出度</b></td><td>有向图专用：进来几条边 / 出去几条边。度 = 入度 + 出度</td></tr>
+  <tr><td><b>路径</b></td><td>从一个顶点走到另一个顶点经过的顶点序列</td></tr>
+  <tr><td><b>简单路径</b></td><td>路径上<b>顶点不重复</b></td></tr>
+  <tr><td><b>回路（环）</b></td><td>起点和终点是同一个顶点</td></tr>
+  <tr><td><b>连通</b></td><td>无向图里，两个顶点之间有路径</td></tr>
+  <tr><td><b>连通图</b></td><td>任意两个顶点都连通</td></tr>
+  <tr><td><b>连通分量</b></td><td>无向图的“极大连通子图”，可以理解成“几块互不相连的岛”</td></tr>
+  <tr><td><b>强连通图</b></td><td>有向图里，任意两点<b>互相都能到达</b></td></tr>
+  <tr><td><b>生成树</b></td><td>连通图的<b>极小连通子图</b>：包含全部 n 个顶点，但只有 <b>n-1</b> 条边</td></tr>
+  <tr><td><b>网</b></td><td>带权（边上标了数字）的图</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">三个必考数量关系</span>
+  ① 无向图：<b>所有顶点的度数之和 = 2 × 边数</b>（每条边被两个端点各算一次）。<br>
+  ② 有向图：<b>所有顶点入度之和 = 所有顶点出度之和 = 边数</b>。<br>
+  ③ n 个顶点的连通图，<b>至少 n-1 条边</b>；n 个顶点的强连通图，<b>至少 n 条边</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">握手定理</span>
+  ① 就是“握手定理”：n 个人握手，总握手次数 × 2 = 每个人握手次数的总和。<br>
+  因为一次握手有两只手参与。
+</div>
+
+<h3 id="ch7-store">7.2 图的存储结构</h3>
+
+<h4>① 邻接矩阵（用二维数组）</h4>
+
+<pre><code><span class="k">#define</span> MAXV 100
+<span class="k">typedef</span> <span class="k">struct</span>{
+    <span class="ty">int</span> vex[MAXV];              <span class="cm">// 顶点信息</span>
+    <span class="ty">int</span> edge[MAXV][MAXV];       <span class="cm">// 邻接矩阵：1 表示有边，0 表示无边</span>
+    <span class="ty">int</span> n, e;                   <span class="cm">// 顶点数、边数</span>
+} MGraph;</code></pre>
+
+<p>无向图的矩阵是<b>对称的</b>（edge[i][j] == edge[j][i]）；有向图一般不对称。</p>
+
+<div class="box tip">
+  <span class="bt">邻接矩阵的特点</span>
+  ✅ 判断“两点间有没有边”是 <b>O(1)</b>；<br>
+  ✅ 求某个顶点的度，就是数它那一行有几个非零（无向图）；<br>
+  ❌ 空间 <b>O(n²)</b>，稀疏图（边很少）会浪费大量 0；<br>
+  ❌ 找某个顶点的所有邻居，要扫一整行，O(n)。
+</div>
+
+<h4>② 邻接表（数组 + 链表，最常用）</h4>
+
+<p>每个顶点挂一个链表，链表里存“从这个顶点能直接到哪些顶点”。</p>
+
+<pre><code><span class="k">struct</span> ArcNode{              <span class="cm">// 边结点</span>
+    <span class="ty">int</span> adjvex;              <span class="cm">// 这条边指向哪个顶点</span>
+    <span class="ty">int</span> weight;              <span class="cm">// 权值（网才用）</span>
+    ArcNode *nextarc;        <span class="cm">// 下一条边</span>
+};
+
+<span class="k">struct</span> VNode{                 <span class="cm">// 顶点结点</span>
+    <span class="ty">int</span> data;
+    ArcNode *firstarc;       <span class="cm">// 指向第一条边</span>
+};
+
+<span class="k">struct</span> ALGraph{
+    VNode vertices[MAXV];
+    <span class="ty">int</span> n, e;
+};</code></pre>
+
+<div class="box tip">
+  <span class="bt">邻接表的特点</span>
+  ✅ 空间 <b>O(n+e)</b>，稀疏图很省；<br>
+  ✅ 找某个顶点的邻居很快（顺着链表走）；<br>
+  ❌ 判断“两点间有没有边”要遍历链表，<b>O(顶点度数)</b>；<br>
+  ❌ <b>求有向图的“入度”很麻烦</b>（得扫全表），要另建<b>逆邻接表</b>。
+</div>
+
+<table>
+  <tr><th style="width:170px">比较项</th><th>邻接矩阵</th><th>邻接表</th></tr>
+  <tr><td>空间</td><td>O(n²)</td><td>O(n+e)</td></tr>
+  <tr><td>判断两点是否相邻</td><td>O(1)</td><td>O(度数)</td></tr>
+  <tr><td>找某点所有邻居</td><td>O(n)</td><td>O(度数)</td></tr>
+  <tr><td>适合</td><td>稠密图（边多）</td><td>稀疏图（边少）</td></tr>
+  <tr><td>表示是否唯一</td><td><b>唯一</b></td><td><b>不唯一</b>（边的顺序可变）</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">常考判断</span>
+  “邻接矩阵表示法唯一，邻接表表示法不唯一。”——<b>对</b>。<br>
+  因为矩阵的行列顺序固定（按顶点编号），而邻接表里同一个顶点的边可以按任意顺序串。
+</div>
+
+<p>还有<b>十字链表</b>（有向图专用，同时能查入度和出度）和<b>邻接多重表</b>（无向图专用，一条边只存一份），了解概念即可。</p>
+
+<h3 id="ch7-dfs">7.3 图的遍历</h3>
+
+<p>从某个顶点出发，把能到达的顶点都访问一遍，每个只访问一次。两种走法：</p>
+
+<div class="card-grid">
+  <div class="mini"><b>DFS 深度优先</b><span>一条道走到黑，走不通了退回上一个路口换条路。<br><b>用栈</b>（递归）实现。</span></div>
+  <div class="mini"><b>BFS 广度优先</b><span>先访问所有一步能到的，再访问两步能到的……一圈圈往外扩。<br><b>用队列</b>实现。</span></div>
+</div>
+
+<div class="box analogy">
+  <span class="bt">一个比方分清它俩</span>
+  <b>DFS</b> = 走迷宫，遇到岔路就选一条一直走，撞墙了退回上一个岔口换一条。<br>
+  <b>BFS</b> = 往水里扔石头，波纹一圈一圈往外扩散。<br>
+  找“有没有路”用哪个都行；找“<b>最少走几步</b>”必须用 BFS（因为它按距离一圈圈扩，第一次到达就是最短）。
+</div>
+
+<h4>DFS 代码</h4>
+
+<pre><code><span class="ty">bool</span> visited[MAXV];
+
+<span class="k">void</span> DFS(ALGraph &amp;G, <span class="ty">int</span> v){
+    visit(v);
+    visited[v] = <span class="k">true</span>;
+    <span class="k">for</span>(ArcNode *p = G.vertices[v].firstarc; p; p = p-&gt;nextarc){
+        <span class="ty">int</span> w = p-&gt;adjvex;
+        <span class="k">if</span>(!visited[w]) DFS(G, w);   <span class="cm">// 没去过就去</span>
+    }
+}
+
+<span class="k">void</span> DFSTraverse(ALGraph &amp;G){       <span class="cm">// 处理非连通图</span>
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; G.n; i++) visited[i] = <span class="k">false</span>;
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; G.n; i++)
+        <span class="k">if</span>(!visited[i]) DFS(G, i);    <span class="cm">// 每个连通块来一次</span>
+}</code></pre>
+
+<div class="box warn">
+  <span class="bt">为什么外面还要套一层循环</span>
+  因为图可能<b>不连通</b>。从一个点出发只能走遍它所在的连通块，其他的走不到。<br>
+  外层这个 for 循环，<b>每执行一次 DFS，就发现一个连通分量</b>。这个技巧常用来“数图里有几块”。
+</div>
+
+<h4>BFS 代码</h4>
+
+<pre><code><span class="k">void</span> BFS(ALGraph &amp;G, <span class="ty">int</span> v){
+    Queue Q; InitQueue(Q);
+    visit(v); visited[v] = <span class="k">true</span>;
+    EnQueue(Q, v);
+
+    <span class="k">while</span>(!IsEmpty(Q)){
+        <span class="ty">int</span> u; DeQueue(Q, u);
+        <span class="k">for</span>(ArcNode *p = G.vertices[u].firstarc; p; p = p-&gt;nextarc){
+            <span class="ty">int</span> w = p-&gt;adjvex;
+            <span class="k">if</span>(!visited[w]){
+                visit(w); visited[w] = <span class="k">true</span>;   <span class="cm">// 一入队就标记，别等出队</span>
+                EnQueue(Q, w);
+            }
+        }
+    }
+}</code></pre>
+
+<div class="box exam">
+  <span class="bt">一个经典错误</span>
+  <b>标记 visited 必须在“入队时”，不能在“出队时”。</b><br>
+  否则同一个顶点可能被重复入队好几次（因为多个邻居都发现它没被访问），队列会爆。
+</div>
+
+<h4>复杂度（必考对比）</h4>
+
+<table>
+  <tr><th style="width:150px">存储方式</th><th>DFS 时间</th><th>BFS 时间</th><th>空间</th></tr>
+  <tr><td>邻接矩阵</td><td><b>O(n²)</b></td><td><b>O(n²)</b></td><td>O(n)</td></tr>
+  <tr><td>邻接表</td><td><b>O(n+e)</b></td><td><b>O(n+e)</b></td><td>O(n)</td></tr>
+</table>
+
+<div class="box tip">
+  <span class="bt">为什么邻接矩阵是 O(n²)</span>
+  因为要访问每个顶点的“一整行”才能找出它的邻居，n 个顶点 × n 列 = n²。<br>
+  而邻接表只走“真实存在的边”，所以是 n+e。
+</div>
+
+<h4>遍历的一个副产品：生成树</h4>
+
+<p>对连通图做一次 DFS 或 BFS，把“访问过程中走过的边”留下来，会得到一棵包含所有顶点的树——分别叫<b>深度优先生成树</b>和<b>广度优先生成树</b>。n 个顶点，正好 <b>n-1</b> 条边。</p>
+
+<p>如果图不连通，得到的是“生成森林”。</p>
+
+<div class="check">
+  <div class="ch">第 7 章自测</div>
+  <ol>
+    <li>无向完全图有 6 个顶点，几条边？</li>
+    <li>无向图所有顶点度数之和是 20，有几条边？</li>
+    <li>邻接矩阵和邻接表，哪个空间是 O(n²)？哪个表示法唯一？</li>
+    <li>DFS 和 BFS 分别用什么数据结构？找“最少几步到”用哪个？</li>
+    <li>n 个顶点的连通图，生成树有几条边？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 6×5/2 = 15 条。<br>
+    2. 20/2 = 10 条（握手定理）。<br>
+    3. 邻接矩阵是 O(n²)，且表示法唯一。<br>
+    4. DFS 用栈（递归），BFS 用队列；找最少步数用 BFS。<br>
+    5. n-1 条。</p>
+  </details>
+</div>
+
+<div class="hr"></div>

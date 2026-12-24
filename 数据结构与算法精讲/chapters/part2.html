@@ -1,0 +1,944 @@
+<h2 id="ch2">第 2 章 线性表</h2>
+
+<p>这是全书第一个真正意义上的数据结构，也是最容易拿分的一章。看懂这一章，第 3、4 章基本是送分。</p>
+
+<h3>2.1 线性表的定义</h3>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>线性表 = n 个（n ≥ 0）相同类型数据元素的有限序列。</b><br>
+  拆开看四个关键词：<b>有限</b>（不能无限长）、<b>相同类型</b>（不能一个存数字一个存人）、<b>序列</b>（有先后顺序）、<b>元素可空</b>（n=0 叫空表）。
+</div>
+
+<p>它的“线性”体现在三条硬规矩上，这三条是后面所有操作的前提：</p>
+
+<ol>
+  <li><b>有且只有一个“第一个”</b>（表头），它没有前驱。</li>
+  <li><b>有且只有一个“最后一个”</b>（表尾），它没有后继。</li>
+  <li><b>中间每个元素，有且只有一个前驱、一个后继。</b></li>
+</ol>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  排队打饭：<br>
+  队首的人前面没人，队尾的人后面没人，中间每个人前面后面都恰好一个人。<br>
+  <b>如果有人插队插成了并排，那就不是线性表了</b>（变成图了）。
+</div>
+
+<p>记法：表长 n，元素记作 a₁, a₂, …, aₙ。aᵢ 的<b>位序</b>是 i（从 1 开始数），但<b>数组下标</b>是 i-1（从 0 开始）。这个“差 1”是全章最容易错的地方。</p>
+
+<h3 id="ch2-2">2.2 顺序存储结构（顺序表）</h3>
+
+<h4>它是什么</h4>
+
+<div class="box tip">
+  <span class="bt">一句话</span>
+  <b>用一段连续的内存，按顺序一个挨一个地放。</b> 就是数组。
+</div>
+
+<pre><code><span class="cm">// 静态写法（大小写死）</span>
+<span class="k">#define</span> MAXSIZE 100
+<span class="k">typedef</span> <span class="k">struct</span>{
+    <span class="ty">int</span> data[MAXSIZE];   <span class="cm">// 存数据的数组</span>
+    <span class="ty">int</span> length;          <span class="cm">// 现在存了几个（表长）</span>
+} SqList;</code></pre>
+
+<div class="box warn">
+  <span class="bt">为什么要单独记 length</span>
+  因为数组大小 MAXSIZE 是“能装多少”，length 是“现在装了多少”。<br>
+  只用一个数组，你不知道后面那些格子是“有效数据”还是“垃圾值”。<b>length 是顺序表的灵魂。</b>
+</div>
+
+<h4>最大的好处：随机存取</h4>
+
+<p>因为内存是连续的，第 i 个元素的地址可以直接算出来：</p>
+
+<div class="formula">
+LOC(aᵢ) = LOC(a₁) + (i - 1) × 每个元素占的字节数
+</div>
+
+<p>所以“取第 i 个”只需要一步 → <b>O(1)</b>。这叫<b>随机存取</b>（random access）。</p>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  一栋楼，每层楼高固定 3 米。第 1 层在 0 米，那第 7 层就在 0 + (7-1)×3 = 18 米处。<br>
+  你不用一层层爬上去数，<b>直接坐电梯到 18 米</b>就到第 7 层了。这就是随机存取。
+</div>
+
+<h4>插入：最麻烦的操作</h4>
+
+<p>要在第 i 个位置插一个 e，得先把第 i 个及后面的所有元素<b>统统往后挪一格</b>，腾出位置。</p>
+
+<pre><code><span class="k">bool</span> Insert(SqList &amp;L, <span class="ty">int</span> i, <span class="ty">int</span> e){
+    <span class="k">if</span>(i &lt; <span class="st">1</span> || i &gt; L.length + <span class="st">1</span>) <span class="k">return</span> <span class="k">false</span>;  <span class="cm">// 位置不合法</span>
+    <span class="k">if</span>(L.length &gt;= MAXSIZE) <span class="k">return</span> <span class="k">false</span>;            <span class="cm">// 满了</span>
+
+    <span class="k">for</span>(<span class="ty">int</span> j = L.length; j &gt;= i; j--)   <span class="cm">// 从最后往前挪，注意方向！</span>
+        L.data[j] = L.data[j - <span class="st">1</span>];
+
+    L.data[i - <span class="st">1</span>] = e;                    <span class="cm">// 下标 = 位序 - 1</span>
+    L.length++;
+    <span class="k">return</span> <span class="k">true</span>;
+}</code></pre>
+
+<div class="box exam">
+  <span class="bt">三个必考点</span>
+  1. <b>i 的合法范围是 1 ≤ i ≤ length+1</b>。为什么能等于 length+1？因为可以插在最后面。<br>
+  2. <b>必须从后往前挪</b>（j 从大到小）。如果从前往后，后面的元素会被覆盖掉——这是经典错误。<br>
+  3. <b>L.data[i-1] = e</b>，不是 L.data[i] = e。位序和下标的差 1，年年考。
+</div>
+
+<p><b>插入的复杂度：</b></p>
+
+<table>
+  <tr><th>情况</th><th>挪几个</th><th>复杂度</th></tr>
+  <tr><td>最好（插在表尾 i=n+1）</td><td>0 个</td><td>O(1)</td></tr>
+  <tr><td>最坏（插在表头 i=1）</td><td>n 个</td><td>O(n)</td></tr>
+  <tr><td>平均（每个位置等概率）</td><td>约 n/2 个</td><td>O(n)</td></tr>
+</table>
+
+<p>平均值的算法（考试爱问）：在 n+1 个位置插入，插在第 i 个要挪 n-i+1 个，所以平均挪的次数 = (1/(n+1))·Σ(n-i+1) = n/2。</p>
+
+<h4>删除：反过来挪</h4>
+
+<pre><code><span class="k">bool</span> Delete(SqList &amp;L, <span class="ty">int</span> i, <span class="ty">int</span> &amp;e){
+    <span class="k">if</span>(i &lt; <span class="st">1</span> || i &gt; L.length) <span class="k">return</span> <span class="k">false</span>;
+    e = L.data[i - <span class="st">1</span>];                   <span class="cm">// 先把要删的记下来带回去</span>
+    <span class="k">for</span>(<span class="ty">int</span> j = i; j &lt; L.length; j++)    <span class="cm">// 从前往后往前补</span>
+        L.data[j - <span class="st">1</span>] = L.data[j];
+    L.length--;
+    <span class="k">return</span> <span class="k">true</span>;
+}</code></pre>
+
+<p>删除的复杂度：最好 O(1)（删表尾），最坏 O(n)（删表头），平均 O(n)。</p>
+
+<div class="box tip">
+  <span class="bt">一句话总结顺序表</span>
+  <b>查得快（O(1)），插删慢（O(n)），还容易满。</b>
+</div>
+
+<h3 id="ch2-3">2.3 链式存储结构（链表）</h3>
+
+<h4>为什么要有链表</h4>
+
+<p>顺序表的两大毛病：<b>① 插入删除要挪一大片；② 得预先知道要多大，不然就满/浪费。</b></p>
+
+<p>链表的思路：<b>别挨着了，散着放，每格里额外存一个“下一个在哪”。</b></p>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  顺序表 = 电影院连号座位，坐满了想插一个人，得让一整排人挨个挪过去。<br>
+  链表 = 寻宝游戏，每张纸条上写着“下一张纸条藏在哪”。想加一张？把前一张的地址改一下就行，别人不用动。
+</div>
+
+<h4>结点长什么样</h4>
+
+<pre><code><span class="k">typedef</span> <span class="k">struct</span> LNode{
+    <span class="ty">int</span> data;        <span class="cm">// 数据域：存东西</span>
+    <span class="k">struct</span> LNode *next;   <span class="cm">// 指针域：存下一个结点的地址</span>
+} LNode, *LinkList;</code></pre>
+
+<table>
+  <tr><th style="width:150px">叫法</th><th>含义</th></tr>
+  <tr><td><b>LNode</b></td><td>“结点”这个类型（强调它是一个点）</td></tr>
+  <tr><td><b>LinkList</b></td><td>“链表”这个类型（其实就是指向结点的指针，强调它是一条链）</td></tr>
+  <tr><td><b>p-&gt;data</b></td><td>p 指向的结点的 data（等价于 (*p).data）</td></tr>
+</table>
+
+<h4>头指针 和 头结点：这俩不是一回事</h4>
+
+<div class="box warn">
+  <span class="bt">全章最容易搞混的地方</span>
+  <b>头指针</b>：一个指针变量，指向链表的第一个结点。它<b>必须存在</b>，是链表的身份证。<br>
+  <b>头结点</b>：在第一个“真数据”前面，额外加的一个<b>假的结点</b>。它的数据域一般不用（可以存表长），指针域指向第一个真元素。它<b>可以没有</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  <b>头指针</b> = 你手里拿着“第一张纸条在哪”这张索引卡。<br>
+  <b>头结点</b> = 在真正的第一个宝物前面，先放一个空盒子，盒子上写着“下一个盒子在哪”。<br>
+  有了这个空盒子，<b>“在第一个位置插入”和“在其他位置插入”就变成了同一件事</b>——不用再单独写 if 判断了。
+</div>
+
+<p><b>带头结点的好处（考试会问）：</b></p>
+<ol>
+  <li>第一个位置的插入/删除不用特殊处理，代码统一。</li>
+  <li>空表和非空表的处理也统一了（空表就是头结点的 next 为 NULL）。</li>
+</ol>
+
+<h4>基本操作 ①：求表长</h4>
+
+<pre><code><span class="ty">int</span> Length(LinkList L){
+    <span class="ty">int</span> len = <span class="st">0</span>;
+    LNode *p = L-&gt;next;        <span class="cm">// 头结点不算，从第一个真结点开始</span>
+    <span class="k">while</span>(p != <span class="k">NULL</span>){
+        len++;
+        p = p-&gt;next;         <span class="cm">// 顺着箭头走一步</span>
+    }
+    <span class="k">return</span> len;
+}</code></pre>
+
+<p>复杂度 <b>O(n)</b>——因为没有“第 i 个在哪”的公式，只能一个个数过去。</p>
+
+<h4>基本操作 ②：按位查找（找第 i 个）</h4>
+
+<pre><code>LNode* GetElem(LinkList L, <span class="ty">int</span> i){
+    <span class="k">if</span>(i &lt; <span class="st">0</span>) <span class="k">return</span> <span class="k">NULL</span>;
+    LNode *p = L;             <span class="cm">// 从头结点出发</span>
+    <span class="ty">int</span> j = <span class="st">0</span>;                <span class="cm">// j 表示“p 现在指的第几个”（头结点是第 0 个）</span>
+    <span class="k">while</span>(p != <span class="k">NULL</span> &amp;&amp; j &lt; i){
+        p = p-&gt;next;
+        j++;
+    }
+    <span class="k">return</span> p;
+}</code></pre>
+
+<p>复杂度 <b>O(n)</b>。这就是链表的代价：<b>不能随机存取，只能顺序存取</b>。</p>
+
+<h4>基本操作 ③：插入（在 p 后面插 s）</h4>
+
+<p>链表插入只有<b>两步</b>，但顺序不能反：</p>
+
+<pre><code>s-&gt;next = p-&gt;next;   <span class="cm">// 第 1 步：新结点先记住“我后面是谁”</span>
+p-&gt;next = s;         <span class="cm">// 第 2 步：前一个结点改成指向我</span></code></pre>
+
+<div class="box exam">
+  <span class="bt">顺序反了会怎样（经典送命题）</span>
+  如果先写 <code>p-&gt;next = s;</code>，那么 p 原来指向的那个结点<b>地址就丢了</b>，再也找不回来了——后面的整条链直接断掉。<br>
+  口诀：<b>先接线，后剪线。</b>
+</div>
+
+<p>如果要在第 i 个位置插入（位序 i），先找到第 i-1 个结点：</p>
+
+<pre><code><span class="k">bool</span> Insert(LinkList &amp;L, <span class="ty">int</span> i, <span class="ty">int</span> e){
+    LNode *p = GetElem(L, i - <span class="st">1</span>);   <span class="cm">// 找到第 i-1 个</span>
+    <span class="k">if</span>(p == <span class="k">NULL</span>) <span class="k">return</span> <span class="k">false</span>;
+    LNode *s = <span class="k">new</span> LNode;
+    s-&gt;data = e;
+    s-&gt;next = p-&gt;next;
+    p-&gt;next = s;
+    <span class="k">return</span> <span class="k">true</span>;
+}</code></pre>
+
+<div class="box tip">
+  <span class="bt">注意</span>
+  找到位置是 O(n)，但<b>插入动作本身是 O(1)</b>。<br>
+  书上说“链表插入是 O(1)”，指的是<b>已经拿到那个位置指针</b>的情况下。如果给你的是位序 i，那还是 O(n)。
+</div>
+
+<h4>基本操作 ④：删除（删 p 后面的那个）</h4>
+
+<pre><code><span class="cm">// 删掉 p 的后继结点 q</span>
+q = p-&gt;next;          <span class="cm">// 先把要删的记下来</span>
+p-&gt;next = q-&gt;next;    <span class="cm">// 让前一个绕过它</span>
+<span class="k">delete</span> q;             <span class="cm">// 释放内存（C 语言用 free(q)）</span></code></pre>
+
+<div class="box warn">
+  <span class="bt">为什么必须先用 q 存一下</span>
+  因为 p-&gt;next 一改，就再也找不到那个结点了，你连“释放它”都做不到 → 内存泄漏。<br>
+  口诀：<b>先记账，再动手。</b>
+</div>
+
+<h4>基本操作 ⑤：建表——头插法 vs 尾插法</h4>
+
+<p>这是考试重点，两种方法结果完全相反，务必分清。</p>
+
+<p><b>头插法（每次插在头结点后面）：</b></p>
+
+<pre><code><span class="k">void</span> CreateHead(LinkList &amp;L, <span class="ty">int</span> a[], <span class="ty">int</span> n){
+    L = <span class="k">new</span> LNode; L-&gt;next = <span class="k">NULL</span>;    <span class="cm">// 造头结点，先空着</span>
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++){
+        LNode *s = <span class="k">new</span> LNode;
+        s-&gt;data = a[i];
+        s-&gt;next = L-&gt;next;   <span class="cm">// 新结点接在头结点后面</span>
+        L-&gt;next = s;
+    }
+}</code></pre>
+
+<p>输入 <code>1 2 3</code>，得到链表是 <b>3 → 2 → 1</b>（<b>逆序</b>！）</p>
+
+<p><b>尾插法（每次插在最后）：</b></p>
+
+<pre><code><span class="k">void</span> CreateTail(LinkList &amp;L, <span class="ty">int</span> a[], <span class="ty">int</span> n){
+    L = <span class="k">new</span> LNode; L-&gt;next = <span class="k">NULL</span>;
+    LNode *r = L;                        <span class="cm">// r 始终指着“最后一个结点”</span>
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++){
+        LNode *s = <span class="k">new</span> LNode;
+        s-&gt;data = a[i];
+        r-&gt;next = s;      <span class="cm">// 接到尾巴后面</span>
+        r = s;            <span class="cm">// 尾巴更新成新结点</span>
+    }
+    r-&gt;next = <span class="k">NULL</span>;        <span class="cm">// 千万别忘了收尾，否则最后一个结点指向野地址</span>
+}</code></pre>
+
+<p>输入 <code>1 2 3</code>，得到 <b>1 → 2 → 3</b>（正序）。</p>
+
+<div class="box exam">
+  <span class="bt">必考对比</span>
+  <b>头插法 = 逆序建表。</b> 这句话本身就常作为考点出现。<br>
+  反过来，<b>用头插法可以把一个链表就地逆置</b>——把每个结点依次摘下来，头插回原表，一趟就反了，空间 O(1)。这是经典算法题。
+</div>
+
+<h4>基本操作 ⑥：链表逆置（高频算法题）</h4>
+
+<pre><code><span class="k">void</span> Reverse(LinkList L){      <span class="cm">// L 是带头结点的链表</span>
+    LNode *p = L-&gt;next, *q;
+    L-&gt;next = <span class="k">NULL</span>;               <span class="cm">// 先把原来的链剪断，准备重新串</span>
+    <span class="k">while</span>(p != <span class="k">NULL</span>){
+        q = p-&gt;next;               <span class="cm">// 先记住下一个，不然一会儿就丢了</span>
+        p-&gt;next = L-&gt;next;         <span class="cm">// 头插</span>
+        L-&gt;next = p;
+        p = q;                     <span class="cm">// 继续处理下一个</span>
+    }
+}</code></pre>
+
+<p>空间 O(1)，时间 O(n)。这个“先存下一个再改指针”的套路，链表题里出现频率极高。</p>
+
+<h4>循环链表</h4>
+
+<p>把最后一个结点的 next 从 NULL 改成<b>指回头结点</b>，就成环了。</p>
+
+<pre><code>r-&gt;next = L;    <span class="cm">// r 是尾结点，L 是头结点</span></code></pre>
+
+<p>好处：从任意一个结点出发，都能走遍全表。判断“走完一圈”的条件不是 p==NULL，而是 <b>p == L</b>（回到起点）。</p>
+
+<div class="box tip">
+  <span class="bt">循环链表的一个实用技巧</span>
+  如果只给尾指针 r 不给头指针，其实更好用：<br>
+  表头 = <code>r-&gt;next</code>，表尾 = <code>r</code>。<br>
+  这样“在表头插入”和“在表尾插入”都只要 O(1)，不用从头找。两个链表合并也只要改两个指针。
+</div>
+
+<h4>双向链表</h4>
+
+<p>每个结点存两个箭头：一个指前，一个指后。</p>
+
+<pre><code><span class="k">typedef</span> <span class="k">struct</span> DNode{
+    <span class="ty">int</span> data;
+    <span class="k">struct</span> DNode *prior, *next;   <span class="cm">// 前驱、后继</span>
+} DNode, *DLinkList;</code></pre>
+
+<p>好处：<b>可以往回走</b>。找前驱从 O(n) 变成 O(1)。代价：每个结点多存一个指针。</p>
+
+<p><b>双向链表的插入（在 p 后面插 s）——四步，顺序很讲究：</b></p>
+
+<pre><code>s-&gt;next = p-&gt;next;         <span class="cm">// ① 新结点先认后</span>
+<span class="k">if</span>(p-&gt;next != <span class="k">NULL</span>)
+    p-&gt;next-&gt;prior = s;    <span class="cm">// ② 后结点认新前驱（p 是尾结点时要特判）</span>
+s-&gt;prior = p;              <span class="cm">// ③ 新结点认前</span>
+p-&gt;next = s;               <span class="cm">// ④ 前结点认新后</span></code></pre>
+
+<p><b>双向链表的删除（删 p 结点）：</b></p>
+
+<pre><code>p-&gt;prior-&gt;next = p-&gt;next;
+<span class="k">if</span>(p-&gt;next != <span class="k">NULL</span>)
+    p-&gt;next-&gt;prior = p-&gt;prior;
+<span class="k">delete</span> p;</code></pre>
+
+<div class="box exam">
+  <span class="bt">常考问法</span>
+  “双向链表中删除 p 所指结点的时间复杂度是多少？”<br>
+  答：<b>O(1)</b>。因为能直接拿到前驱和后继，不用像单链表那样从头找前驱（单链表删 p 要 O(n)）。<br>
+  这是双向链表存在的<b>核心理由</b>，务必记住。
+</div>
+
+<h4>顺序表 vs 链表：一张表说完</h4>
+
+<table>
+  <tr><th style="width:150px">比较项</th><th style="width:230px">顺序表（数组）</th><th>链表</th></tr>
+  <tr><td>存储方式</td><td>连续内存</td><td>分散内存，靠指针连</td></tr>
+  <tr><td>存取第 i 个</td><td><b>O(1)</b> 随机存取</td><td><b>O(n)</b> 顺序存取</td></tr>
+  <tr><td>插入/删除</td><td><b>O(n)</b> 要挪元素</td><td><b>O(1)</b>（已定位时）</td></tr>
+  <tr><td>空间</td><td>要预分配，可能浪费或不够</td><td>用多少借多少，但每个结点多耗指针</td></tr>
+  <tr><td>能否随机访问</td><td>能</td><td>不能</td></tr>
+  <tr><td>适合场景</td><td>查得多、改得少、长度稳定</td><td>插删多、长度变化大</td></tr>
+</table>
+
+<div class="box tip">
+  <span class="bt">一句话选择口诀</span>
+  <b>查多用数组，改多用链表。</b><br>
+  再补一句：链表还有“存储密度低”的问题——每个结点存的指针不装数据，纯属“管理开销”。
+</div>
+
+<h3>2.4 线性表的应用</h3>
+
+<h4>应用一：一元多项式的表示</h4>
+
+<p>比如 P(x) = 3x⁵ + 2x³ - 5x + 7。要存它，存“系数 + 指数”对：</p>
+
+<pre><code><span class="k">struct</span> Term{
+    <span class="ty">double</span> coef;    <span class="cm">// 系数</span>
+    <span class="ty">int</span> exp;        <span class="cm">// 指数</span>
+};</code></pre>
+
+<p>两种存法：</p>
+<ul>
+  <li><b>顺序表</b>：开一个数组，下标就是指数，值是系数（<code>a[5]=3</code> 表示 3x⁵）。<b>缺点：指数一大（比如 x¹⁰⁰⁰⁰）就浪费一堆 0。</b></li>
+  <li><b>链表</b>：只存“非零项”，按指数从大到小串起来。<b>优点：不浪费；缺点：找某一项要顺着走。</b></li>
+</ul>
+
+<p>多项式相加的套路（链表版）：两个链表都有序，用两个指针一路比过去，指数相同就把系数相加，谁指数大就把谁先摘下来接到结果里。</p>
+
+<pre><code><span class="cm">// 两个有序表合并的核心套路（很多题都长这样）</span>
+<span class="k">while</span>(pa &amp;&amp; pb){
+    <span class="k">if</span>(pa-&gt;exp &gt; pb-&gt;exp) { 摘 pa; pa = pa-&gt;next; }
+    <span class="k">else if</span>(pa-&gt;exp &lt; pb-&gt;exp) { 摘 pb; pb = pb-&gt;next; }
+    <span class="k">else</span> { pa-&gt;coef += pb-&gt;coef; pa = pa-&gt;next; pb = pb-&gt;next; }
+}
+<span class="cm">// 剩下没走完的，整段接到后面</span></code></pre>
+
+<h4>应用二：两个有序表合并（超高频考题）</h4>
+
+<p>把两个从小到大排好的表，合并成一个从小到大排好的表。思路就是“两个人比手里的牌，小的先出”。</p>
+
+<pre><code><span class="k">void</span> Merge(SqList A, SqList B, SqList &amp;C){
+    <span class="ty">int</span> i = <span class="st">0</span>, j = <span class="st">0</span>, k = <span class="st">0</span>;
+    <span class="k">while</span>(i &lt; A.length &amp;&amp; j &lt; B.length){
+        <span class="k">if</span>(A.data[i] &lt;= B.data[j]) C.data[k++] = A.data[i++];
+        <span class="k">else</span>                        C.data[k++] = B.data[j++];
+    }
+    <span class="k">while</span>(i &lt; A.length) C.data[k++] = A.data[i++];   <span class="cm">// A 剩下的</span>
+    <span class="k">while</span>(j &lt; B.length) C.data[k++] = B.data[j++];   <span class="cm">// B 剩下的</span>
+    C.length = k;
+}</code></pre>
+
+<p>时间 O(m+n)，空间 O(m+n)。这是<b>归并排序</b>的核心步骤（第 10 章会再用到）。</p>
+
+<div class="check">
+  <div class="ch">本章自测</div>
+  <ol>
+    <li>顺序表插入第 i 个元素，要挪几个？时间复杂度多少？</li>
+    <li>为什么顺序表插入必须“从后往前”挪？</li>
+    <li>头指针和头结点有什么区别？哪个可以没有？</li>
+    <li>用头插法输入 1、2、3、4，链表里是什么顺序？</li>
+    <li>单链表删除 p 结点为什么是 O(n)，双向链表为什么是 O(1)？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 挪 n-i+1 个；O(n)。<br>
+    2. 从前往后挪会把还没搬走的元素覆盖掉。<br>
+    3. 头指针指向第一个结点，必须有；头结点是第一个真元素前的假结点，可以没有。<br>
+    4. 4→3→2→1（逆序）。<br>
+    5. 单链表要知道 p 的前驱，只能从头找（O(n)）；双向链表存在 prior 指针，直接就能拿到前驱。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch3">第 3 章 受限线性表——栈、队列及串</h2>
+
+<p>这一章的三个东西，本质都是“线性表的变种”，区别只在于<b>“允许你在哪里动手”</b>：</p>
+
+<table>
+  <tr><th style="width:110px">结构</th><th style="width:190px">限制</th><th>生活对应</th><th style="width:130px">特点</th></tr>
+  <tr><td><b>栈</b></td><td>只能在<b>一端</b>（栈顶）插入和删除</td><td>一摞盘子、弹夹</td><td><b>后进先出</b> LIFO</td></tr>
+  <tr><td><b>队列</b></td><td>只能<b>一端进、另一端出</b></td><td>排队买票</td><td><b>先进先出</b> FIFO</td></tr>
+  <tr><td><b>串</b></td><td>元素被限定为<b>字符</b></td><td>一段文字</td><td>重点在“匹配”</td></tr>
+</table>
+
+<h3>3.1 栈的定义</h3>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>栈 = 只允许在一端（栈顶 top）进行插入和删除的线性表。</b><br>
+  插入叫<b>入栈 / 压栈（push）</b>，删除叫<b>出栈 / 弹栈（pop）</b>。另一端叫<b>栈底（bottom）</b>，固定不动。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  食堂那摞盘子：你只能往最上面放，也只能从最上面拿。<br>
+  想拿最底下那个？先把上面全搬走。<br>
+  这就是“<b>后进先出</b>”——最后放上去的，最先被拿走。
+</div>
+
+<div class="box warn">
+  <span class="bt">一个重要且常考的结论</span>
+  输入序列是 1,2,3，入栈出栈可以穿插进行。问“<b>不可能</b>得到的输出序列是哪个？”<br>
+  答案是 <b>3,1,2</b>（因为要 3 先出，说明 1、2 已经压在下面了，出完 3 只能出 2）。<br>
+  判断口诀：<b>出栈序列里，如果某个数后面出现了比它小的数，那些小数必须是“从大到小”的。</b>
+</div>
+
+<h3>3.2 栈的存储结构</h3>
+
+<h4>① 顺序栈</h4>
+
+<pre><code><span class="k">#define</span> MAXSIZE 100
+<span class="k">typedef</span> <span class="k">struct</span>{
+    <span class="ty">int</span> data[MAXSIZE];
+    <span class="ty">int</span> top;        <span class="cm">// 栈顶指针（其实是数组下标）</span>
+} SqStack;</code></pre>
+
+<p><b>top 到底指哪儿？教材约定：top 指向“栈顶元素”。</b>于是：</p>
+
+<table>
+  <tr><th style="width:170px">情况</th><th>条件</th><th>说明</th></tr>
+  <tr><td>初始化</td><td><code>S.top = -1</code></td><td>空栈，top 在数组外面一个位置</td></tr>
+  <tr><td>栈空</td><td><code>S.top == -1</code></td><td>没有元素</td></tr>
+  <tr><td>栈满</td><td><code>S.top == MAXSIZE-1</code></td><td>顶到数组最后一格</td></tr>
+  <tr><td>元素个数</td><td><code>S.top + 1</code></td><td>因为从 -1 开始数</td></tr>
+</table>
+
+<pre><code><span class="k">bool</span> Push(SqStack &amp;S, <span class="ty">int</span> x){
+    <span class="k">if</span>(S.top == MAXSIZE - <span class="st">1</span>) <span class="k">return</span> <span class="k">false</span>;  <span class="cm">// 满</span>
+    S.data[++S.top] = x;      <span class="cm">// 先加 1，再放（top 从 -1 变 0）</span>
+    <span class="k">return</span> <span class="k">true</span>;
+}
+
+<span class="k">bool</span> Pop(SqStack &amp;S, <span class="ty">int</span> &amp;x){
+    <span class="k">if</span>(S.top == -<span class="st">1</span>) <span class="k">return</span> <span class="k">false</span>;      <span class="cm">// 空</span>
+    x = S.data[S.top--];      <span class="cm">// 先取，再减 1</span>
+    <span class="k">return</span> <span class="k">true</span>;
+}</code></pre>
+
+<div class="box exam">
+  <span class="bt">最容易错的两行</span>
+  <code>S.data[++S.top] = x;</code> —— <b>前置 ++</b>，先挪位置再放。<br>
+  <code>x = S.data[S.top--];</code> —— <b>后置 --</b>，先取值再挪。<br>
+  记混了直接导致“第一个元素永远取不到”或者“越界”。<b>入栈先加，出栈后减。</b>
+</div>
+
+<h4>② 链栈</h4>
+
+<p>用链表实现栈。因为只在“一头”动，所以<b>把栈顶设在链表的头部最省事</b>——头插 = 入栈，删头 = 出栈，都是 O(1)。</p>
+
+<pre><code><span class="k">typedef</span> <span class="k">struct</span> SNode{
+    <span class="ty">int</span> data;
+    <span class="k">struct</span> SNode *next;
+} SNode, *LinkStack;
+
+<span class="k">void</span> Push(LinkStack &amp;S, <span class="ty">int</span> x){     <span class="cm">// 入栈 = 头插</span>
+    SNode *p = <span class="k">new</span> SNode;
+    p-&gt;data = x;
+    p-&gt;next = S;
+    S = p;
+}
+
+<span class="k">bool</span> Pop(LinkStack &amp;S, <span class="ty">int</span> &amp;x){     <span class="cm">// 出栈 = 删头</span>
+    <span class="k">if</span>(S == <span class="k">NULL</span>) <span class="k">return</span> <span class="k">false</span>;
+    SNode *p = S;
+    x = p-&gt;data;
+    S = p-&gt;next;
+    <span class="k">delete</span> p;
+    <span class="k">return</span> <span class="k">true</span>;
+}</code></pre>
+
+<p><b>链栈一般不用头结点</b>，栈空就是 <code>S == NULL</code>。因为没有“中间插入”的需求，不需要头结点来统一操作。</p>
+
+<table>
+  <tr><th style="width:150px">比较</th><th>顺序栈</th><th>链栈</th></tr>
+  <tr><td>溢出</td><td>会满（上溢）</td><td>理论上不会满（内存够就行）</td></tr>
+  <tr><td>空间</td><td>要预分配</td><td>用一个借一个</td></tr>
+  <tr><td>速度</td><td>稍快（不用 new）</td><td>稍慢（每次 new/delete）</td></tr>
+</table>
+
+<h3>3.3 栈的应用</h3>
+
+<h4>应用一：括号匹配（最经典的栈题）</h4>
+
+<p>给你一串括号 <code>( [ ] ( ) )</code>，判断配不配对。</p>
+
+<div class="box analogy">
+  <span class="bt">思路</span>
+  左括号 = 入栈（先记着，等右边来找）；<br>
+  右括号 = 出栈，看跟栈顶是不是一对。<br>
+  全部读完，如果栈正好空了 → 配对。栈不空 → 有左括号没人管；中途栈空了还要出 → 右括号多了。
+</div>
+
+<pre><code><span class="k">bool</span> Match(<span class="ty">char</span> s[]){
+    SqStack S; S.top = -<span class="st">1</span>;
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; s[i] != <span class="st">'\0'</span>; i++){
+        <span class="k">if</span>(s[i]=='(' || s[i]=='[' || s[i]=='{')
+            Push(S, s[i]);                          <span class="cm">// 左括号入栈</span>
+        <span class="k">else</span>{
+            <span class="k">if</span>(S.top == -<span class="st">1</span>) <span class="k">return</span> <span class="k">false</span>;       <span class="cm">// 右括号多了</span>
+            <span class="ty">char</span> t;
+            Pop(S, t);
+            <span class="k">if</span>((s[i]==')' &amp;&amp; t!='(') ||
+               (s[i]==']' &amp;&amp; t!='[') ||
+               (s[i]=='}' &amp;&amp; t!='{')) <span class="k">return</span> <span class="k">false</span>;  <span class="cm">// 类型不配</span>
+        }
+    }
+    <span class="k">return</span> S.top == -<span class="st">1</span>;   <span class="cm">// 栈空了才算全配对</span>
+}</code></pre>
+
+<p>时间 O(n)，空间 O(n)。</p>
+
+<h4>应用二：栈与递归（这是全书最重要的理解点之一）</h4>
+
+<p><b>为什么讲递归要讲栈？</b>因为函数调用本身就是用栈实现的。</p>
+
+<div class="box tip">
+  <span class="bt">核心机制</span>
+  每次调用一个函数，系统就在“运行栈”上压一个<b>栈帧</b>，里面存：<br>
+  ① 参数 ② 局部变量 ③ <b>返回地址</b>（干完活该回哪一行继续）<br>
+  函数返回时，就把这个栈帧弹掉。<br>
+  所以<b>递归 = 系统偷偷帮你用了一个栈</b>。
+</div>
+
+<p>拿阶乘举例：</p>
+
+<pre><code><span class="ty">int</span> fact(<span class="ty">int</span> n){
+    <span class="k">if</span>(n == <span class="st">0</span>) <span class="k">return</span> <span class="st">1</span>;       <span class="cm">// 递归出口（必须有！）</span>
+    <span class="k">return</span> n * fact(n - <span class="st">1</span>);       <span class="cm">// 递归体</span>
+}</code></pre>
+
+<p>执行 fact(3) 的栈变化：</p>
+
+<table>
+  <tr><th style="width:180px">步骤</th><th>栈里压了什么</th><th>在等什么</th></tr>
+  <tr><td>调用 fact(3)</td><td>fact(3)</td><td>等 fact(2) 的结果</td></tr>
+  <tr><td>调用 fact(2)</td><td>fact(3), fact(2)</td><td>等 fact(1) 的结果</td></tr>
+  <tr><td>调用 fact(1)</td><td>fact(3), fact(2), fact(1)</td><td>等 fact(0) 的结果</td></tr>
+  <tr><td>调用 fact(0)</td><td>…, fact(0)</td><td>到底了，直接返回 1</td></tr>
+  <tr><td>返回</td><td>一个个弹出</td><td>1 → 1×1=1 → 2×1=2 → 3×2=6</td></tr>
+</table>
+
+<div class="box warn">
+  <span class="bt">递归必须有两个东西，缺一不可</span>
+  <b>① 递归出口</b>（什么时候停）<br>
+  <b>② 递归体</b>（怎么把大问题缩成小问题）<br>
+  没有出口 → 无限递归 → 栈溢出（Stack Overflow）。程序员的日常死法之一。
+</div>
+
+<p><b>递归的复杂度怎么算：</b></p>
+
+<ul>
+  <li>时间：数<b>一共调用了多少次</b>，乘以每次的工作量。</li>
+  <li>空间：<b>递归深度</b>（栈最多同时压几层）。</li>
+</ul>
+
+<p>fact(n)：调用 n+1 次，空间 n+1 层 → 时间 O(n)，空间 O(n)。</p>
+
+<div class="box exam">
+  <span class="bt">教材爱考的一道题</span>
+  汉诺塔（Hanoi）：n 个盘从 A 挪到 C，借助 B，每次只能挪一个且大盘不能压小盘。<br>
+  递归思路：<b>把上面 n-1 个挪到 B → 把最大的挪到 C → 把 B 上的 n-1 个挪到 C。</b><br>
+  移动次数 T(n) = 2T(n-1) + 1，解得 <b>T(n) = 2ⁿ - 1</b>，时间复杂度 <b>O(2ⁿ)</b>。<br>
+  64 个盘要挪 1.8×10¹⁹ 次，一秒一次也得 5800 亿年。所以别指望计算机能算完。
+</div>
+
+<h4>应用三：表达式求值（教材也常提）</h4>
+
+<p>人看 <code>3 + 4 × 2</code> 知道先乘后加，计算机不会。<b>解决办法：转成“后缀表达式”，再从左到右扫一遍。</b></p>
+
+<table>
+  <tr><th style="width:130px">形式</th><th style="width:130px">例子</th><th>特点</th></tr>
+  <tr><td>中缀</td><td>3 + 4 × 2</td><td>人能看懂，但有优先级、括号的麻烦</td></tr>
+  <tr><td>后缀（逆波兰）</td><td>3 4 2 × +</td><td>没有括号，不用管优先级，计算机最爱</td></tr>
+</table>
+
+<p><b>后缀表达式的求值：遇到数字就入栈，遇到运算符就弹出两个算完再压回去。</b></p>
+
+<pre><code>3 4 2 × +   的处理过程：
+读 3 → 栈[3]
+读 4 → 栈[3,4]
+读 2 → 栈[3,4,2]
+读 × → 弹出 2 和 4，算 4×2=8，压回 → 栈[3,8]
+读 + → 弹出 8 和 3，算 3+8=11，压回 → 栈[11]
+最后栈里只剩一个数 = 答案</code></pre>
+
+<div class="box tip">
+  <span class="bt">为什么这个知识点重要</span>
+  它是“栈能把‘看似要记住全局’的问题，变成‘只看最近的一个’”的典型例子。<br>
+  考试一般考：给中缀式，写出后缀式；或给后缀式，算出结果。多练两道就会了。
+</div>
+
+<h3>3.4 队列的定义</h3>
+
+<div class="box tip">
+  <span class="bt">定义</span>
+  <b>队列 = 只允许在一端（队尾 rear）插入、另一端（队头 front）删除的线性表。</b><br>
+  插入叫<b>入队</b>，删除叫<b>出队</b>。特点：<b>先进先出（FIFO）</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  食堂排队：新来的站队尾，打饭的从队头走。<br>
+  你不能插队（只能队尾进），也不能从中间被人捞走（只能队头出）。这就是队列。
+</div>
+
+<h3 id="ch3-5">3.5 队列的存储结构</h3>
+
+<h4>① 顺序队列的“假溢出”问题（本章最大考点）</h4>
+
+<p>最朴素的想法：开个数组，front 和 rear 都从 0 开始，入队 rear++，出队 front++。</p>
+
+<p>问题来了：假设数组大小 5，你先入队 5 个，rear 到 5（满了），然后出队 3 个，front 到 3。此时数组前面 3 格是空的，但 rear 已经指到外面了——<b>程序会说“满了”，其实前面空着一大半。</b></p>
+
+<div class="box warn">
+  <span class="bt">这叫“假溢出”</span>
+  假溢出 = <b>明明有空间，但因为指针只往前走、不回头，所以用不上。</b><br>
+  解决：让它<b>绕回去</b>——把数组首尾相接，当成一个“环”。这就是<b>循环队列</b>。
+</div>
+
+<h4>② 循环队列（务必掌握）</h4>
+
+<p>核心操作：所有“+1”都改成“加 1 再对 MAXSIZE 取余”：</p>
+
+<pre><code>rear  = (rear + <span class="st">1</span>) % MAXSIZE;
+front = (front + <span class="st">1</span>) % MAXSIZE;</code></pre>
+
+<p>取余的含义：走到数组末尾（下标 MAXSIZE-1）之后，下一个变回 0，绕回开头。</p>
+
+<div class="box exam">
+  <span class="bt">三个公式，必须背下来</span>
+  <b>队空：</b> <code>front == rear</code><br>
+  <b>队满：</b> <code>(rear + 1) % MAXSIZE == front</code><br>
+  <b>元素个数：</b> <code>(rear - front + MAXSIZE) % MAXSIZE</code>
+</div>
+
+<div class="box warn">
+  <span class="bt">为什么队满要“牺牲一个格子”</span>
+  因为如果让队列真塞满，rear 会追上 front，此时 <code>front == rear</code>，和“队空”的判断撞车了，程序分不清。<br>
+  所以约定：<b>永远留一个空位不放东西</b>。这样“front==rear”只表示空，“rear 再走一步就撞上 front”表示满。<br>
+  这个“牺牲一个单元”的说法，考试特别爱考填空题。
+</div>
+
+<pre><code><span class="k">#define</span> MAXSIZE 100
+<span class="k">typedef</span> <span class="k">struct</span>{
+    <span class="ty">int</span> data[MAXSIZE];
+    <span class="ty">int</span> front, rear;    <span class="cm">// front 指队头元素，rear 指队尾元素的下一格</span>
+} SqQueue;
+
+<span class="k">void</span> InitQueue(SqQueue &amp;Q){ Q.front = Q.rear = <span class="st">0</span>; }
+
+<span class="k">bool</span> EnQueue(SqQueue &amp;Q, <span class="ty">int</span> x){
+    <span class="k">if</span>((Q.rear + <span class="st">1</span>) % MAXSIZE == Q.front) <span class="k">return</span> <span class="k">false</span>;  <span class="cm">// 满</span>
+    Q.data[Q.rear] = x;
+    Q.rear = (Q.rear + <span class="st">1</span>) % MAXSIZE;
+    <span class="k">return</span> <span class="k">true</span>;
+}
+
+<span class="k">bool</span> DeQueue(SqQueue &amp;Q, <span class="ty">int</span> &amp;x){
+    <span class="k">if</span>(Q.front == Q.rear) <span class="k">return</span> <span class="k">false</span>;   <span class="cm">// 空</span>
+    x = Q.data[Q.front];
+    Q.front = (Q.front + <span class="st">1</span>) % MAXSIZE;
+    <span class="k">return</span> <span class="k">true</span>;
+}
+
+<span class="ty">int</span> Length(SqQueue Q){
+    <span class="k">return</span> (Q.rear - Q.front + MAXSIZE) % MAXSIZE;
+}</code></pre>
+
+<div class="box tip">
+  <span class="bt">为什么要 “+ MAXSIZE” 再取余</span>
+  因为 rear 可能比 front 小（已经绕过去了），直接减会得负数。加一个 MAXSIZE 保证是正数，再取余又保证不超过 MAXSIZE。<br>
+  举例：MAXSIZE=10，front=8，rear=3 → (3-8+10)%10 = 5，正确，里面确实有 5 个元素。
+</div>
+
+<h4>③ 链队列</h4>
+
+<p>用链表实现队列：<b>队头在链表头（出队=删头），队尾在链表尾（入队=接尾）</b>。必须同时记住头指针和尾指针。</p>
+
+<pre><code><span class="k">typedef</span> <span class="k">struct</span> QNode{
+    <span class="ty">int</span> data;
+    <span class="k">struct</span> QNode *next;
+} QNode;
+
+<span class="k">typedef</span> <span class="k">struct</span>{
+    QNode *front, *rear;    <span class="cm">// 队头、队尾</span>
+} LinkQueue;</code></pre>
+
+<p>链队列通常<b>带一个头结点</b>，这样“空队列”和“最后一个元素出队”这两种特殊情况好处理。</p>
+
+<div class="box warn">
+  <span class="bt">链队列最容易漏的一步</span>
+  当队列里<b>只剩一个元素</b>，出队之后队列就空了。这时除了改 front，<b>还必须把 rear 也指回头结点</b>。否则 rear 变成野指针，下次入队直接崩。
+</div>
+
+<h3>3.6 队列的应用</h3>
+
+<h4>应用一：杨辉三角</h4>
+
+<p>杨辉三角的规律：每行两端是 1，中间每个数 = 上一行左边 + 上一行右边。用队列可以“一边出旧行，一边进新行”：</p>
+
+<pre><code><span class="cm">// 核心思路</span>
+把 0 1 1 塞进队列（前后各补一个 0 当边界）
+每次：出队两个 → 相加 → 输出 → 入队
+这样不用开二维数组，只要一个 O(n) 的队列</code></pre>
+
+<p>这个例子的意义是：<b>队列能实现“流水线”式的逐层处理</b>。</p>
+
+<h4>应用二：火车车厢重排</h4>
+
+<p>货运列车车厢编号乱序，要用“缓冲轨”（本质是栈）把它们重新排成 1,2,3… 的顺序。这题考的不是队列，而是“用一组栈模拟调度”。思路：每节车厢来了，找一条栈顶比它大的缓冲轨放进去；都放不下就新开一条。</p>
+
+<h4>应用三（虽然书上没重点讲，但极其重要）：BFS</h4>
+
+<p>图的广度优先搜索（第 7 章）、二叉树的层序遍历（第 5 章），内核都是一个队列。记住这句话：</p>
+
+<div class="box tip">
+  <span class="bt">一句话记住</span>
+  <b>“一层一层往外扩” 用队列；“一条道走到黑再回头” 用栈。</b><br>
+  这句话能帮你在第 5 章和第 7 章省下大量时间。
+</div>
+
+<h3>3.7 串（字符串）</h3>
+
+<h4>基本概念</h4>
+
+<div class="kv"><span class="kk">串</span><span>由零个或多个字符组成的有限序列，记作 S = "a₁a₂…aₙ"</span></div>
+<div class="kv"><span class="kk">串长</span><span>字符个数 n。n=0 叫空串（""）</span></div>
+<div class="kv"><span class="kk">空格串</span><span>只由空格组成的串，长度不为 0，别和空串搞混</span></div>
+<div class="kv"><span class="kk">子串</span><span>串中任意<b>连续</b>的一段。注意必须连续！</span></div>
+<div class="kv"><span class="kk">主串</span><span>包含子串的那个长串</span></div>
+<div class="kv"><span class="kk">位置</span><span>子串第一个字符在主串中的位序（从 1 开始）</span></div>
+
+<div class="box exam">
+  <span class="bt">常考小题</span>
+  串 "ababab" 有几个子串？<br>
+  长度 1：6 个；长度 2：5 个；长度 3：4 个；长度 4：3 个；长度 5：2 个；长度 6：1 个；再加空串 1 个。<br>
+  总共 6+5+4+3+2+1+1 = <b>22 个</b>。<br>
+  公式：n(n+1)/2 + 1（最后 +1 是空串）。
+</div>
+
+<h4>串的存储结构</h4>
+
+<ul>
+  <li><b>定长顺序存储</b>：开一个固定大小的字符数组，第 0 位存长度（或末尾加 '\0'）。缺点：超过长度会被截断。</li>
+  <li><b>堆分配存储</b>：用 <code>new char[n]</code> 按需分配。最常用。</li>
+  <li><b>块链存储</b>：每个结点存若干个字符。实际很少用。</li>
+</ul>
+
+<h3 id="ch3-kmp">串的模式匹配：从暴力到 KMP（全书硬骨头之一）</h3>
+
+<h4>先看暴力法（BF，Brute Force）</h4>
+
+<p>任务：在主串 S 里找子串 T 第一次出现的位置。</p>
+
+<p>暴力思路：从 S 的第 1 个字符开始，跟 T 逐字比对；不行就把起点往后挪一格，<b>从头再来</b>。</p>
+
+<pre><code><span class="ty">int</span> BF(<span class="ty">char</span> S[], <span class="ty">char</span> T[]){
+    <span class="ty">int</span> i = <span class="st">0</span>, j = <span class="st">0</span>;
+    <span class="k">while</span>(S[i] != <span class="st">'\0'</span> &amp;&amp; T[j] != <span class="st">'\0'</span>){
+        <span class="k">if</span>(S[i] == T[j]) { i++; j++; }   <span class="cm">// 对上了，一起往后</span>
+        <span class="k">else</span> { i = i - j + <span class="st">1</span>; j = <span class="st">0</span>; }   <span class="cm">// 不对，i 回退到本次起点的下一个</span>
+    }
+    <span class="k">if</span>(T[j] == <span class="st">'\0'</span>) <span class="k">return</span> i - j;      <span class="cm">// 找到了</span>
+    <span class="k">return</span> -<span class="st">1</span>;
+}</code></pre>
+
+<p>复杂度：最坏 <b>O(n×m)</b>。比如 S = "aaaaaab"，T = "aaab"，每次都要比对到最后一刻才发现不对，前面的功夫全白费。</p>
+
+<div class="box analogy">
+  <span class="bt">暴力法到底亏在哪</span>
+  你已经知道 S 的前 3 个字符是 "aaa" 了，回退一格重新比的时候，<b>又去比了一遍那几个 a</b>。<br>
+  就像你翻书找一句话，翻到第 50 页发现不是，然后从第 2 页开始重新一页页翻——明明可以不带这么傻。
+</div>
+
+<h4>KMP 的核心想法：i 不回头</h4>
+
+<div class="box tip">
+  <span class="bt">一句话</span>
+  <b>主串的指针 i 永不回退，只让子串的指针 j 往回跳。</b><br>
+  因为已经比对过的部分，信息我们都记下来了，不用重新看。
+</div>
+
+<p>那 j 该跳回哪里？答案是：<b>靠“最长相等前后缀”算出来。</b></p>
+
+<h4>关键概念：最长相等前后缀</h4>
+
+<p>对一个字符串，找它的一个“前缀”和一个“后缀”，让它们完全一样，并且尽可能长。</p>
+
+<div class="box analogy">
+  <span class="bt">例子：看 "ababa"</span>
+  前缀（去掉末尾）：a, ab, aba, abab<br>
+  后缀（去掉开头）：baba, aba, ba, a<br>
+  一样的有："a" 和 "aba"，最长的是 <b>"aba"，长度 3</b>。<br>
+  含义：这段字符串<b>开头 3 个字符和结尾 3 个字符完全相同</b>。
+</div>
+
+<p>为什么这个有用？因为如果已经匹配了 "ababa"，下一个字符不对，那么<b>“开头那 3 个”其实已经等于“结尾那 3 个”</b>，也就是说子串可以整体往后滑 2 格，j 直接跳到 3 的位置继续比，前面那些不用再看了。</p>
+
+<h4>next 数组：把每段前缀的答案记下来</h4>
+
+<p><code>next[j]</code> 的含义：<b>子串前 j 个字符（T[0..j-1]）的最长相等前后缀长度。</b></p>
+
+<p>以 T = "ababaca" 为例，手算过程：</p>
+
+<table>
+  <tr><th style="width:70px">j</th><th style="width:110px">前 j 个字符</th><th style="width:160px">最长相等前后缀</th><th style="width:70px">next[j]</th></tr>
+  <tr><td>0</td><td>（空）</td><td>无</td><td>0</td></tr>
+  <tr><td>1</td><td>a</td><td>无（前后缀不能是本身）</td><td>0</td></tr>
+  <tr><td>2</td><td>ab</td><td>无</td><td>0</td></tr>
+  <tr><td>3</td><td>aba</td><td>"a"</td><td>1</td></tr>
+  <tr><td>4</td><td>abab</td><td>"ab"</td><td>2</td></tr>
+  <tr><td>5</td><td>ababa</td><td>"aba"</td><td>3</td></tr>
+  <tr><td>6</td><td>ababac</td><td>无</td><td>0</td></tr>
+  <tr><td>7</td><td>ababaca</td><td>"a"</td><td>1</td></tr>
+</table>
+
+<div class="box tip">
+  <span class="bt">手算技巧（考试就靠这个）</span>
+  拿一根手指按住字符串开头，每次往后滑一格，看“前面露出来的部分”和“后面露出来的部分”对不对得上。<br>
+  对得上就记长度，取最大的那个。别去背代码，<b>画出来最快</b>。
+</div>
+
+<h4>next 数组的代码</h4>
+
+<pre><code><span class="k">void</span> getNext(<span class="k">const</span> <span class="ty">string</span> &amp;T, <span class="ty">int</span> next[]){
+    <span class="ty">int</span> m = T.size();
+    next[<span class="st">0</span>] = <span class="st">0</span>;
+    <span class="ty">int</span> k = <span class="st">0</span>;                    <span class="cm">// k = 当前已知的最长相等前后缀长度</span>
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt; m; i++){
+        <span class="k">while</span>(k &gt; <span class="st">0</span> &amp;&amp; T[i] != T[k])
+            k = next[k - <span class="st">1</span>];        <span class="cm">// 配不上，退而求其次</span>
+        <span class="k">if</span>(T[i] == T[k]) k++;      <span class="cm">// 配上了，长度 +1</span>
+        next[i] = k;
+    }
+}</code></pre>
+
+<h4>KMP 匹配的代码</h4>
+
+<pre><code><span class="ty">int</span> KMP(<span class="k">const</span> <span class="ty">string</span> &amp;S, <span class="k">const</span> <span class="ty">string</span> &amp;T){
+    <span class="ty">int</span> n = S.size(), m = T.size();
+    <span class="k">if</span>(m == <span class="st">0</span>) <span class="k">return</span> <span class="st">0</span>;
+    <span class="ty">int</span> *next = <span class="k">new</span> <span class="ty">int</span>[m];
+    getNext(T, next);
+
+    <span class="ty">int</span> k = <span class="st">0</span>;                     <span class="cm">// k = 当前已匹配上的字符数</span>
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n; i++){
+        <span class="k">while</span>(k &gt; <span class="st">0</span> &amp;&amp; S[i] != T[k])
+            k = next[k - <span class="st">1</span>];        <span class="cm">// 失配，j 往回跳，i 不动</span>
+        <span class="k">if</span>(S[i] == T[k]) k++;
+        <span class="k">if</span>(k == m){                  <span class="cm">// 全配上了</span>
+            <span class="k">delete</span>[] next;
+            <span class="k">return</span> i - m + <span class="st">1</span>;        <span class="cm">// 返回起始下标</span>
+        }
+    }
+    <span class="k">delete</span>[] next;
+    <span class="k">return</span> -<span class="st">1</span>;
+}</code></pre>
+
+<div class="box exam">
+  <span class="bt">KMP 必背三句话</span>
+  1. <b>时间复杂度 O(n+m)</b>：求 next 是 O(m)，匹配是 O(n)，总共线性。<br>
+  2. <b>空间复杂度 O(m)</b>：多开了 next 数组。<br>
+  3. <b>优势场景：主串长、子串里有很多“自我重复”</b>。如果子串里字符几乎不重复（比如 "abcdef"），KMP 和暴力差不多。
+</div>
+
+<div class="box warn">
+  <span class="bt">别被教材的“下标从 1 开始”搞晕</span>
+  有的教材 next 数组从 1 开始编号，而且整体加 1（next[1]=0, next[2]=1…）。<br>
+  本讲用的是<b>从 0 开始</b>的版本，next[j] 就是“长度”。<br>
+  两种写法算出来的<b>跳转结果是一样的</b>，只是编号错开一位。<b>考试按你老师讲的版本写</b>，别混着抄。
+</div>
+
+<div class="check">
+  <div class="ch">第 3 章自测</div>
+  <ol>
+    <li>栈和队列的根本区别是什么？各用一个词概括。</li>
+    <li>循环队列为什么要牺牲一个存储单元？不牺牲行不行？</li>
+    <li>MAXSIZE=10，front=8，rear=3，队列里有几个元素？</li>
+    <li>递归求阶乘，空间复杂度为什么是 O(n)？</li>
+    <li>KMP 里 next[j] 到底表示什么？用 "abab" 算一遍。</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 栈：后进先出（LIFO）；队列：先进先出（FIFO）。<br>
+    2. 不牺牲的话，队满时 rear 会追上 front，此时 front==rear 同时表示“空”和“满”，无法区分。<br>
+    3. (3-8+10)%10 = 5 个。<br>
+    4. 每次递归调用都会压一个栈帧，深度为 n，所以占 n 层栈空间。<br>
+    5. next[j] = 前 j 个字符的最长相等前后缀长度。对 "abab"：next = [0,0,1,2]。</p>
+  </details>
+</div>
+
+<div class="hr"></div>

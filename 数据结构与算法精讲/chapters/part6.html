@@ -1,0 +1,783 @@
+<h2 id="ch10">第 10 章 排序</h2>
+
+<p>这一章是整本书<b>性价比最高</b>的一章：8 个算法，套路固定，考试必考，背下来就能拿分。</p>
+
+<h3>10.1 基本概念</h3>
+
+<div class="kv"><span class="kk">排序</span><span>把一组记录按关键字从小到大（或从大到小）重新排列</span></div>
+<div class="kv"><span class="kk">内排序</span><span>数据全在内存里排。本章讲的都是内排序</span></div>
+<div class="kv"><span class="kk">外排序</span><span>数据太大装不下，要借助硬盘（多路归并）</span></div>
+
+<div class="box tip">
+  <span class="bt">稳定性：一个必须搞清楚的概念</span>
+  <b>如果两个元素的关键字相等，排序后它们的相对次序没变，这个算法就是“稳定的”。</b><br>
+  例：原始 <code>(80, 张三), (80, 李四)</code>，张三在李四前面。<br>
+  稳定排序后：张三还在李四前面 ✔<br>
+  不稳定排序后：可能变成李四在前 ✘
+</div>
+
+<div class="box analogy">
+  <span class="bt">为什么稳定性重要</span>
+  先按“姓名”排好，再按“分数”排。<br>
+  如果第二次排序是<b>稳定</b>的，那同分的人仍按姓名的顺序排列——相当于“多关键字排序”。<br>
+  如果<b>不稳定</b>，同分的人顺序就乱了，之前的功夫白费。
+</div>
+
+<p><b>注意：</b>稳定性和“算法好不好”没关系，只是<b>性质不同</b>。快排不稳定，但它是最快的通用排序。</p>
+
+<h3>10.2 插入排序</h3>
+
+<h4>① 直接插入排序</h4>
+
+<div class="box tip">
+  <span class="bt">思路：像摸扑克牌</span>
+  左手是已经排好的牌，右手每次摸一张，<b>从右往左找位置插进去</b>。
+</div>
+
+<pre><code><span class="k">void</span> InsertSort(<span class="ty">int</span> a[], <span class="ty">int</span> n){
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt; n; i++){       <span class="cm">// a[0] 单独一个，本身有序</span>
+        <span class="ty">int</span> key = a[i];              <span class="cm">// 摸到的这张牌</span>
+        <span class="ty">int</span> j = i - <span class="st">1</span>;
+        <span class="k">while</span>(j &gt;= <span class="st">0</span> &amp;&amp; a[j] &gt; key){  <span class="cm">// 比 key 大的都往后挪</span>
+            a[j + <span class="st">1</span>] = a[j];
+            j--;
+        }
+        a[j + <span class="st">1</span>] = key;              <span class="cm">// 插进空出来的位置</span>
+    }
+}</code></pre>
+
+<p><b>手算：</b>对 <code>49 38 65 97 76</code> 排序</p>
+
+<table>
+  <tr><th style="width:80px">趟</th><th style="width:120px">摸到的牌</th><th>排完的样子</th></tr>
+  <tr><td>初始</td><td>—</td><td>[49] 38 65 97 76</td></tr>
+  <tr><td>1</td><td>38</td><td>[38 49] 65 97 76</td></tr>
+  <tr><td>2</td><td>65</td><td>[38 49 65] 97 76</td></tr>
+  <tr><td>3</td><td>97</td><td>[38 49 65 97] 76</td></tr>
+  <tr><td>4</td><td>76</td><td>[38 49 65 76 97]</td></tr>
+</table>
+
+<table>
+  <tr><th style="width:150px">指标</th><th>结果</th><th>说明</th></tr>
+  <tr><td>最好情况</td><td>O(n)</td><td>已经有序，每个元素只比 1 次、不挪</td></tr>
+  <tr><td>最坏情况</td><td>O(n²)</td><td>完全逆序，每次都要挪到头</td></tr>
+  <tr><td>平均</td><td>O(n²)</td><td>—</td></tr>
+  <tr><td>空间</td><td>O(1)</td><td>只用一个临时变量</td></tr>
+  <tr><td>稳定性</td><td><b>稳定</b></td><td>循环条件是 a[j] &gt; key（不是 ≥），相等时不挪，所以稳定</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">考点：为什么是稳定的</span>
+  关键就在 <code>a[j] &gt; key</code> 这个<b>大于号</b>。如果写成 <code>&gt;=</code>，相等的元素就会被挪到后面，变成不稳定。<br>
+  这个细节考试爱问。
+</div>
+
+<h4>② 折半插入排序</h4>
+
+<p>思路：前面已经排好序了，那“找插入位置”就不用一个个比，<b>直接折半查找</b>。</p>
+
+<ul>
+  <li><b>比较次数</b>：从 O(n²) 降到 <b>O(n log n)</b>。</li>
+  <li><b>移动次数</b>：<b>没变</b>，还是 O(n²)。</li>
+  <li>所以总复杂度<b>仍然是 O(n²)</b>。</li>
+  <li>稳定性：<b>稳定</b>（找到相同元素时插在后面）。</li>
+</ul>
+
+<div class="box warn">
+  <span class="bt">常见误解</span>
+  “折半插入排序时间复杂度是 O(n log n)”——<b>错</b>。<br>
+  <b>只减少了比较，没减少移动</b>，而移动才是大头。总时间还是 O(n²)。<br>
+  这就是“优化了一半”的典型例子。
+</div>
+
+<h4>③ 希尔排序（缩小增量排序）</h4>
+
+<div class="box tip">
+  <span class="bt">思路：先粗排，再细排</span>
+  取一个增量 d（比如 n/2），把相隔 d 的元素分成一组，组内做插入排序；<br>
+  然后 d 减半，再来一轮；<br>
+  直到 d = 1，做最后一次完整插入排序。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  整理一副乱七八糟的扑克：<br>
+  先<b>隔几张分组</b>大致理一理（大牌往右、小牌往左），几轮下来整体已经“大致有序”了；<br>
+  最后再从头到尾仔细理一遍，这一遍几乎不用挪动，很快就完成。<br>
+  <b>它的聪明之处在于：让最后一次插入排序面对的是一个“几乎有序”的序列，而插入排序在近乎有序时接近 O(n)。</b>
+</div>
+
+<p><b>手算：</b><code>49 38 65 97 76 13 27 49</code>（n=8）</p>
+
+<table>
+  <tr><th style="width:90px">增量 d</th><th>分组</th><th>结果</th></tr>
+  <tr><td>4</td><td>(49,76) (38,13) (65,27) (97,49)</td><td>49 13 27 49 76 38 65 97</td></tr>
+  <tr><td>2</td><td>(49,27,76,65) (13,49,38,97)</td><td>27 13 49 38 65 49 76 97</td></tr>
+  <tr><td>1</td><td>全体</td><td>13 27 38 49 49 65 76 97</td></tr>
+</table>
+
+<table>
+  <tr><th style="width:150px">指标</th><th>结果</th></tr>
+  <tr><td>时间复杂度</td><td>约 <b>O(n^1.3)</b>，最坏 O(n²)，<b>取决于增量序列</b></td></tr>
+  <tr><td>空间</td><td>O(1)</td></tr>
+  <tr><td>稳定性</td><td><b>不稳定</b>（相同元素可能被分到不同组，顺序会乱）</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">希尔排序的关键考点</span>
+  <b>① 时间复杂度取决于增量序列的选取</b>，这是它最特殊的地方，别的排序都没有这个性质。<br>
+  <b>② 增量必须最后等于 1</b>，否则不能保证排好。<br>
+  <b>③ 不稳定。</b>只举一个反例即可：<code>49 38 65 97 76 13 27 49'</code>，d=4 时两个 49 换了位置。
+</div>
+
+<h3>10.3 交换排序</h3>
+
+<h4>① 冒泡排序</h4>
+
+<div class="box tip">
+  <span class="bt">思路：相邻两个比，大的往后冒</span>
+  每一趟从头到尾扫一遍，<b>相邻两个如果前面比后面大就交换</b>。<br>
+  一趟下来，最大的元素一定被“冒”到最后。<br>
+  n-1 趟之后就全排好了。
+</div>
+
+<pre><code><span class="k">void</span> BubbleSort(<span class="ty">int</span> a[], <span class="ty">int</span> n){
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">0</span>; i &lt; n - <span class="st">1</span>; i++){
+        <span class="ty">bool</span> flag = <span class="k">false</span>;                <span class="cm">// 这一趟有没有换过</span>
+        <span class="k">for</span>(<span class="ty">int</span> j = <span class="st">0</span>; j &lt; n - <span class="st">1</span> - i; j++)
+            <span class="k">if</span>(a[j] &gt; a[j + <span class="st">1</span>]){
+                swap(a[j], a[j + <span class="st">1</span>]);
+                flag = <span class="k">true</span>;
+            }
+        <span class="k">if</span>(!flag) <span class="k">break</span>;                 <span class="cm">// 一趟没换 → 已经有序，提前收工</span>
+    }
+}</code></pre>
+
+<table>
+  <tr><th style="width:150px">指标</th><th>结果</th></tr>
+  <tr><td>最好情况</td><td><b>O(n)</b>（已有序，一趟就 break）</td></tr>
+  <tr><td>最坏/平均</td><td>O(n²)</td></tr>
+  <tr><td>空间</td><td>O(1)</td></tr>
+  <tr><td>稳定性</td><td><b>稳定</b>（条件是 a[j] &gt; a[j+1]，相等不换）</td></tr>
+</table>
+
+<div class="box tip">
+  <span class="bt">冒泡的一个有用性质</span>
+  每一趟结束后，<b>至少有一个元素到了最终位置</b>（本趟最大的那个）。<br>
+  所以如果题目问“第 k 趟后序列长什么样”，只要做 k 趟就行。<b>这个特别爱考。</b>
+</div>
+
+<h4>② 快速排序（最重要的排序算法）</h4>
+
+<div class="box tip">
+  <span class="bt">思路：选个基准，小的甩左边，大的甩右边</span>
+  ① 从序列里挑一个元素当<b>基准（pivot）</b>（一般取第一个）。<br>
+  ② <b>划分（partition）</b>：把所有比它小的放左边，比它大的放右边，它自己落到最终位置。<br>
+  ③ 对左右两半<b>递归</b>做同样的事。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  体育课排队，老师随便点一个人当“标杆”：“比他矮的站左边，比他高的站右边。”<br>
+  这一下，标杆的位置就永久确定了。<br>
+  然后左边那堆、右边那堆，各自再点一个标杆，重复。<br>
+  分到最后每堆只剩一个人，队伍就排好了。
+</div>
+
+<p><b>划分的手算（考试必考）：</b>对 <code>49 38 65 97 76 13 27 49</code> 做一趟快排（取 49 为基准）。</p>
+
+<p>经典做法是“<b>挖坑填数 + 双指针</b>”：low 指左，high 指右，先把基准挖出来存着（low 处成了“坑”）。</p>
+
+<table>
+  <tr><th style="width:70px">步骤</th><th>动作</th><th>序列状态</th></tr>
+  <tr><td>初始</td><td>key=49，坑在 low=0</td><td>[坑] 38 65 97 76 13 27 49</td></tr>
+  <tr><td>1</td><td>high 从右往左找比 key 小的：49 &lt; 49? 不小于；27 &lt; 49 ✔ → 27 填坑</td><td>27 38 65 97 76 13 [坑] 49</td></tr>
+  <tr><td>2</td><td>low 从左往右找比 key 大的：38 不大；65 &gt; 49 ✔ → 65 填坑</td><td>27 38 [坑] 97 76 13 65 49</td></tr>
+  <tr><td>3</td><td>high 继续左移：13 &lt; 49 ✔ → 13 填坑</td><td>27 38 13 97 76 [坑] 65 49</td></tr>
+  <tr><td>4</td><td>low 继续右移：97 &gt; 49 ✔ → 97 填坑</td><td>27 38 13 [坑] 76 97 65 49</td></tr>
+  <tr><td>5</td><td>low 右移遇上 high（都到 3 号位）→ 把 key 填进去</td><td><b>27 38 13 [49] 76 97 65 49</b></td></tr>
+</table>
+
+<p>一趟结束，49 到了最终位置（下标 3），左边全 ≤49，右边全 ≥49。</p>
+
+<pre><code><span class="ty">int</span> Partition(<span class="ty">int</span> a[], <span class="ty">int</span> low, <span class="ty">int</span> high){
+    <span class="ty">int</span> key = a[low];                  <span class="cm">// 挖坑</span>
+    <span class="k">while</span>(low &lt; high){
+        <span class="k">while</span>(low &lt; high &amp;&amp; a[high] &gt;= key) high--;   <span class="cm">// 从右找小的</span>
+        a[low] = a[high];
+        <span class="k">while</span>(low &lt; high &amp;&amp; a[low] &lt;= key) low++;      <span class="cm">// 从左找大的</span>
+        a[high] = a[low];
+    }
+    a[low] = key;
+    <span class="k">return</span> low;                        <span class="cm">// 返回基准的最终位置</span>
+}
+
+<span class="k">void</span> QuickSort(<span class="ty">int</span> a[], <span class="ty">int</span> low, <span class="ty">int</span> high){
+    <span class="k">if</span>(low &lt; high){
+        <span class="ty">int</span> p = Partition(a, low, high);
+        QuickSort(a, low, p - <span class="st">1</span>);       <span class="cm">// 左半</span>
+        QuickSort(a, p + <span class="st">1</span>, high);      <span class="cm">// 右半</span>
+    }
+}</code></pre>
+
+<table>
+  <tr><th style="width:170px">指标</th><th>结果</th><th>说明</th></tr>
+  <tr><td>最好 / 平均</td><td><b>O(n log n)</b></td><td>每次划分都比较均匀</td></tr>
+  <tr><td><b>最坏</b></td><td><b>O(n²)</b></td><td><b>序列已有序（或逆序）时</b>，每次划分一边空一边剩 n-1 个</td></tr>
+  <tr><td>空间</td><td>O(log n)～O(n)</td><td>递归栈，最坏退化成 O(n)</td></tr>
+  <tr><td>稳定性</td><td><b>不稳定</b></td><td>划分时来回甩，相对次序会变</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">快排的三个必考点</span>
+  ① <b>最坏情况是“已经有序”</b>——这个反直觉，但年年考。<br>
+  ② <b>平均性能是所有内排序里最好的</b>（虽然和堆排、归并同为 O(nlogn)，但常数小）。<br>
+  ③ <b>不稳定。</b><br>
+  改进办法：基准随机选（随机化快排）、三数取中。
+</div>
+
+<h3>10.4 选择排序</h3>
+
+<h4>① 简单选择排序</h4>
+
+<div class="box tip">
+  <span class="bt">思路：每趟选出最小的，放到最前面</span>
+  第 i 趟：在 i 到 n-1 里找最小的，和位置 i 交换。<br>
+  和冒泡的区别：<b>冒泡是“边比边换”，选择是“先找出最小的，最后换一次”。</b>
+</div>
+
+<table>
+  <tr><th style="width:150px">指标</th><th>结果</th></tr>
+  <tr><td>时间</td><td><b>O(n²)</b>（不管什么情况，都逃不掉）</td></tr>
+  <tr><td>交换次数</td><td>最多 n-1 次（<b>移动次数最少</b>，这是它的优点）</td></tr>
+  <tr><td>空间</td><td>O(1)</td></tr>
+  <tr><td>稳定性</td><td><b>不稳定</b>（交换会跨越相同元素）</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">不稳定的经典反例</span>
+  序列 <code>2, 2, 1</code>：第一趟选最小的 1，和第一个 2 交换 → <code>1, 2, 2</code>。<br>
+  看起来没问题？但原来的两个 2 的相对次序已经变了（原来第 1 个 2 被换到了最后）。<br>
+  所以<b>简单选择排序不稳定</b>。
+</div>
+
+<h4>② 堆排序</h4>
+
+<div class="box tip">
+  <span class="bt">思路：反复取堆顶</span>
+  ① 把数组<b>建成大根堆</b>（第 5 章学的）。<br>
+  ② 把堆顶（最大值）和<b>最后一个元素交换</b>，然后堆的大小减 1（最大值就排好了）。<br>
+  ③ 对新的堆顶做一次<b>下沉调整</b>，恢复大根堆。<br>
+  ④ 重复 ②③，直到只剩一个元素。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  一群人比身高，选出最高的站到最后面，然后剩下的人重新选，站到倒数第二……<br>
+  <b>关键技巧：不需要每次重新全部比一遍</b>，因为堆的结构已经把“谁可能是最高的”缩小到少数几个人了。
+</div>
+
+<p><b>手算：</b>对 <code>49 38 65 97 76 13 27 49</code> 建大根堆。</p>
+
+<pre><code>初始数组（下标从0开始，n=8）：
+        49
+       /  \
+     38    65
+    / \    / \
+   97 76  13 27
+  /
+ 49
+
+从最后一个非叶结点（下标 3，值 97）开始往前调整：
+① 调整 97：孩子 49 &lt; 97 ✔ 不动
+② 调整 65：孩子 13、27 都小 ✔ 不动
+③ 调整 38：孩子 97、76，最大是 97 &gt; 38 → 交换
+        49
+       /  \
+     97    65
+    / \    / \
+   38 76  13 27
+  /
+ 49
+④ 调整 49（根）：孩子 97、65，最大 97 &gt; 49 → 交换
+        97
+       /  \
+     49    65
+    / \    / \
+   38 76  13 27
+  /
+ 49
+  继续对换下去的 49 调整：孩子 49，不比它大 → 停
+
+最终大根堆：97 49 65 38 76 13 27 49</code></pre>
+
+<table>
+  <tr><th style="width:170px">指标</th><th>结果</th></tr>
+  <tr><td>时间</td><td><b>O(n log n)</b>（建堆 O(n) + n 次调整，每次 O(log n)）</td></tr>
+  <tr><td>空间</td><td><b>O(1)</b>（原地排序，这是它最大的优势）</td></tr>
+  <tr><td>稳定性</td><td><b>不稳定</b></td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">堆排序的定位</span>
+  <b>它是唯一一个“时间 O(nlogn) + 空间 O(1)”的排序。</b><br>
+  适合“内存紧张、又要求稳定性能”的场景（比如嵌入式）。<br>
+  缺点是：<b>不稳定</b>，而且实际跑起来比快排慢（因为跳跃访问，缓存不友好）。
+</div>
+
+<h3>10.5 归并排序</h3>
+
+<div class="box tip">
+  <span class="bt">思路：先分到只剩一个，再两两合并</span>
+  ① <b>分</b>：把序列从中间劈成两半，各自递归排序。<br>
+  ② <b>合</b>：把两个排好序的子序列，合并成一个有序序列（就是第 2 章讲的“两个有序表合并”）。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  两队人各自已经按身高排好了，现在要合成一队：<br>
+  <b>两个队首各出一个人比，矮的先走</b>，然后下一个再比……一遍走完，合并完成。
+</div>
+
+<pre><code><span class="k">void</span> Merge(<span class="ty">int</span> a[], <span class="ty">int</span> tmp[], <span class="ty">int</span> l, <span class="ty">int</span> mid, <span class="ty">int</span> r){
+    <span class="ty">int</span> i = l, j = mid + <span class="st">1</span>, k = l;
+    <span class="k">while</span>(i &lt;= mid &amp;&amp; j &lt;= r){
+        <span class="k">if</span>(a[i] &lt;= a[j]) tmp[k++] = a[i++];   <span class="cm">// &lt;= 保证稳定</span>
+        <span class="k">else</span>              tmp[k++] = a[j++];
+    }
+    <span class="k">while</span>(i &lt;= mid) tmp[k++] = a[i++];
+    <span class="k">while</span>(j &lt;= r)   tmp[k++] = a[j++];
+    <span class="k">for</span>(<span class="ty">int</span> t = l; t &lt;= r; t++) a[t] = tmp[t];
+}
+
+<span class="k">void</span> MergeSort(<span class="ty">int</span> a[], <span class="ty">int</span> tmp[], <span class="ty">int</span> l, <span class="ty">int</span> r){
+    <span class="k">if</span>(l &gt;= r) <span class="k">return</span>;
+    <span class="ty">int</span> mid = (l + r) / <span class="st">2</span>;
+    MergeSort(a, tmp, l, mid);        <span class="cm">// 左半</span>
+    MergeSort(a, tmp, mid + <span class="st">1</span>, r);  <span class="cm">// 右半</span>
+    Merge(a, tmp, l, mid, r);         <span class="cm">// 合并</span>
+}</code></pre>
+
+<table>
+  <tr><th style="width:170px">指标</th><th>结果</th></tr>
+  <tr><td>时间</td><td><b>O(n log n)</b>，<b>最好最坏平均都一样</b>（这点很稳）</td></tr>
+  <tr><td>空间</td><td><b>O(n)</b>（要一个临时数组，这是它的代价）</td></tr>
+  <tr><td>稳定性</td><td><b>稳定</b></td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">归并的三个特点</span>
+  ① <b>唯一的“稳定 + O(nlogn)”</b>的组合（在内排序里）。<br>
+  ② <b>空间 O(n)</b>，用空间换时间。<br>
+  ③ <b>特别适合链表排序</b>（链表合并不用额外空间）和<b>外部排序</b>（大文件）。
+</div>
+
+<h3>10.6 基数排序</h3>
+
+<div class="box tip">
+  <span class="bt">思路：按位分桶，从低位到高位</span>
+  不比较关键字大小，而是<b>一位一位地分配和收集</b>。<br>
+  例：{278, 109, 63, 930, 589, 184, 505, 269, 8, 83}<br>
+  ① 按个位分到 0～9 十个桶，按顺序收集；<br>
+  ② 按十位分桶，收集；<br>
+  ③ 按百位分桶，收集 → 有序。
+</div>
+
+<table>
+  <tr><th style="width:170px">指标</th><th>结果</th></tr>
+  <tr><td>时间</td><td><b>O(d × (n + r))</b>，d = 位数，r = 基数（十进制是 10）</td></tr>
+  <tr><td>空间</td><td>O(n + r)</td></tr>
+  <tr><td>稳定性</td><td><b>稳定</b>（必须稳定，否则高位排完低位就乱了）</td></tr>
+</table>
+
+<div class="box warn">
+  <span class="bt">基数排序的关键</span>
+  <b>必须从低位开始排（LSD）</b>，而且每一趟分配收集<b>必须稳定</b>。<br>
+  因为高位是“主要”的，低位是“次要”的。先排次要的，再排主要的，主要的不动次要的——这正是“稳定”在起作用。
+</div>
+
+<h3 id="ch10-table">10.7 八种排序总对比（这张表必须背下来）</h3>
+
+<table>
+  <tr>
+    <th style="width:120px">算法</th><th>最好</th><th>平均</th><th>最坏</th><th>空间</th><th>稳定</th><th>特点一句话</th>
+  </tr>
+  <tr><td><b>直接插入</b></td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td style="color:#0f7b52">✔</td><td>近乎有序时飞快</td></tr>
+  <tr><td><b>折半插入</b></td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td style="color:#0f7b52">✔</td><td>只减少比较，不减少移动</td></tr>
+  <tr><td><b>希尔</b></td><td>—</td><td>~O(n^1.3)</td><td>O(n²)</td><td>O(1)</td><td style="color:#b42318">✘</td><td>取决于增量序列</td></tr>
+  <tr><td><b>冒泡</b></td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td style="color:#0f7b52">✔</td><td>每趟至少定一个位置</td></tr>
+  <tr><td><b>快速</b></td><td>O(nlogn)</td><td>O(nlogn)</td><td><b>O(n²)</b></td><td>O(logn)</td><td style="color:#b42318">✘</td><td>平均最快，已有序时最慢</td></tr>
+  <tr><td><b>简单选择</b></td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td style="color:#b42318">✘</td><td>交换次数最少</td></tr>
+  <tr><td><b>堆排序</b></td><td>O(nlogn)</td><td>O(nlogn)</td><td>O(nlogn)</td><td><b>O(1)</b></td><td style="color:#b42318">✘</td><td>唯一 O(nlogn)+O(1)</td></tr>
+  <tr><td><b>归并</b></td><td>O(nlogn)</td><td>O(nlogn)</td><td>O(nlogn)</td><td>O(n)</td><td style="color:#0f7b52">✔</td><td>唯一稳定 + nlogn</td></tr>
+  <tr><td><b>基数</b></td><td>O(d(n+r))</td><td>同左</td><td>同左</td><td>O(n+r)</td><td style="color:#0f7b52">✔</td><td>不比较，按位分桶</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">这张表的 5 个“唯一”，是选择题最爱考的</span>
+  ① <b>唯一不稳定 + O(nlogn) + O(1)</b>：堆排序<br>
+  ② <b>唯一稳定 + O(nlogn)</b>：归并排序<br>
+  ③ <b>最坏 O(n²) 的 nlogn 算法</b>：快速排序<br>
+  ④ <b>交换次数最少</b>：简单选择排序<br>
+  ⑤ <b>时间复杂度取决于增量</b>：希尔排序
+</div>
+
+<div class="box tip">
+  <span class="bt">背口诀</span>
+  <b>稳定：</b>插入、冒泡、归并、基数 —— 记“<b>插冒归基</b>”。<br>
+  <b>不稳定：</b>希尔、快排、选择、堆 —— 记“<b>希快选堆</b>”。<br>
+  <b>O(nlogn)：</b>快排、堆、归并 —— 记“<b>快堆归</b>”。
+</div>
+
+<h4>怎么选排序算法（简答题模板）</h4>
+
+<ul>
+  <li><b>n 很小（&lt;50）</b>：直接插入排序。简单，常数小。</li>
+  <li><b>n 很大，要求稳定</b>：归并排序。</li>
+  <li><b>n 很大，内存紧张</b>：堆排序（空间 O(1)）。</li>
+  <li><b>n 很大，一般情况</b>：快速排序（平均最快）。</li>
+  <li><b>基本有序</b>：直接插入或冒泡，接近 O(n)。</li>
+  <li><b>关键字是整数且位数不多</b>：基数排序，能到线性。</li>
+</ul>
+
+<div class="check">
+  <div class="ch">第 10 章自测</div>
+  <ol>
+    <li>哪几个排序是稳定的？</li>
+    <li>快速排序最坏情况是什么？为什么？</li>
+    <li>堆排序的空间复杂度为什么是 O(1)？</li>
+    <li>归并排序的空间复杂度为什么是 O(n)？</li>
+    <li>基数排序为什么必须从低位开始？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 直接插入、折半插入、冒泡、归并、基数。<br>
+    2. 序列已经有序或逆序时，退化成 O(n²)，因为每次划分都一边空、一边 n-1 个。<br>
+    3. 它在原数组上就地交换，不需要额外数组。<br>
+    4. 合并两个有序段时需要一个和原数组等长的临时数组。<br>
+    5. 因为高位是主要关键字、低位是次要的；从低位开始，靠“稳定”保住上一次的结果。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
+
+<h2 id="ch11">第 11 章 经典算法设计方法</h2>
+
+<p>最后一章不教数据结构，教<b>思路</b>。四种套路：分治、贪心、动态规划、搜索。学会这四种，见到新题也知道从哪儿下手。</p>
+
+<h3>11.1 分治法（Divide and Conquer）</h3>
+
+<div class="box tip">
+  <span class="bt">三步走</span>
+  <b>① 分（Divide）</b>：把大问题拆成几个规模更小的同类子问题。<br>
+  <b>② 治（Conquer）</b>：递归地解决这些子问题。<br>
+  <b>③ 合（Combine）</b>：把子问题的解合并成原问题的解。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  要数清一箱硬币：<br>
+  一个人数要数一小时；<br>
+  <b>把硬币分成 4 堆，4 个人各数一堆，最后加起来</b>——这就是分治。
+</div>
+
+<p><b>你已经见过很多分治了：</b></p>
+
+<table>
+  <tr><th style="width:200px">算法</th><th>怎么分的</th><th>怎么合的</th></tr>
+  <tr><td>二分查找</td><td>砍掉一半</td><td>不用合（直接返回）</td></tr>
+  <tr><td>归并排序</td><td>从中间劈开</td><td>合并两个有序段</td></tr>
+  <tr><td>快速排序</td><td>按基准划分</td><td>不用合（原地就排好了）</td></tr>
+  <tr><td>汉诺塔</td><td>n-1 个盘子</td><td>依次移动</td></tr>
+</table>
+
+<div class="box exam">
+  <span class="bt">分治法能用的前提（三个条件）</span>
+  ① <b>可分解</b>：问题能拆成规模更小的同类问题；<br>
+  ② <b>可合并</b>：子问题的解能合并成原问题的解（<b>这条件最容易不满足</b>）；<br>
+  ③ <b>子问题独立</b>：子问题之间不重叠、不互相依赖。<br>
+  <span style="color:#b42318">第 ③ 条最关键：如果子问题大量重复，分治就退化成指数级，这时候要用<b>动态规划</b>。</span>
+</div>
+
+<h4>经典例子：大整数乘法</h4>
+
+<p>普通乘法算两个 n 位数要 O(n²)。分治的思路：把每个数拆成“高位 + 低位”：</p>
+
+<pre><code>X = A × 10^(n/2) + B
+Y = C × 10^(n/2) + D
+
+XY = AC × 10ⁿ + (AD + BC) × 10^(n/2) + BD</code></pre>
+
+<p>看起来要算 4 次乘法（AC、AD、BC、BD），复杂度 T(n) = 4T(n/2) + O(n) = <b>O(n²)</b>，没变好。</p>
+
+<p><b>关键技巧</b>：用 (A+B)(C+D) = AC + AD + BC + BD 这个恒等式，把 AD+BC 换成 (A+B)(C+D) − AC − BD。这样只要算 <b>3 次</b>乘法：</p>
+
+<div class="formula">
+T(n) = 3T(n/2) + O(n) → <b>O(n<sup>log₂3</sup>) ≈ O(n<sup>1.585</sup>)</b>
+</div>
+
+<div class="box tip">
+  <span class="bt">这件事的意义</span>
+  从 n² 降到 n^1.585，看着不多，但 n 很大时差好几个数量级。<br>
+  <b>分治的威力常常来自“减少子问题的个数”</b>，而不是简单的拆开。
+</div>
+
+<h3>11.2 贪心法（Greedy）</h3>
+
+<div class="box tip">
+  <span class="bt">核心思想</span>
+  <b>每一步都选“当前看起来最好”的那个，选了就不后悔、不回头。</b><br>
+  特点是<b>局部最优 → 期望全局最优</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  找零钱：要凑 66 块，你肯定先拿最大面额的 50，再拿 10，再拿 5，再拿 1。<br>
+  <b>每次都拿“不超过剩余金额的最大面额”</b>——这就是贪心。<br>
+  对人民币（1、5、10、20、50、100）这个策略是对的；但如果面额是 1、3、4，凑 6 块，贪心会拿 4+1+1（3 枚），而最优是 3+3（2 枚）。<b>贪心就错了。</b>
+</div>
+
+<div class="box exam">
+  <span class="bt">贪心能用的两个前提（必考）</span>
+  <b>① 贪心选择性质</b>：每一步的局部最优选择，能导致全局最优。<br>
+  <b>② 最优子结构</b>：一个问题的最优解包含其子问题的最优解。<br>
+  <span style="color:#b42318">注意：<b>满足最优子结构不代表能用贪心</b>（动态规划也满足）。贪心还额外要求“贪心选择性质”。</span>
+</div>
+
+<h4>经典例子 ①：活动安排问题</h4>
+
+<p>有一堆活动，每个有开始时间和结束时间，同一时间只能参加一个，问最多能参加几个。</p>
+
+<div class="box exam">
+  <span class="bt">贪心策略：按“结束时间最早”排序，能参加就参加</span>
+  为什么不是“开始最早”或“持续时间最短”？<br>
+  <b>因为结束越早，剩下的时间越多</b>，给后面的活动留的余地越大。<br>
+  这个策略可以严格证明是最优的。
+</div>
+
+<pre><code><span class="cm">// 按结束时间升序排好之后</span>
+<span class="ty">int</span> count = <span class="st">1</span>;
+<span class="ty">int</span> lastEnd = a[<span class="st">0</span>].end;
+<span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt; n; i++){
+    <span class="k">if</span>(a[i].start &gt;= lastEnd){    <span class="cm">// 和上一个不冲突</span>
+        count++;
+        lastEnd = a[i].end;
+    }
+}</code></pre>
+
+<h4>经典例子 ②：分数背包</h4>
+
+<p>背包容量有限，物品可以切开带走（比如装沙子、装油），求最大价值。</p>
+
+<p><b>贪心策略：按“单位重量价值”从高到低装，装不下就切一块。</b>这个是对的。</p>
+
+<div class="box warn">
+  <span class="bt">重要区分</span>
+  <b>分数背包 → 贪心可解</b>（能切）。<br>
+  <b>0-1 背包 → 贪心不行</b>（不能切，只能整件拿或不拿），必须用<b>动态规划</b>。<br>
+  这是考试最爱的对比题。
+</div>
+
+<h4>其他贪心算法（都学过）</h4>
+
+<ul>
+  <li><b>哈夫曼编码</b>：每次合并最小的两个 → 全局 WPL 最小。</li>
+  <li><b>Prim / Kruskal</b>：最小生成树，每次选最小的边。</li>
+  <li><b>Dijkstra</b>：每次选当前距离最小的点。</li>
+</ul>
+
+<h3 id="ch11-dp">11.3 动态规划（DP）</h3>
+
+<div class="box tip">
+  <span class="bt">核心思想</span>
+  <b>把大问题拆成子问题，但记住每个子问题的答案，避免重复计算。</b><br>
+  两句话概括：<b>① 状态转移方程；② 用表格存中间结果。</b>
+</div>
+
+<div class="box analogy">
+  <span class="bt">分治 vs 动态规划（一句话分清）</span>
+  <b>分治</b>：把问题拆开，子问题<b>互不相干</b>，各算各的，最后合并。<br>
+  <b>动态规划</b>：把问题拆开，子问题<b>大量重复</b>，所以算一次就存起来，下次直接用。<br>
+  例子：算斐波那契 f(5) 要 f(4) 和 f(3)，算 f(4) 又要 f(3)——<b>f(3) 被算了两次</b>。分治会重复算，DP 会存起来。
+</div>
+
+<h4>入门：斐波那契数列</h4>
+
+<pre><code><span class="cm">// 递归版：O(2ⁿ)，慢到没法用</span>
+<span class="ty">int</span> fib(<span class="ty">int</span> n){
+    <span class="k">if</span>(n &lt;= <span class="st">1</span>) <span class="k">return</span> n;
+    <span class="k">return</span> fib(n-<span class="st">1</span>) + fib(n-<span class="st">2</span>);
+}
+
+<span class="cm">// 动态规划版：O(n)</span>
+<span class="ty">int</span> fib(<span class="ty">int</span> n){
+    <span class="k">if</span>(n &lt;= <span class="st">1</span>) <span class="k">return</span> n;
+    <span class="ty">int</span> a = <span class="st">0</span>, b = <span class="st">1</span>;
+    <span class="k">for</span>(<span class="ty">int</span> i = <span class="st">2</span>; i &lt;= n; i++){
+        <span class="ty">int</span> c = a + b;    <span class="cm">// 状态转移：f(i) = f(i-1) + f(i-2)</span>
+        a = b; b = c;
+    }
+    <span class="k">return</span> b;
+}</code></pre>
+
+<h4>动态规划的四个步骤（做题模板）</h4>
+
+<div class="box exam">
+  <span class="bt">四步走，照着填就行</span>
+  <b>① 定义状态</b>：dp[i] 或 dp[i][j] 表示什么？（最关键的一步）<br>
+  <b>② 写状态转移方程</b>：dp[i] 怎么从更小的状态推出来？<br>
+  <b>③ 确定初始值（边界）</b>：dp[0]、dp[1] 等于多少？<br>
+  <b>④ 确定计算顺序</b>：从小到大还是从大到小？保证用到的值已经算好了。
+</div>
+
+<h4>经典例子 ①：0-1 背包</h4>
+
+<p>n 件物品，每件有重量 w[i] 和价值 v[i]，背包容量 C，每件<b>要么拿要么不拿</b>，求最大价值。</p>
+
+<p><b>状态定义：</b>dp[i][j] = 只考虑前 i 件物品、容量为 j 时的最大价值。</p>
+
+<p><b>状态转移（核心，就这一句）：</b></p>
+
+<div class="formula">
+dp[i][j] = max( dp[i-1][j], &nbsp; dp[i-1][j-w[i]] + v[i] )<br>
+<span style="font-size:14px;color:#6b7280">（不拿第 i 件 &nbsp;&nbsp;vs&nbsp;&nbsp; 拿第 i 件，容量减 w[i]、价值加 v[i]）</span>
+</div>
+
+<pre><code><span class="k">for</span>(<span class="ty">int</span> i = <span class="st">1</span>; i &lt;= n; i++)
+    <span class="k">for</span>(<span class="ty">int</span> j = <span class="st">0</span>; j &lt;= C; j++){
+        dp[i][j] = dp[i-<span class="st">1</span>][j];                     <span class="cm">// 不拿</span>
+        <span class="k">if</span>(j &gt;= w[i])                              <span class="cm">// 装得下才考虑拿</span>
+            dp[i][j] = max(dp[i][j], dp[i-<span class="st">1</span>][j-w[i]] + v[i]);
+    }
+<span class="cm">// 答案：dp[n][C]</span></code></pre>
+
+<div class="box analogy">
+  <span class="bt">怎么理解这个方程</span>
+  你现在站在“前 i 件物品、容量 j”这个位置上，只有两个选择：<br>
+  <b>不拿第 i 件</b> → 那问题就退回“前 i-1 件、容量还是 j”。<br>
+  <b>拿第 i 件</b> → 容量少了 w[i]，价值多了 v[i]，问题变成“前 i-1 件、容量 j-w[i]”。<br>
+  两条路取大的。<b>DP 的本质就是：把“所有选择的组合”变成“每一步二选一”</b>，从指数级降到多项式级。
+</div>
+
+<p>复杂度：时间 <b>O(nC)</b>，空间 O(nC)（可以优化成一维数组 O(C)）。</p>
+
+<h4>经典例子 ②：最长公共子序列（LCS）</h4>
+
+<p>两个字符串，求它们最长的公共子序列（可以不连续）。</p>
+
+<p><b>状态：</b>dp[i][j] = A 的前 i 个字符 和 B 的前 j 个字符 的 LCS 长度。</p>
+
+<div class="formula">
+若 A[i] == B[j]：dp[i][j] = dp[i-1][j-1] + 1<br>
+否则：dp[i][j] = max(dp[i-1][j], dp[i][j-1])
+</div>
+
+<div class="box tip">
+  <span class="bt">为什么这个方程对</span>
+  如果两个末字符相同，那它俩一定能配成一对，答案就是“去掉这俩之后”的答案 +1。<br>
+  如果不同，那至少有一个末字符用不上——要么放弃 A 的末尾，要么放弃 B 的末尾，取好的那个。
+</div>
+
+<h4>动态规划的三个性质（考点）</h4>
+
+<table>
+  <tr><th style="width:180px">性质</th><th>意思</th></tr>
+  <tr><td><b>最优子结构</b></td><td>最优解包含子问题的最优解</td></tr>
+  <tr><td><b>重叠子问题</b></td><td>子问题会被重复计算很多次（这才值得“存起来”）</td></tr>
+  <tr><td><b>无后效性</b></td><td>一旦状态确定，后面的决策不受“怎么走到这个状态”的影响</td></tr>
+</table>
+
+<div class="box warn">
+  <span class="bt">三种方法的分界（最容易被问）</span>
+  <b>分治</b>：子问题<b>独立不重叠</b>。<br>
+  <b>动态规划</b>：子问题<b>重叠</b>，且满足最优子结构 + 无后效性。<br>
+  <b>贪心</b>：每一步只看眼前，<b>不回头、不存表</b>，且能证明局部最优 = 全局最优。<br>
+  一句话：<b>分治是“拆开各算”，DP 是“算过就存”，贪心是“只看眼前”。</b>
+</div>
+
+<h3>11.4 搜索算法</h3>
+
+<h4>① 回溯法（深度优先搜索 + 剪枝）</h4>
+
+<div class="box tip">
+  <span class="bt">核心思想</span>
+  <b>一条路走到底，走不通就退回来，换一条再试。</b><br>
+  本质就是 DFS，但加了“<b>发现这条路不可能成功就立刻回头</b>”这个动作，叫<b>剪枝</b>。
+</div>
+
+<div class="box analogy">
+  <span class="bt">打个比方</span>
+  走迷宫：一路走下去，遇到死胡同就退回上一个路口，换一个方向。<br>
+  <b>你已经知道前面是墙了，就不用走到底再退</b>——这就是剪枝，能省大量时间。
+</div>
+
+<p><b>经典例子：N 皇后问题</b>（在 n×n 棋盘上放 n 个皇后，任意两个不能同行、同列、同斜线）</p>
+
+<pre><code><span class="k">void</span> solve(<span class="ty">int</span> row){                 <span class="cm">// 正在决定第 row 行放哪一列</span>
+    <span class="k">if</span>(row == n){                    <span class="cm">// n 行都放好了</span>
+        count++;                     <span class="cm">// 找到一个解</span>
+        <span class="k">return</span>;
+    }
+    <span class="k">for</span>(<span class="ty">int</span> col = <span class="st">0</span>; col &lt; n; col++){
+        <span class="k">if</span>(check(row, col)){         <span class="cm">// 剪枝：这个位置合法吗？</span>
+            place(row, col);
+            solve(row + <span class="st">1</span>);           <span class="cm">// 递归下一行</span>
+            remove(row, col);        <span class="cm">// 回溯：撤销，试下一个位置</span>
+        }
+    }
+}</code></pre>
+
+<p>复杂度：最坏 O(n!)（每种排列都试），但剪枝之后实际快得多。</p>
+
+<div class="box exam">
+  <span class="bt">回溯法的三个要素</span>
+  ① <b>解空间</b>：所有可能的解组成的树；<br>
+  ② <b>约束函数</b>：判断“当前选择是否合法”（用于剪枝）；<br>
+  ③ <b>限界函数</b>：判断“继续下去还有没有希望”（用于剪枝）。<br>
+  <b>回溯 = DFS + 剪枝 + 撤销操作。</b>
+</div>
+
+<h4>② 分支限界法（BFS + 剪枝）</h4>
+
+<table>
+  <tr><th style="width:150px">对比项</th><th>回溯法</th><th>分支限界法</th></tr>
+  <tr><td>搜索方式</td><td>深度优先（DFS）</td><td>广度优先 / 优先队列（BFS）</td></tr>
+  <tr><td>目标</td><td>找出<b>所有解</b>（或一个解）</td><td>找<b>最优解</b></td></tr>
+  <tr><td>数据结构</td><td>栈（递归）</td><td>队列 / 堆</td></tr>
+  <tr><td>剪枝依据</td><td>可行性约束</td><td>用“上界/下界”估计，超过当前最优就砍掉</td></tr>
+</table>
+
+<div class="box analogy">
+  <span class="bt">怎么选</span>
+  <b>问“有多少种走法” → 回溯</b>（要遍历所有可能）。<br>
+  <b>问“最短/最省/最优是多少” → 分支限界</b>（可以提前砍掉没希望的分支）。
+</div>
+
+<h4>③ 四大算法思想总对比（终极大表）</h4>
+
+<table>
+  <tr><th style="width:130px">方法</th><th style="width:200px">一句话</th><th>典型题</th><th style="width:120px">效率</th></tr>
+  <tr><td><b>分治</b></td><td>拆成独立子问题，分别解决再合并</td><td>归并排序、二分查找、大整数乘法</td><td>O(nlogn) 级</td></tr>
+  <tr><td><b>贪心</b></td><td>每步选眼前最好，不回头</td><td>活动安排、哈夫曼、最小生成树</td><td>通常最快</td></tr>
+  <tr><td><b>动态规划</b></td><td>拆成重叠子问题，存表避免重算</td><td>背包、LCS、Floyd</td><td>O(n²)、O(nC)</td></tr>
+  <tr><td><b>回溯</b></td><td>DFS 试错，不行就退</td><td>N 皇后、迷宫、数独</td><td>指数级，靠剪枝救</td></tr>
+</table>
+
+<div class="check">
+  <div class="ch">第 11 章自测</div>
+  <ol>
+    <li>分治法的三个步骤是什么？用它的前提是什么？</li>
+    <li>贪心法一定能得到最优解吗？举一个贪心失败的例子。</li>
+    <li>动态规划和分治最大的区别是什么？</li>
+    <li>0-1 背包为什么不能用贪心？</li>
+    <li>回溯法和分支限界法的搜索方式有什么不同？</li>
+  </ol>
+  <details><summary>看答案</summary>
+    <p>1. 分、治、合；前提是子问题可分解、解可合并、子问题相互独立。<br>
+    2. 不一定。面额 1、3、4 凑 6，贪心得 4+1+1（3 枚），最优是 3+3（2 枚）。<br>
+    3. 分治的子问题互不重叠；DP 的子问题大量重叠，所以要把结果存起来。<br>
+    4. 因为物品不能切分，按单位价值贪心可能选了一个“占地方但价值不算最高”的组合，得不到最优。<br>
+    5. 回溯用深度优先（栈），找所有解；分支限界用广度优先或优先队列，找最优解。</p>
+  </details>
+</div>
+
+<div class="hr"></div>
